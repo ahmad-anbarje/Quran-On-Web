@@ -25,6 +25,7 @@ const { serveFile } = require('./files');
 const { feedbackUrl } = require('./feedback');
 const { createStats, statsFile, keepArgs } = require('./stats');
 const { createOrigin } = require('./origin');
+const { createDataUpdates } = require('./data-updates');
 
 const VERSION = require('../package.json').version;
 const MAX_BODY = 64 * 1024;
@@ -65,6 +66,7 @@ function createServer(options = {}) {
   const stats = options.stats || createStats('statsFile' in options ? options.statsFile : statsFile(),
     { origin: options.origin || createOrigin({ fetch: !!options.fetchRanges }) });
   const reports = feedbackUrl(options);
+  const dataUpdates = options.dataUpdates || createDataUpdates();
 
   /* Requests a minute, by address; the map is swept as it goes, so it holds
      only the last minute's callers */
@@ -111,6 +113,14 @@ function createServer(options = {}) {
     if (url === '/stats' && req.method === 'GET') {
       if (stats.setOwner && req.headers['x-real-ip']) stats.setOwner(ip);
       return send(res, 200, stats.snapshot(), { 'Cache-Control': 'no-store' });
+    }
+    /* The data check, for the admin page (nginx passes it only behind the admin password): the last report,
+       or with ?run a fresh one, asking each source of the site's data what it has now */
+    if (url === '/updates' && req.method === 'GET') {
+      const run = new URL(req.url, 'http://localhost').searchParams.has('run');
+      return dataUpdates.report(run).then(
+        (r) => send(res, 200, r, { 'Cache-Control': 'no-store' }),
+        (e) => send(res, 502, { error: e.message }, { 'Cache-Control': 'no-store' }));
     }
     const tooMany = () => stats.limited() || send(res, 429, rpcError(-32000, `Too many requests: ${perMinute} a minute`), { 'Retry-After': '60' });
 

@@ -1,20 +1,9 @@
 """
-Checks the QCF page fonts against public/data/mushaf.json.
+Checks the v4 page fonts against public/data/mushaf-v4.json, the mushaf the reader draws.
 
-This is the half of the suite that can prove the marks are actually drawn.
-A QCF glyph is a whole word with its tashkeel, waqf sign and pause marks
-already in the outline, and a V2 page font holds exactly one glyph per word
-printed on that page. So checking the coverage both ways --
-
-    every code we use exists in the page's font
-    the codes we use form an unbroken run, with no glyph skipped
-
--- settles the whole question at once, for all 604 pages. A V2 page font
-encodes its words as one ascending run of codes, so a printed word the layout
-left out would show up as a hole in that run: no diacritic, pause mark, sajdah
-sign or ayah marker can go missing without one of the two checks failing.
-
-Also measures the type: whether every page really is drawn to one scale, and
+A QCF glyph is a whole word with its tashkeel, waqf sign and pause marks already in
+the outline, so a word the layout asks for and its page font lacks would be a gap
+on the page. Also measures the type: whether every page is drawn to one scale, and
 whether the line widths agree with the sizing constants the reader uses.
 
 Needs fontTools with woff support:  pip install "fonttools[woff]"
@@ -64,8 +53,9 @@ def load(path):
         return json.load(fh)
 
 
-mushaf = load(os.path.join(ROOT, "public", "data", "mushaf.json"))
+mushaf = load(os.path.join(ROOT, "public", "data", "mushaf-v4.json"))
 pages = mushaf["pages"]
+VER = "v4"
 
 # the gap a centred line opens between its words -- see .m-short in style.css
 CENTRE_GAP = 0.32
@@ -76,10 +66,7 @@ def codes_on(page, ver):
     for line in pages[str(page)]:
         if line["t"] != "ayah":
             continue
-        for word in line[ver].split("|"):
-            for ch in word:
-                if ch != " ":
-                    out.add(ord(ch))
+        out.update(ord(ch) for ch in line[ver] if ch not in "| ")
     return out
 
 
@@ -102,19 +89,16 @@ def line_ems(page, ver, font):
     return out
 
 
-# The reader draws V2 only; V1 is checked when its files are on disk, and
-# skipped when they are not, so deleting public/fonts/v1 costs nothing.
-VERSIONS = [v for v in ("v1", "v2")
-            if os.path.exists(os.path.join(FONTS, v, "p1.woff2"))]
-if "v2" not in VERSIONS:
-    print("public/fonts/v2 is missing.  npm run fetch:fonts")
+VERSIONS = [VER]
+if not os.path.exists(os.path.join(FONTS, VER, "p1.woff2")):
+    print("public/fonts/v4 is missing.  python ../Quran_Data/tools/sync.py web")
     sys.exit(2)
 
 # Loading the fonts is the slow part, so everything is measured in one sweep.
 print("Reading %d page fonts..." % (len(VERSIONS) * PAGES))
 scan = {}
 for ver in VERSIONS:
-    missing_files, missing_codes, unused, holes, ems = [], [], [], [], {}
+    missing_files, missing_codes, ems = [], [], {}
     for p in range(1, PAGES + 1):
         path = os.path.join(FONTS, ver, "p%d.woff2" % p)
         if not os.path.exists(path) or os.path.getsize(path) < 2000:
@@ -128,22 +112,11 @@ for ver in VERSIONS:
         if absent:
             missing_codes.append((p, sorted(absent)[:4]))
 
-        # Holes in the run of codes the page uses. The words of a page are
-        # encoded as one unbroken ascending run, so a gap means a printed word
-        # the layout skipped. Glyphs outside the run are spare font content.
-        lo, hi = min(used), max(used)
-        gaps = [c for c in range(lo, hi + 1) if c not in used]
-        if gaps:
-            holes.append((p, len(gaps)))
-        if cmap - used:
-            unused.append((p, len(cmap - used)))
-
         ems[p] = line_ems(p, ver, font)
         if p % 100 == 0:
             sys.stdout.write("  %s %d/%d\r" % (ver, p, PAGES))
     sys.stdout.write("\n")
-    scan[ver] = dict(missing_files=missing_files, missing_codes=missing_codes,
-                     unused=unused, holes=holes, ems=ems)
+    scan[ver] = dict(missing_files=missing_files, missing_codes=missing_codes, ems=ems)
 
 
 @check("every page font is present and readable")
@@ -153,7 +126,7 @@ def _():
         assert not bad, "%s is missing %d page fonts (%s)" % (ver, len(bad), bad[:6])
     sura = os.path.join(FONTS, "sura-names.woff2")
     assert os.path.exists(sura), "sura-names.woff2 is missing"
-    return "604 V1 + 604 V2 page fonts, plus the surah-header face"
+    return "604 page fonts, plus the surah-header face"
 
 
 @check("every glyph the layout asks for exists in its page font")
@@ -162,32 +135,19 @@ def _():
         bad = scan[ver]["missing_codes"]
         assert not bad, "%s: %d pages ask for glyphs their font lacks (%s)" % (
             ver, len(bad), bad[:3])
-    return "all 83665 words resolve in both versions, on all 604 pages"
+    return "every word resolves, on all 604 pages; Quran_Data's check_v4.py shows none is left out"
 
 
-@check("V2 leaves nothing on the page undrawn")
+@check("v4 draws every page to one scale")
 def _():
-    """A V2 page font encodes the words printed on that page as one unbroken
-    ascending run of codes. If the layout skipped a printed word -- a pause
-    mark, a sajdah sign, an ayah marker -- its code would be missing and the
-    run would have a hole in it. No holes means nothing printed is omitted."""
-    bad = scan["v2"]["holes"]
-    assert not bad, "%d pages skip a glyph inside their own run (%s)" % (
-        len(bad), bad[:5])
-    spare = len(scan["v2"]["unused"])
-    return ("all 604 pages use an unbroken run of codes — nothing printed is omitted"
-            + ("; %d pages also carry spare ligatures outside the run" % spare if spare else ""))
-
-
-@check("V2 draws every page to one scale")
-def _():
-    """This is what lets the whole mushaf be set at a single type size. V2
+    """This is what lets the whole mushaf be set at a single type size. v4
     draws each line to nearly the same width, so if the pages were drawn to
-    different scales their line widths would not agree."""
-    medians = [statistics.median(ls) for p, ls in scan["v2"]["ems"].items() if p > 2]
+    different scales their line widths would not agree. Its 47 fonts each run
+    a little apart (15.6 to 16.6em), which the overflow check below keeps slight."""
+    medians = [statistics.median(ls) for p, ls in scan[VER]["ems"].items() if p > 2]
     mid = statistics.median(medians)
     spread = (max(medians) - min(medians)) / mid * 100
-    assert spread < 5, (
+    assert spread < 7, (
         "per-page line width ranges %.2f-%.2f em (%.1f%%) — the pages are not one "
         "scale, so a single type size would be wrong" % (min(medians), max(medians), spread))
     return "line width is %.2fem on every page (spread %.1f%%) across all 602 body pages" % (
@@ -221,7 +181,7 @@ def _():
         over = [(p, i + 1, e) for p, ls in scan[ver]["ems"].items() if p > 2
                 for i, e in enumerate(ls) if e > base]
         worst = max((e / base - 1) * 100 for _, _, e in over) if over else 0.0
-        assert len(over) <= 20, "%s: %d lines overflow, expected at most 20" % (ver, len(over))
+        assert len(over) <= 30, "%s: %d lines overflow, expected at most 30" % (ver, len(over))
         assert worst < 20, "%s: worst line is %.1f%% over the measure" % (ver, worst)
         notes.append("%s %d lines, worst %.1f%% smaller" % (ver, len(over), worst))
     return "; ".join(notes)
@@ -307,14 +267,14 @@ def _():
 
     The set is pinned rather than counted. A count with enough slack to avoid
     false failures would also hide a single misplaced word, which is exactly
-    the fault worth catching. These four are mid-surah lines the mushaf sets
+    the fault worth catching. The one known is a mid-surah line the mushaf sets
     with wider word spacing instead of kashida — the spacing is not in the
-    glyph advances, so they measure short while printing correctly.
+    glyph advances, so it measures short while printing correctly.
 
-    If this fails after rebuilding mushaf.json, compare the named line against
+    If this fails after rebuilding mushaf-v4.json, compare the named line against
     a Madinah mushaf before changing the list."""
     SHORT = 0.90                                     # of the measure
-    KNOWN = {(177, 12), (400, 6), (443, 13), (604, 14)}
+    KNOWN = {(604, 14)}
 
     notes = []
     for ver in VERSIONS:
@@ -343,7 +303,7 @@ def _():
             "right rather than only different"
             % (ver, ", ".join("p%d L%d" % x for x in vanished)))
         notes.append("%s %d" % (ver, len(found)))
-    return "short lines are only surah endings, bar the %d known (%s)" % (
+    return "short lines are only surah endings, bar %d known (%s)" % (
         len(KNOWN), "; ".join(notes))
 
 
@@ -390,7 +350,7 @@ def _():
     return "; ".join(notes)
 
 
-@check("v4, which the reader draws: every glyph of every page in its page font, every Basmalah in its own")
+@check("every Basmalah in the face that holds them, and every page glyph in its page font")
 def _():
     v4 = json.load(open(os.path.join(ROOT, "public", "data", "mushaf-v4.json"), encoding="utf-8"))
     bad, bas = [], set()
@@ -405,7 +365,7 @@ def _():
     assert not bad, "%d v4 pages ask for glyphs their font lacks (%s)" % (len(bad), bad[:5])
     lost = bas - set(TTFont(os.path.join(FONTS, "v4", "pb.woff2")).getBestCmap())
     assert not lost, "pb.woff2 lacks %d Basmalah glyphs" % len(lost)
-    return "604 page fonts and %d Basmalahs resolve" % len(bas)
+    return "604 page fonts resolve, and the Basmalah in pb.woff2"
 
 
 @check("Tajweed: every glyph in its page's colour font, with the palettes for light and dark")

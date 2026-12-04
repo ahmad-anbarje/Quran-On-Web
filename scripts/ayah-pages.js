@@ -168,7 +168,7 @@ function build(surahs, site) {
     const english = json(DATA, 'translation', ENGLISH.id, `${s.id}.json`);
     const tafsir = json(DATA, 'tafsir', 'muyassar', `${s.id}.json`);
     const latin = json(DATA, 'translit', `${s.id}.json`);
-    const meaning = json(DATA, 'meaning', `${s.id}.json`);
+    const meaning = json(DATA, 'meaning', 'en', `${s.id}.json`);
     for (let a = 1; a <= s.v; a++, i++) {
       const dir = path.join(PUBLIC, 'surah', String(s.id), String(a));
       fs.mkdirSync(dir, { recursive: true });

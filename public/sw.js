@@ -54,10 +54,9 @@ const SHELL_FILES = [
   '/data/recitations.json',
 ];
 
-/* Immutable by nature: a page's font, and nothing else. mushaf.json was here
-   too and that was wrong — it is data, sent with must-revalidate, and a
-   correction would reach everyone except offline readers. It loses nothing:
-   the network-first path caches it and falls back to that copy. */
+/* Immutable by nature: a page's font, and nothing else. The mushaf data is sent
+   with must-revalidate, so a correction reaches everyone; the network-first path
+   caches it and falls back to that copy offline. */
 function isImmutable(url) {
   return url.pathname.startsWith('/fonts/');
 }

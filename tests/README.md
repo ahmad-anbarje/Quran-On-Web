@@ -96,14 +96,14 @@ would see it. It shows up only as a gap in the line the word left.
 
 The set of legitimately short lines is **pinned, not counted**. A count with
 enough slack to avoid false failures would also hide a single misplaced word,
-which is the fault worth catching. Four mid-surah lines measure short because
-the mushaf sets them with wider word spacing rather than kashida, and spacing
+which is the fault worth catching. One mid-surah line measures short because
+the mushaf sets it with wider word spacing rather than kashida, and spacing
 is not in the glyph advances.
 
 It was tested by breaking it on purpose: moving one word from p367 line 5 onto
 line 6 — the fault that prompted the check — fails it by name.
 
-If it fails after rebuilding `mushaf.json`, compare the line it names against a
+If it fails after rebuilding `mushaf-v4.json`, compare the line it names against a
 Madinah mushaf before touching the list. Editions differ: the Madinah 15-line,
 IndoPak and other prints break lines differently, and about 6% of our lines
 begin with an ayah marker because that is where this print puts them.
@@ -116,7 +116,7 @@ npm test
 
 | script | what it checks |
 | --- | --- |
-| `npm run test:data` | every tashkeel, waqf and sajdah mark in `mushaf.json`, against two independent copies of the text |
+| `npm run test:data` | `mushaf-v4.json` against Quran.com's word list and two independent copies of the text, every tashkeel, waqf and sajdah mark among them |
 | `npm run test:fonts` | the glyphs those words need are actually in the woff2 files, and that every line is drawn to the full measure |
 | `npm run test:perf` | boot payload, compression, cache headers, per-page build cost |
 

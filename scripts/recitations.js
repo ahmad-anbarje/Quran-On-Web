@@ -113,9 +113,17 @@ function mp3Seconds(file) {
   return seconds;
 }
 
-/** public/surah/<n>/<nnn>.<id>.timing.json */
+/** public/surah/<n>/<nnn>.<id>.timing.json, the copy the site reads and serves */
 function timingFile(surah, id) {
   return path.join(PUBLIC, 'surah', String(surah), stem(surah) + '.' + id + '.timing.json');
+}
+
+// Timing files are made into Quran_Data, kept once for the website and the apps; its tools/sync.py copies them here
+const TIMINGS = path.join(process.env.QURAN_DATA || path.join(ROOT, '..', 'Quran_Data'), 'data', 'recitation', 'timing');
+
+/** Quran_Data's data/recitation/timing/<n>/<nnn>.<id>.timing.json, where a timing file is written */
+function timingSource(surah, id) {
+  return path.join(TIMINGS, String(surah), stem(surah) + '.' + id + '.timing.json');
 }
 
 /** public/audio/<id>/<nnn>.mp3 — laid out exactly as the bucket is. */
@@ -142,6 +150,6 @@ function audioOnDisk() {
 
 module.exports = {
   ROOT, PUBLIC, CATALOGUE,
-  slug, catalogue, defaultId, idOf, stem, timingFile, audioFile, audioOnDisk,
+  TIMINGS, slug, catalogue, defaultId, idOf, stem, timingFile, timingSource, audioFile, audioOnDisk,
   mp3Seconds,
 };

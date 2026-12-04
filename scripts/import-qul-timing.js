@@ -8,11 +8,12 @@
  * timings belong to, and segments.json, holding the word segments keyed
  * "<surah>:<ayah>" — read from qul/<slug>/ unless --from says otherwise.
  *
- * Writes public/surah/<n>/<nnn>.<id>.timing.json, the same file
+ * Writes Quran_Data's data/recitation/timing/<n>/<nnn>.<id>.timing.json, the same file
  * fetch-audio-timing.js writes and the reader cannot tell apart. The id is the
  * recitation's, so a second recording by the same reciter sits beside the
- * first rather than on top of it; name it in public/data/recitations.json and
+ * first rather than on top of it; name it in Quran_Data's data/recitation/recitations.json and
  * the reader offers it.
+ * `python ../Quran_Data/tools/sync.py web android` then copies it to the site and the app.
  *
  * Prefer this over quran.com wherever both have a recitation. A QUL export
  * carries the url of the recording it was made against, so the timings and the
@@ -177,7 +178,7 @@ function build(surah, data, who) {
 }
 
 function write(out) {
-  const dest = rec.timingFile(out.surah, rec.idOf(out));
+  const dest = rec.timingSource(out.surah, rec.idOf(out));
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, JSON.stringify(out));
   return dest;

@@ -22,18 +22,19 @@ npm test
 34 checks in three groups. `npm run test:data`, `test:fonts` and `test:perf`
 run them separately; each exits non-zero on failure.
 
-**Data** — the layout against two unrelated copies of the Quran (Tanzil and
-alquran.cloud) plus a word-by-word reference: 6236 verses, 83665 words in
-reading order, verse counts and spelling verse for verse, one header per surah,
-112 Basmalahs, and page ranges that match where the words actually print.
+**Data** — the v4 layout against two unrelated copies of the Quran (Tanzil and
+alquran.cloud) plus Quran.com's word-by-word list: 6236 verses, each page's
+words and the ayahs it closes, verse counts and spelling verse for verse, one
+header per surah, 112 Basmalahs, and page ranges that match where the words
+actually print. Its lines are held to QUL's own v4 layout in Quran_Data
+(`python tools/check_v4.py`), which also proves no printed word is left out: a
+page's words are one run of codes in its font, and the only codes a page skips
+are zero-width copies of pause marks its words already draw.
 
-**Fonts** — this is what proves the marks are drawn. A V2 page font encodes its
-page's words as one unbroken ascending run of codes, so a printed word the
-layout skipped would leave a hole in that run. Checking that the run has no
-holes, on all 604 pages, means no diacritic, pause mark, sajdah sign or ayah
-marker can be missing. It also confirms the pages really are drawn to one scale
-(line width 15.56em, spread 2.9%), which is what lets the whole mushaf be set at
-a single size.
+**Fonts** — every glyph the layout asks for exists in its page font, every
+Basmalah in its own, and every Tajweed page keeps its two palettes. It also
+confirms the pages are drawn to one scale (line width 16.08em, spread 6.3%),
+which is what lets the whole mushaf be set at a single size.
 
 **Speed** — starts the real server and holds it to a budget: boot payload over
 the wire, compression on text but not on woff2, immutable caching on the page

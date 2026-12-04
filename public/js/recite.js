@@ -857,7 +857,7 @@
   }
 
   /* In the Tajweed edition, the word as the app's card shows it: large, in its own colours, with
-     only the rules those colours mark, read from data/tajweed/p<page>.json (scripts/build-tajweed.py) */
+     only the rules those colours mark, read from data/tajweed/p<page>.json (Quran_Data's tools/build_tajweed_web.py) */
   var tajweedRules = {};
   function tajweedCard(target) {
     var box = el.tajweed, sheet = target.closest('.mushaf'), section = target.closest('[data-page]');

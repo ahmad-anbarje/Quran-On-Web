@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 
-// ayah -> the slot whose two glyphs are two words, zero-based; public/js/mushaf.js keeps the same list
+// ayah -> the slot whose two glyphs are two words, zero-based
 const PAIRS = { '2:181': 2, '8:6': 3, '13:37': 7 };
 
 // ayah -> the slot two timed words share, zero-based
@@ -106,9 +106,9 @@ function pairUp(key, steps, slots) {
   return PAIRS[key] !== undefined ? splitPair(key, steps, slots) : joinSlots(key, steps, slots);
 }
 
-/** Fixes the timing files in public/surah/ in place; returns how many ayahs changed. */
+/** Fixes the timing files in Quran_Data's data/recitation/timing/ in place; returns how many ayahs changed. */
 function fixAll() {
-  const root = path.join(__dirname, '..', 'public', 'surah');
+  const root = require('./recitations').TIMINGS;
   const slots = require('./page-words').glyphSlots();
   let changed = 0;
 

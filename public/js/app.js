@@ -25,7 +25,7 @@ $(function () {
   var scale = parseFloat(localStorage.getItem('quran-scale')) || 1;
   /* The reader sets the Madinah Mushaf in QCF v4 (the 1441 printing), from
      mushaf-v4.json, or its Tajweed edition (mushaf-tj.json) when the reader
-     turns that on; mushaf.json keeps V1 and V2, which the data checks verify. */
+     turns that on. */
   var VERSION = localStorage.getItem('quran-tajweed') === 'on' ? 'tj' : 'v4';
   // What the whole edition weighs, said before it is saved for reading offline
   var OFFLINE_MB = { v4: 47, tj: 51 }[VERSION];
@@ -730,7 +730,7 @@ $(function () {
       /* Only the line count varies by page; how wide a line is drawn is the
          same throughout, so it is set once on the container the type size is
          worked out on. */
-      section.style.setProperty('--m-lines', Mushaf.lineCount(mushaf.pages[p]));
+      section.style.setProperty('--m-lines', mushaf.pages[p].length);
 
       /* The shell only; the lines are built when the page comes into reach.
          Building all 6400 words of Al-Baqarah up front is what made it crawl. */

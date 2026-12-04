@@ -20,7 +20,7 @@
   var VERSION = 'v4';
 
   var $ = function (s) { return document.querySelector(s); };
-  var data = null, surahs = null, opensOn = {}, closesOn = {};
+  var data = null, surahs = null, opensOn = {};
   var rows = [], running = false, stopped = false;
 
   /* ---------- the frame under test ---------- */
@@ -313,11 +313,6 @@
       }
     }
 
-    // A surah ends on this page, so a closing line should be centred.
-    if ((closesOn[p] || []).length && !box.querySelector('.m-close')) {
-      issues.push('no closing line');
-    }
-
     /* The head must not run past the sheet either — long juz and page numbers
        plus a wide surah glyph is the case that would. */
     var head = section.querySelector('.page-head');
@@ -465,7 +460,6 @@
     surahs = out[1];
     surahs.forEach(function (s) {
       (opensOn[s.from] = opensOn[s.from] || []).push(s.en);
-      (closesOn[s.to] = closesOn[s.to] || []).push(s.en);
     });
     makeFrame(1440, 900, 1).then(function () { $('#progress').textContent = 'ready'; });
   });

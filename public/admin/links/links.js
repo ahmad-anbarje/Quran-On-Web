@@ -40,7 +40,8 @@
       { url: '/sw.js', kind: 'Code' },
       { url: '/js/dom.min.js', kind: 'Code' },
 
-      { url: '/data/mushaf.json', kind: 'Data' },
+      { url: '/data/mushaf-v4.json', kind: 'Data' },
+      { url: '/data/mushaf-tj.json', kind: 'Data' },
       { url: '/data/surahs.json', kind: 'Data' },
       { url: '/data/recitations.json', kind: 'Data' },
       { url: '/data/quran-simple.txt', kind: 'Data' },
@@ -74,8 +75,9 @@
 
     // a missing page font is a blank page, and nothing else would say so
     for (var p = 1; p <= PAGES; p++) {
-      out.push({ url: '/fonts/v2/p' + p + '.woff2', kind: 'Font' });
+      out.push({ url: '/fonts/v4/p' + p + '.woff2', kind: 'Font' });
     }
+    out.push({ url: '/fonts/v4/pb.woff2', kind: 'Font' });
     return out;
   }
 

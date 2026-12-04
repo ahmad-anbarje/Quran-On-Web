@@ -1,30 +1,28 @@
 # Typesetting the mushaf
 
-The reader sets the mushaf in **QCF V2**, the current Madinah Mushaf face from
-the King Fahd Glorious Quran Printing Complex. `mushaf.json` carries QCF V1
-codes as well and the test suite checks them, but nothing in the reader draws
-them — `public/fonts/v1` can be deleted, and `npm run test:fonts` will skip
-that half rather than fail.
+The reader sets the mushaf in **QCF v4**, the Madinah Mushaf face of the 1441
+printing from the King Fahd Glorious Quran Printing Complex, or in its Tajweed
+edition when the reader turns that on.
 
 These are *page fonts*, not ordinary Arabic fonts. They contain no letters:
 each glyph is a whole word, drawn exactly as it appears on one specific page,
-so there is one font file per mushaf page — 604 per version. Page 5's codes
+so there is one font file per mushaf page — 604 of them. Page 5's codes
 render as the wrong words in page 6's font.
 
 That has three consequences worth knowing:
 
-- The glyph codes in `public/data/mushaf.json` and the files in
+- The glyph codes in `public/data/mushaf-v4.json` and the files in
   `public/fonts/` must come from the same source. Rebuild them together.
 - A page's font is registered from JavaScript as the page scrolls into reach,
-  rather than as 1208 `@font-face` rules the browser would have to carry.
+  rather than as 604 `@font-face` rules the browser would have to carry.
 - Verse numbers are glyphs in the line, not markup, so they are set by the
   typeface and cannot drift out of the text block.
 
 ## How the type is sized
 
-Every page font of a version is drawn to one scale — the ayah marker measures
-1.245em on all 604 V1 pages — so **the mushaf is set at a single type size
-throughout**. A version's line width in ems (`fit.body` in `mushaf.json`) is
+Every page font is drawn to nearly one scale — a full line measures 15.6 to
+16.6em on every page — so **the mushaf is set at a single type size
+throughout**. The line width in ems (`fit.body` in `mushaf-v4.json`) is
 all the reader needs; nothing is measured per page, which is what used to make
 the size jump between surahs.
 
@@ -89,19 +87,15 @@ inherits it. The layout audit caught it; see `tests/README.md`.
 its padding, the folio, the gap above it. It is deliberately small, because
 every pixel of it is a pixel of type the reader does not get.
 
-The two versions still fill the measure differently. **V2 bakes the
-justification into its glyph advances**: every line is drawn to nearly the same
-width (the median fills 98% of the measure), so the words sit flush with barely
-a gap. **V1 does not** — its lines run from 12 to 21em and fill about 71%, and
-the leftover space is spread between the words, which is how a V1 mushaf is set.
+**v4 bakes the justification into its glyph advances**: every line is drawn to
+nearly the same width (the median fills 96% of the measure), so the words sit
+flush with barely a gap.
 
 Two ends are still settled at runtime. A handful of lines are drawn wider than
 the rest and are set slightly smaller. At the other end, a line well short of
 the measure is centred rather than pulled out to both margins — that is what
-the framed opening spread needs, and what a surah's closing line needs. The
-threshold differs by version, because the versions intend different word
-spacing: below 92% of the measure a V2 line is genuinely short, while a V1 line
-filling two thirds is ordinary and wants its gaps.
+the framed opening spread needs, and what a surah's closing line needs. Below
+92% of the measure a v4 line is genuinely short.
 
 ## Nothing is fetched from anyone else
 

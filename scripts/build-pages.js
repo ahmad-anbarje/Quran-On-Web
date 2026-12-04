@@ -63,7 +63,7 @@ function surahListHtml() {
   /* Which juz a surah opens in, from where it starts — the same derivation
      app.js does, off the same data, so the two cannot drift. */
   const starts = JSON.parse(
-    fs.readFileSync(path.join(PUBLIC, 'data', 'mushaf.json'), 'utf8')).juzPages;
+    fs.readFileSync(path.join(PUBLIC, 'data', 'mushaf-v4.json'), 'utf8')).juzPages;
   const juzOfPage = (p) => {
     for (let j = starts.length - 1; j >= 0; j--) if (p >= starts[j]) return j + 1;
     return 1;
@@ -292,7 +292,7 @@ const JUZ_NAMES = { 28: 'جزء قد سمع', 29: 'جزء تبارك', 30: 'جز
 /** What each juz runs over, from where it and the next one start. */
 function juzList() {
   const starts = JSON.parse(
-    fs.readFileSync(path.join(PUBLIC, 'data', 'mushaf.json'), 'utf8')).juzPages;
+    fs.readFileSync(path.join(PUBLIC, 'data', 'mushaf-v4.json'), 'utf8')).juzPages;
   const on = (p) => surahs.filter((s) => s.from <= p && p <= s.to);
   return starts.map((from, i) => {
     const to = i + 1 < starts.length ? starts[i + 1] - 1 : 604;

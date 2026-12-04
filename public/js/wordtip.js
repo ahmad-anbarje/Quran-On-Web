@@ -48,7 +48,7 @@
     /* The words' meaning, from one index with the Latin: the same ayah and
        word numbers find both. English always, to stand in for a word the
        chosen language has not arrived for yet. */
-    fetchWords(meanings.en, '/data/meaning/', id);
+    fetchWords(meanings.en, '/data/meaning/en/', id);
     var l = wordsLang();
     if (l !== 'en') fetchWords(meanings[l] = meanings[l] || {}, '/data/meaning/' + l + '/', id);
   }

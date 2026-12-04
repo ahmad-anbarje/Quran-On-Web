@@ -94,19 +94,16 @@ function open(root) {
 
   function tafsir(s) { return file(`f:${s}`, whole, DATA, 'tafsir', 'muyassar', `${s}.json`); }
 
-  /* Each word's Latin reading and its meaning; English is meaning/, the
-     other languages meaning/<lang>/ */
+  /* Each word's Latin reading and its meaning, from meaning/<lang>/ */
   function words(s, lang) {
     const latin = file(`l:${s}`, whole, DATA, 'translit', `${s}.json`);
-    const meaning = lang && lang !== 'en'
-      ? file(`m:${lang}:${s}`, whole, DATA, 'meaning', lang, `${s}.json`)
-      : file(`m:en:${s}`, whole, DATA, 'meaning', `${s}.json`);
+    const meaning = file(`m:${lang || 'en'}:${s}`, whole, DATA, 'meaning', lang || 'en', `${s}.json`);
     return { latin, meaning };
   }
 
   function wordLanguages() {
-    return ['en'].concat(fs.readdirSync(path.join(DATA, 'meaning'))
-      .filter((d) => fs.statSync(path.join(DATA, 'meaning', d)).isDirectory()).sort());
+    return fs.readdirSync(path.join(DATA, 'meaning'))
+      .filter((d) => fs.statSync(path.join(DATA, 'meaning', d)).isDirectory()).sort();
   }
 
   /* Each ayah as the mushaf prints it, for the player: QCF v4 glyphs, one a word,

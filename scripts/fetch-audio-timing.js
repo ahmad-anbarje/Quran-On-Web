@@ -3,8 +3,9 @@
  *
  *   node scripts/fetch-audio-timing.js 2 --reciter 159
  *
- * Writes public/surah/<n>/<nnn>.<id>.timing.json from a segmentation somebody
+ * Writes Quran_Data's data/recitation/timing/<n>/<nnn>.<id>.timing.json from a segmentation somebody
  * has already made and checked.
+ * `python ../Quran_Data/tools/sync.py web android` then copies it to the site and the app.
  *
  * This, or scripts/import-qul-timing.js, is where every timing file comes
  * from. There was once a third way — measuring the loudness of a recording,
@@ -192,7 +193,7 @@ async function build(surah, reciter, audio) {
 }
 
 function write(out) {
-  const dest = rec.timingFile(out.surah, rec.idOf(out));
+  const dest = rec.timingSource(out.surah, rec.idOf(out));
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, JSON.stringify(out));
   return dest;

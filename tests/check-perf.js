@@ -93,11 +93,9 @@ async function main() {
          listen — so it is held to a size rather than to the boot budget, which
          is what stops it quietly growing into a third thing to download. The
          list of translations is the same kind of thing: fetched only when the
-         meaning window opens, and held to a size of its own. mushaf.json, the
-         1421 printing in V1 and V2, is not read by the reader: it stays as a
-         data set for developers and as what the data checks verify. mushaf-tj.json
+         meaning window opens, and held to a size of its own. mushaf-tj.json
          is read instead of mushaf-v4.json when the reader turns Tajweed on. */
-      const wanted = ['mushaf-tj.json', 'mushaf-v4.json', 'mushaf.json', 'recitations.json', 'surahs.json', 'translations.json'];
+      const wanted = ['mushaf-tj.json', 'mushaf-v4.json', 'recitations.json', 'surahs.json', 'translations.json'];
       const files = fs.readdirSync(path.join(ROOT, 'public', 'data'))
         .filter((f) => f.endsWith('.json')).sort();
       assert(files.join(',') === wanted.join(','),
@@ -196,26 +194,16 @@ async function main() {
   });
 
   await check('page fonts fit their budget', async () => {
-    /* The reader draws v4; V1 and V2 are checked when they are on disk and
-       skipped when they are not — deleting either must not fail the suite. */
-    const present = ['v1', 'v2', 'v4'].filter((v) =>
-      fs.existsSync(path.join(ROOT, 'public', 'fonts', v, 'p1.woff2')));
-    assert(present.includes('v4'), 'public/fonts/v4 is missing — run python scripts/build-qcf4.py');
-
-    for (const ver of present) {
-      const sizes = [];
-      for (let p = 1; p <= 604; p++) {
-        sizes.push(fs.statSync(path.join(ROOT, 'public', 'fonts', ver, `p${p}.woff2`)).size);
-      }
-      sizes.sort((a, b) => a - b);
-      const max = Math.round(sizes[sizes.length - 1] / 1024);
-      const mid = Math.round(sizes[Math.floor(sizes.length / 2)] / 1024);
-      if (ver === 'v4') {
-        assert(max <= BUDGET.pageFontKB, `heaviest v4 page font is ${max} KB`);
-        assert(mid <= BUDGET.medianFontKB, `median v4 page font is ${mid} KB`);
-      }
-      results.push({ ok: true, name: `  ${ver} page fonts`, detail: `median ${mid} KB, heaviest ${max} KB` });
-    }
+    const dir = path.join(ROOT, 'public', 'fonts', 'v4');
+    assert(fs.existsSync(path.join(dir, 'p1.woff2')), 'public/fonts/v4 is missing — run python ../Quran_Data/tools/sync.py web');
+    const sizes = [];
+    for (let p = 1; p <= 604; p++) sizes.push(fs.statSync(path.join(dir, `p${p}.woff2`)).size);
+    sizes.sort((x, y) => x - y);
+    const max = Math.round(sizes[sizes.length - 1] / 1024);
+    const mid = Math.round(sizes[Math.floor(sizes.length / 2)] / 1024);
+    assert(max <= BUDGET.pageFontKB, `heaviest v4 page font is ${max} KB`);
+    assert(mid <= BUDGET.medianFontKB, `median v4 page font is ${mid} KB`);
+    results.push({ ok: true, name: '  v4 page fonts', detail: `median ${mid} KB, heaviest ${max} KB` });
     return 'one page is fetched at a time, so this is the cost of turning a page';
   });
 

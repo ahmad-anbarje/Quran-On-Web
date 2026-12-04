@@ -1,6 +1,6 @@
 # The Madinah Mushaf
 
-The Quran as it is printed — whole pages in the QCF V2 fonts of the King Fahd
+The Quran as it is printed — whole pages in the QCF v4 fonts of the King Fahd
 Complex, two at a time on a wide screen, one on a phone — with recitation that
 follows the words. Nothing to configure.
 

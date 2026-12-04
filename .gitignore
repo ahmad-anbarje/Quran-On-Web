@@ -34,9 +34,6 @@ build/
 tmp/
 *.bak
 
-# QCF mushaf page fonts: 1208 files, ~140 MB. Fetched with `npm run fetch:fonts`.
-public/fonts/v1/
-public/fonts/v2/
 
 # Downloaded reference texts, used only by tests/check-data.js
 reference/

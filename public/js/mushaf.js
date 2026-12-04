@@ -177,22 +177,6 @@
     return box;
   }
 
-  /* How many lines a page draws. Where only one free line was left above a
-     surah the Basmalah shares it, but the reader always gives it its own. */
-  function lineCount(lines) {
-    var n = 0;
-    for (var i = 0; i < lines.length; i++) {
-      var l = lines[i];
-      if (l.t === 'surah') {
-        n++;                 // every heading is drawn, so every heading takes a line
-        if (l.b) n++;        // the Basmalah the mushaf squeezed onto its line
-      } else {
-        n++;
-      }
-    }
-    return n;
-  }
-
   /**
    * Build a page's lines into its box.
    *
@@ -202,10 +186,9 @@
    */
   function fillBox(box, lines, version, basmalah, marks, at, ends) {
     var frag = document.createDocumentFragment();
-    // The plain edition's ayah numbers as the Tajweed edition's medallions, in their own face (scripts/build-tajweed.py)
+    // The plain edition's ayah numbers as the Tajweed edition's medallions, in their own face (Quran_Data's tools/build_tajweed_web.py)
     var medal = ends ? Array.from(ends.glyphs) : null, m = 0;
-    // w numbers the words, g the glyph slots holding them; they part only at a pair
-    var s = at ? at.s : 0, v = at ? at.v : 0, w = at ? at.w : 0, g = at ? (at.g || 0) : 0;
+    var s = at ? at.s : 0, v = at ? at.v : 0, w = at ? at.w : 0;
 
     lines.forEach(function (line) {
       var el = document.createElement('div');
@@ -213,22 +196,15 @@
 
       /* A surah beginning partway down the page starts its own numbering, and
          every word after it on this page belongs to the new surah. */
-      if (line.t === 'surah') { s = line.s; v = 1; w = 0; g = 0; }
+      if (line.t === 'surah') { s = line.s; v = 1; w = 0; }
 
       if (line.t === 'ayah') {
-        if (line.c) el.classList.add('m-close');
         line[version].split(SEP).forEach(function (word) {
           /* An ayah's closing number, so it can be set apart from the words.
              A marker is a single glyph and no page uses that same code for a
              word, so testing the code is enough to know one. */
           var end = marks && marks.indexOf(word) >= 0;
           var key = s + ':' + v;
-
-          if (!end && version === 'v2' && PAIRS[key] === g) {
-            el.appendChild(pairSpan(word, key, w));
-            w += 2; g++;
-            return;
-          }
 
           var span = wordSpan(word);
           if (end) span.classList.add('m-end');
@@ -242,14 +218,14 @@
           span.dataset.a = key;
           /* The closing number is drawn, not recited, so it is part of its
              ayah but is never the word being said. */
-          if (!end) { span.dataset.w = w++; g++; }
+          if (!end) span.dataset.w = w++;
 
           el.appendChild(span);
-          if (end) { v++; w = 0; g = 0; }
+          if (end) { v++; w = 0; }
         });
 
       } else if (line.t === 'basmalah') {
-        el.appendChild(line[version] ? basmalahGlyph(line[version], basmalah, version) : basmalahRun(basmalah, version));
+        el.appendChild(basmalahGlyph(line[version], basmalah, version));
 
       } else if (line.t === 'surah') {
         /* Every surah is named where it begins, whether that is partway down a
@@ -264,15 +240,6 @@
       }
 
       if (el) frag.appendChild(el);
-
-      /* b:1 means the mushaf squeezed the Basmalah onto the header's line. We
-         give it the same line of its own that every other surah gets. */
-      if (line.t === 'surah' && line.b) {
-        var bas = document.createElement('div');
-        bas.className = 'm-line m-basmalah';
-        bas.appendChild(basmalahRun(basmalah, version));
-        frag.appendChild(bas);
-      }
     });
 
     box.textContent = '';
@@ -280,7 +247,7 @@
   }
 
   /* One printed word. A couple of hundred are drawn as two glyphs with a gap,
-     written as a space — V2 has no space glyph, so the gap is drawn. */
+     written as a space — the page fonts have no space glyph, so the gap is drawn. */
   var WORD_GAP = '0.04em';
 
   function wordSpan(word) {
@@ -298,57 +265,12 @@
     return s;
   }
 
-  /* Two words the mushaf draws as one slot of two glyphs, each marked as it is
-     recited: ayah -> slot, zero-based. scripts/joined-words.js keeps the same list. */
-  var PAIRS = { '2:181': 2, '8:6': 3, '13:37': 7 };
-
-  /* One slot to the line, which measures and spaces it as a word; two words to
-     the recitation, each half carrying its own number. */
-  function pairSpan(word, key, w) {
-    var slot = document.createElement('span');
-    slot.className = 'm-word m-pair';
-    var gap = word.indexOf(' ') >= 0;
-    var parts = gap ? word.split(' ') : [word.charAt(0), word.slice(1)];
-    parts.forEach(function (part, i) {
-      if (i && gap) {
-        var g = document.createElement('i');
-        g.className = 'm-gap';
-        g.style.width = WORD_GAP;
-        slot.appendChild(g);
-      }
-      var half = document.createElement('span');
-      half.className = 'm-word';
-      half.textContent = part;
-      half.dataset.a = key;
-      half.dataset.w = w + i;
-      slot.appendChild(half);
-    });
-    return slot;
-  }
-
   /** Drop a page's lines. The shell goes on reserving their height. */
   function emptyBox(box) {
     box.textContent = '';
     box.classList.remove('ready');
     delete box.dataset.version;
     delete box.dataset.pending;
-  }
-
-  /**
-   * The Basmalah, drawn from page 1's font — Al-Fatihah 1:1 is the Basmalah,
-   * so the glyphs already exist there in whichever version is selected.
-   */
-  function basmalahRun(basmalah, version) {
-    var run = document.createElement('span');
-    run.className = 'm-basmalah-run';
-    run.style.fontFamily = '"' + familyFor(version, basmalah.page) + '"';
-    basmalah[version].split(SEP).forEach(function (word, i) {
-      var s = document.createElement('span');
-      s.className = 'm-word';
-      s.textContent = (i ? ' ' : '') + word;
-      run.appendChild(s);
-    });
-    return run;
   }
 
   /** A Basmalah the line carries: v4's one glyph, the surah's own, or Tajweed's four words, in the face that holds them */
@@ -373,17 +295,17 @@
   /* Where each page's numbering stands as it opens, and which page each ayah
      begins on. One pass over 604 pages, when the first surah is opened. */
   function ayahIndex(pages, marks, version) {
-    var enter = {};                 // page -> { s, v, w, g } as the page opens
+    var enter = {};                 // page -> { s, v, w } as the page opens
     var began = {};                 // "surah:ayah" -> the page it starts on
-    var s = 0, v = 0, w = 0, g = 0;
+    var s = 0, v = 0, w = 0;
 
     for (var p = 1; p <= 604; p++) {
-      enter[p] = { s: s, v: v, w: w, g: g };
+      enter[p] = { s: s, v: v, w: w };
       var lines = pages[p] || [], mk = marks[p] || '';
 
       for (var i = 0; i < lines.length; i++) {
         var line = lines[i];
-        if (line.t === 'surah') { s = line.s; v = 1; w = 0; g = 0; }
+        if (line.t === 'surah') { s = line.s; v = 1; w = 0; }
         if (line.t !== 'ayah') continue;
 
         var words = line[version].split(SEP);
@@ -393,9 +315,8 @@
             /* An ayah is credited to the page its first word is printed on,
                which is what the reader must turn to when it is recited. */
             if (w === 0 && !began[s + ':' + v]) began[s + ':' + v] = p;
-            w += version === 'v2' && PAIRS[s + ':' + v] === g ? 2 : 1;   // counted as fillBox numbers them
-            g++;
-          } else { v++; w = 0; g = 0; }
+            w++;
+          } else { v++; w = 0; }
         }
       }
     }
@@ -469,7 +390,7 @@
     var lineHeight = lines[0].getBoundingClientRect().height / k;
 
     /* The type size is only needed to size a centred line's gaps, and barely
-       any line is centred — 22 of 8807 in V2. Resolving a computed style costs
+       any line is centred — about 30 of 8807. Resolving a computed style costs
        tens of milliseconds here, because every registered page font takes part
        in the match, so it is left until a line actually asks for it. */
     var em = -1;
@@ -529,7 +450,6 @@
 
   /** Put each word's text on its span; a count that disagrees is left alone rather than misplaced. */
   function setWords(box, list) {
-    // Only spans that name a word: a pair's own slot is the frame round its two halves
     var spans = box.querySelectorAll('.m-ayah .m-word[data-a]');
     if (spans.length !== list.length) return false;
     for (var i = 0; i < spans.length; i++) spans[i].dataset.t = list[i];
@@ -541,7 +461,6 @@
     surahTitle  : surahTitle,
     hasFont     : hasFont,
     ayahIndex   : ayahIndex,
-    lineCount   : lineCount,
     createBox   : createBox,
     fill        : fillBox,
     empty       : emptyBox,

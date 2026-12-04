@@ -64,7 +64,6 @@
 
 ```bash
 npm install
-npm run setup     # page fonts (~140 MB) and the page layout, one-off and resumable
 npm start         # http://localhost:3000
 ```
 
@@ -84,7 +83,7 @@ docker run -p 8080:80 ahmadanbarje/quran
 | `public/surah/`, `public/juz/` | Generated pages, one per surah and juz, each with the surah's text, and its English (Hilali and Muhsin Khan), for search engines and screen readers |
 | `public/surah/<s>/<a>/` | A page an ayah, 6236: the Arabic, the King Fahd Complex English, the Tafsir al-Muyassar and the words; its link opens the reader at the ayah's page (`/surah/<s>/?ayah=<a>`) |
 | `public/data/` | The reader's data (below) |
-| `scripts/` | Builders and importers: `build-pages.js`, `build-mushaf.js`, the font and timing tools |
+| `scripts/` | Builders and importers: `build-pages.js`, the font and timing tools; the shared data's are in [Quran_Data](../Quran_Data) |
 | `qul/` | The QUL word-timing exports every timing file is built from |
 | `tests/` | Data, font, speed and page checks, and the visual layout audit |
 | `deploy/` | nginx, the pull-based deploy and the Umami setup |
@@ -96,9 +95,8 @@ docker run -p 8080:80 ahmadanbarje/quran
 
 | File | What it is |
 |---|---|
-| `public/data/mushaf-v4.json` | The 604 pages as the reader draws them: the Madinah Mushaf's 1441 printing in QCF v4, built by `python scripts/build-qcf4.py` from the Android app's v4 data, with a font a page cut from KFGQPC's 47 |
-| `public/data/mushaf-tj.json` | The Tajweed edition, in the same lines, with colour page fonts in `public/fonts/tj/`; built by `python scripts/build-tajweed.py` from the Android app's |
-| `public/data/mushaf.json` | The 1421 printing's pages, with QCF V1 and V2 glyph codes; the data checks verify it, and v4 against it |
+| `public/data/mushaf-v4.json` | The 604 pages as the reader draws them: the Madinah Mushaf's 1441 printing in QCF v4, built in [Quran_Data](../Quran_Data) by `tools/build_v4_web.py`, with a font a page cut from KFGQPC's 47 |
+| `public/data/mushaf-tj.json` | The Tajweed edition, in the same lines, with colour page fonts in `public/fonts/tj/`; built in [Quran_Data](../Quran_Data) by `tools/build_tajweed_web.py` |
 | `public/data/surahs.json` | The 114-surah index, all the reader loads to start |
 | `public/data/words/pN.json` | Each page's words as text, behind the glyphs, for search engines and screen readers |
 | `public/data/recitations.json` | The reciters, and where their recordings are |
@@ -160,15 +158,13 @@ link back.
 | `npm run build:pages` | Regenerates the surah and juz pages, the sitemap and `robots.txt` from `public/index.html`; minifies the scripts and stylesheets beside their sources (`app.js` → `app.min.js`), which are the ones to edit |
 | `python scripts/i18n-table.py` | Writes `public/i18n/<lang>.json`, the site's own words in the twelve languages beyond Arabic and English |
 | `python scripts/i18n-keys.py` | Lists every English phrase the site shows, and how many each language still lacks |
-| `python scripts/fetch-quranenc.py` | Downloads every QuranEnc translation of the meanings, and from Tanzil the languages QuranEnc lacks, checked ayah by ayah; one left incomplete is left out |
-| `npm run fetch:translations` | Downloads Saheeh International, the tafsir and the words' English (one-off; checks the words line up with the Latin) |
-| `npm run fetch:words` | Downloads the words' meanings in Urdu, Indonesian, Bengali, Turkish, Persian and Hindi from Quran.com, checked word by word against the Latin; a word it lacks shows in English |
+| `python ../Quran_Data/tools/sync.py web` | Copies the shared data (surah list, Quran text, translations, tafsir, word meanings and readings, recitations) in from [Quran_Data](../Quran_Data), where it is fetched and built; edit it there, never in `public/data` |
+| `git config core.hooksPath scripts/hooks` | Once: every push then checks the site's data against Quran_Data (an edited copy stops it) and prints what its sources have newer or new; the same report is the button on /admin/data/ |
 | `npm run fetch:reference` | Downloads the reference texts the data checks compare against (one-off) |
 | `npm test` | All checks: data, fonts, speed and pages |
 | `npm run lint` | ESLint over the site's scripts, the tools, the tests and both services |
 | `npm run test:browser` | The reader in Chromium: pages turn and draw (on a slow line too), the player and meaning window, the 14 languages, offline, accessibility (`npx playwright install chromium` once) |
 | `cd mcp && npm test` | The MCP server, through the SDK's own client |
-| `npm run sync:android` | Copies the reader's data into the native Android app |
 
 The layout audit renders all 604 pages at a chosen screen size: start the
 server and open <http://localhost:3000/tests/audit.html>.

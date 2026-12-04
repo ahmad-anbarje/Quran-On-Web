@@ -1,0 +1,45 @@
+{
+  "origins": [
+    {"path": "data/quran/text-uthmani.txt", "use": "The Arabic text with full marks: text pages, sharing ayahs, AI answers", "source": "tanzil-text", "used": {"web": "all", "android": "all"}},
+    {"path": "data/quran/text-simple.txt", "use": "The Arabic text without marks, for search", "source": "tanzil-text", "used": {"web": "all", "android": "all", "ios": "all"}},
+    {"path": "data/quran/surahs.json", "use": "The surah list: names, ayah counts and pages", "made": "tools/build-surahs.js", "from": ["quran-com", "https://alquran.cloud", "data/mushaf/v4/app/layout.json"], "used": {"web": "all", "android": "all", "ios": "all"}},
+
+    {"path": "data/mushaf/v4/app/layout.json", "use": "Which word sits on which line of each page, in the apps", "made": "tools/build_v4.py", "from": ["sources/mushaf/quran-qcf4/", "data/mushaf/v4/app/fonts/"], "used": {"android": "all", "ios": "all"}},
+    {"path": "data/mushaf/v4/app/fonts/", "use": "The mushaf page fonts the apps draw with", "source": "qpc-fonts", "used": {"android": "all", "ios": "all"}},
+    {"path": "data/mushaf/v4/app/glyphs/", "use": "Each glyph's width, which Android lays out lines by", "made": "tools/build_v4.py", "from": ["data/mushaf/v4/app/fonts/"], "used": {"android": "all"}},
+    {"path": "data/mushaf/v4/app/end-pages.json", "use": "The pages after the last surah, in Android", "made": "tools/build_end_pages.py", "from": ["sources/mushaf/end-pages.txt"], "used": {"android": "all"}},
+    {"path": "data/mushaf/v4/web/layout.json", "use": "Which word sits on which line of each page, on the website", "made": "tools/build_v4_web.py", "from": ["data/mushaf/v4/app/layout.json"], "used": {"web": "all"}},
+    {"path": "data/mushaf/v4/web/fonts/", "use": "The mushaf fonts the website draws with, one per page", "made": "tools/build_v4_web.py", "from": ["data/mushaf/v4/app/fonts/"], "used": {"web": "all"}},
+
+    {"path": "data/mushaf/tajweed/app/layout.json", "use": "The Tajweed mushaf's lines, in Android", "made": "tools/build_tajweed.py", "from": ["data/mushaf/v4/app/layout.json", "sources/mushaf/v2-layout.json"], "used": {"android": "all"}},
+    {"path": "data/mushaf/tajweed/app/fonts/", "use": "The Tajweed colour fonts, one per page", "source": "qul-tajweed-fonts", "used": {"android": "all"}},
+    {"path": "data/mushaf/tajweed/app/glyphs/", "use": "Each Tajweed glyph's width, for Android", "made": "tools/build_tajweed.py", "from": ["data/mushaf/tajweed/app/fonts/"], "used": {"android": "all"}},
+    {"path": "data/mushaf/tajweed/web/", "use": "The Tajweed mushaf on the website: lines, fonts, medallions, rules", "made": "tools/build_tajweed_web.py", "from": ["data/mushaf/tajweed/app/"], "used": {"web": "all"}},
+
+    {"path": "data/mushaf/surah-names/app/fonts/", "use": "Surah names in the mushaf's hand, in the apps", "source": "qurancdn-surah-names", "note": "Yusuf's name widened by hand to fit", "used": {"android": "all", "ios": "all"}},
+    {"path": "data/mushaf/surah-names/app/glyphs/", "use": "Each surah name glyph's width, for Android", "made": "tools/glyphs.py --write surah-names", "from": ["data/mushaf/surah-names/app/fonts/"], "used": {"android": "all"}},
+    {"path": "data/mushaf/surah-names/web/", "use": "Surah names in the mushaf's hand, on the website", "made": "tools/build_surah_names_web.py", "from": ["data/mushaf/surah-names/app/fonts/"], "used": {"web": "all"}},
+
+    {"path": "data/translations/index.json", "use": "The list of translations to choose from", "made": "tools/fetch_quranenc.py", "from": ["quranenc", "tanzil-translations", "quran-api-sahih"], "used": {"web": "all", "android": "all"}},
+    {"path": "data/translations/sahih/", "use": "Saheeh International, an English translation", "source": "quran-api-sahih", "used": {"web": "all", "android": "all"}},
+    {"path": "data/translations/tanzil-*/", "use": "Translations in languages QuranEnc does not have", "source": "tanzil-translations", "used": {"web": "all"}},
+    {"path": "data/translations/<id>/", "use": "The translations shown under each ayah", "source": "quranenc", "used": {"web": "all", "android": "part"}},
+
+    {"path": "data/tafsir/muyassar/", "use": "Tafsir al-Muyassar, shown with each ayah", "source": "quran-api-muyassar", "used": {"web": "all", "android": "all"}},
+
+    {"path": "data/words/meaning/en/", "use": "Each word's English meaning, on the website", "source": "npm-words", "used": {"web": "all"}},
+    {"path": "data/words/meaning/<lang>/", "use": "Each word's meaning in other languages", "source": "quran-com", "used": {"web": "all", "android": "all"}},
+    {"path": "data/words/pronunciation/latin/", "use": "How each word sounds, in Latin letters, on the website", "source": "quran-com", "used": {"web": "all"}},
+    {"path": "data/words/lists/meaning-en.txt", "use": "Each word's English meaning, in Android", "made": "tools/build_word_lists.py", "from": ["data/words/meaning/en/"], "used": {"android": "all"}},
+    {"path": "data/words/lists/pronunciation-latin.txt", "use": "How each word sounds, in Latin letters, in Android", "made": "tools/build_word_lists.py", "from": ["data/words/pronunciation/latin/"], "used": {"android": "all"}},
+    {"path": "data/words/lists/pronunciation-hindi.txt", "use": "How each word sounds, in Hindi letters, in Android", "made": "tools/build_hindi_pronunciation.py", "from": ["data/quran/text-uthmani.txt"], "used": {"android": "all"}},
+
+    {"path": "data/recitation/recitations.json", "use": "The reciters to choose from", "hand": "The reciters on our audio server", "used": {"web": "all", "android": "all"}},
+    {"path": "data/recitation/timing/", "use": "When each ayah and word is recited, to follow the recitation", "source": "timings", "used": {"web": "all", "android": "all"}},
+
+    {"path": "sources/mushaf/quran-qcf4/", "use": "Input for building the v4 layout", "source": "npm-quran-qcf4"},
+    {"path": "sources/mushaf/qul-v4-layout/", "use": "Reference the v4 layout is checked against", "source": "qul-v4-layout"},
+    {"path": "sources/mushaf/v2-layout.json", "use": "Input for the Tajweed layout, whose fonts number glyphs by its codes", "source": "quran-com"},
+    {"path": "sources/mushaf/end-pages.txt", "use": "Input for building the end pages", "hand": "Typed from the mushaf's last pages"}
+  ]
+}

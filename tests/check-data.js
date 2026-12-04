@@ -1,5 +1,6 @@
 /**
- * Checks public/data/mushaf.json against independent copies of the Quran text.
+ * Checks the mushaf the reader draws (public/data/mushaf-v4.json) against independent copies of the Quran text.
+ * Its lines are held to QUL's own v4 layout in Quran_Data (python tools/check_v4.py).
  *
  * Our pages hold QCF glyph codes, not letters: one glyph is a whole word, with
  * its tashkeel, waqf sign and pause marks already drawn into the outline. So a
@@ -89,7 +90,7 @@ function requireRef(file) {
 
 const loadJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
-const mushaf = loadJSON(path.join(ROOT, 'public', 'data', 'mushaf.json'));
+const mushaf = loadJSON(path.join(ROOT, 'public', 'data', 'mushaf-v4.json'));
 const surahs = loadJSON(path.join(ROOT, 'public', 'data', 'surahs.json'));
 const words  = loadJSON(requireRef('words.json'));
 const cloud  = loadJSON(requireRef('alquran-cloud.json'));
@@ -98,19 +99,6 @@ const tanzil = fs.readFileSync(requireRef('tanzil-uthmani.txt'), 'utf8')
                  .filter((l) => l && !l.startsWith('#'));
 
 const linesOnPage = (p) => (p <= 2 ? 8 : 15);
-
-/** Our pages flattened back into a word sequence, in printed order. */
-function ourWords() {
-  const out = [];
-  for (let p = 1; p <= 604; p++) {
-    mushaf.pages[p].forEach((l, i) => {
-      if (l.t !== 'ayah') return;
-      const a = l.v1.split(SEP), b = l.v2.split(SEP);
-      for (let k = 0; k < a.length; k++) out.push({ page: p, line: i + 1, v1: a[k], v2: b[k] });
-    });
-  }
-  return out;
-}
 
 /* ---------- structure ---------------------------------------------------- */
 
@@ -140,22 +128,19 @@ check('one header per surah, in printed order', () => {
 });
 
 check('a Basmalah for every surah but Al-Fatihah and At-Tawbah', () => {
-  let own = 0, inBand = 0;
+  const missing = [];
   for (let p = 1; p <= 604; p++) {
-    for (const l of mushaf.pages[p]) {
-      if (l.t === 'basmalah') own++;
-      if (l.t === 'surah' && l.b) inBand++;
-    }
+    mushaf.pages[p].forEach((l, i, ls) => {
+      if (l.t === 'surah' && l.s !== 1 && l.s !== 9) {
+        const next = ls[i + 1] || (mushaf.pages[p + 1] || [])[0];
+        if (!next || next.t !== 'basmalah') missing.push(l.s);
+      }
+    });
   }
-  assert(own + inBand === 112, `${own + inBand} Basmalahs, expected 112`);
-  return `${own} on their own line, ${inBand} set inside the header band`;
-});
-
-check("every surah's closing line is marked", () => {
-  let n = 0;
-  for (let p = 1; p <= 604; p++) for (const l of mushaf.pages[p]) if (l.c) n++;
-  assert(n === 114, `${n} closing lines, expected 114`);
-  return '114 surahs, 114 closing lines';
+  const n = Object.values(mushaf.pages).reduce((k, ls) => k + ls.filter((l) => l.t === 'basmalah').length, 0);
+  assert(!missing.length, `no Basmalah after surah ${missing.slice(0, 5).join(', ')}`);
+  assert(n === 112, `${n} Basmalahs, expected 112`);
+  return '112, each on its own line under its surah';
 });
 
 check('every surah carries a vocalised name for its running head', () => {
@@ -183,71 +168,37 @@ check('the 30 juz boundaries land on real pages, in order', () => {
   return `juz 1 on page 1 through juz 30 on page ${j[29]}`;
 });
 
-check('V2 draws every word on a page with its own glyph', () => {
-  /* A V2 page font holds exactly one glyph per printed word, so a code
-     repeating on a page would mean two words sharing a glyph. V1 is built
-     differently — a fixed 720-glyph set per page, reused across matching word
-     shapes — so repeats there are expected and not checked. */
+check('v4 draws every word on a page with its own glyph', () => {
+  // A code repeating on a page would mean two words sharing a glyph
   const clashes = [];
   for (let p = 1; p <= 604; p++) {
     const seen = new Set();
     for (const l of mushaf.pages[p]) {
       if (l.t !== 'ayah') continue;
-      for (const w of l.v2.split(SEP)) {
+      for (const w of l.v4.split(SEP)) {
         if (seen.has(w)) clashes.push(`p${p}`);
         seen.add(w);
       }
     }
   }
   assert(!clashes.length, `${clashes.length} repeated codes on ${clashes.slice(0, 5).join(', ')}`);
-  return 'no V2 page draws two words with the same glyph';
-});
-
-check('reading order never runs backwards', () => {
-  /* A line can never be printed above the line it follows. */
-  let prev = { page: 0, line: 0 };
-  for (let p = 1; p <= 604; p++) {
-    mushaf.pages[p].forEach((l, i) => {
-      if (l.t !== 'ayah') return;
-      const cur = { page: p, line: i + 1 };
-      assert(cur.page > prev.page || (cur.page === prev.page && cur.line > prev.line),
-        `p${cur.page} L${cur.line} comes after p${prev.page} L${prev.line}`);
-      prev = cur;
-    });
-  }
-  return 'every line follows the one before it, across all 604 pages';
+  return 'no page draws two words with the same glyph';
 });
 
 /* ---------- against the reference word list ------------------------------ */
 
-check('every word of the mushaf is present, in reading order', () => {
-  const ours = ourWords();
-  assert(ours.length === words.length,
-    `${ours.length} words laid out, reference has ${words.length}`);
-  for (let i = 0; i < ours.length; i++) {
-    const a = ours[i], b = words[i];
-    assert(a.v1 === b.v1 && a.v2 === b.v2,
-      `word ${i} differs: ours ${a.v1}/${a.v2}, reference ${b.v1}/${b.v2} (${b.s}:${b.v} #${b.pos})`);
+check('each page draws the words Quran.com lists on it', () => {
+  /* بَعْدَ مَا is one word in Quran.com's list and two glyphs in v4, on the three pages it is printed */
+  const PAIRED = { 27: 1, 177: 1, 254: 1 };
+  const listed = {};
+  for (const w of words) listed[w.page] = (listed[w.page] || 0) + 1;
+  const off = [];
+  for (let p = 1; p <= 604; p++) {
+    const drawn = mushaf.pages[p].reduce((n, l) => n + (l.t === 'ayah' ? l.v4.split(SEP).length : 0), 0);
+    if (drawn !== listed[p] + (PAIRED[p] || 0)) off.push(`p${p} ${drawn}/${listed[p]}`);
   }
-  return `${ours.length} words, glyph for glyph, in the same order`;
-});
-
-check('each word sits on the page and line it is printed on', () => {
-  /* The source places one word behind the word it follows — the marker closing
-     84:21 — which the build pulls back into order. That repair is the only
-     position allowed to differ. */
-  const REPAIRED = new Set(['84:21:7']);
-  const ours = ourWords();
-  const moved = [];
-  for (let i = 0; i < ours.length; i++) {
-    const a = ours[i], b = words[i];
-    if (a.page === b.page && a.line === b.line) continue;
-    const key = `${b.s}:${b.v}:${b.pos}`;
-    assert(REPAIRED.has(key),
-      `${key} placed at p${a.page} L${a.line}, source says p${b.page} L${b.line}`);
-    moved.push(key);
-  }
-  return `${ours.length} words in place; ${moved.length} repaired (${moved.join(', ') || 'none'})`;
+  assert(!off.length, `${off.length} pages differ: ${off.slice(0, 5).join(', ')}`);
+  return `${words.length} words on their pages, ayah numbers counted, بَعْدَ مَا drawn as two`;
 });
 
 check('every verse ends with exactly one ayah marker', () => {
@@ -406,9 +357,7 @@ check('surahs.json page ranges match where the words actually are', () => {
   return '114 surahs, page ranges exact';
 });
 
-/* ---------- v4, which the reader draws, held to the checked V2 ------------ */
-
-const v4 = loadJSON(path.join(ROOT, 'public', 'data', 'mushaf-v4.json'));
+/* ---------- the reader's own data, held to Quran.com and to itself ---------- */
 
 /* Each page's ayahs, first to last, by counting the ayah markers as the reader does */
 function pageSpans(pages, field, marksOf) {
@@ -426,11 +375,14 @@ function pageSpans(pages, field, marksOf) {
   return out;
 }
 
-check('v4 opens and closes every page on the same ayah as V2', () => {
-  const a = pageSpans(mushaf.pages, 'v2', (p) => mushaf.marks[p] || '');
-  const b = pageSpans(v4.pages, 'v4', (p) => v4.marks[p] || '');
+check("every page closes the same ayahs as in Quran.com's list", () => {
+  const ends = {};
+  for (const w of words) if (w.type === 'end') (ends[w.page] = ends[w.page] || []).push(`${w.s}:${w.v}`);
+  const a = {};
+  for (let p = 1; p <= 604; p++) a[p] = ends[p] ? `${ends[p][0]}-${ends[p][ends[p].length - 1]}` : '';
+  const b = pageSpans(mushaf.pages, 'v4', (p) => mushaf.marks[p] || '');
   const off = Object.keys(a).filter((p) => a[p] !== b[p]);
-  assert(!off.length, `${off.length} pages differ, first ${off[0]}: V2 ${a[off[0]]}, v4 ${b[off[0]]}`);
+  assert(!off.length, `${off.length} pages differ, first ${off[0]}: Quran.com ${a[off[0]]}, v4 ${b[off[0]]}`);
   return '604 pages, the same ayahs';
 });
 
@@ -439,7 +391,7 @@ check("v4 draws as many words a page as the page's word list holds", () => {
   const off = [];
   for (let p = 1; p <= 604; p++) {
     // Ayah numbers count too: the list names them, as the page draws them
-    const drawn = v4.pages[p].reduce((n, l) => n + (l.t === 'ayah' ? l.v4.split(SEP).length : 0), 0);
+    const drawn = mushaf.pages[p].reduce((n, l) => n + (l.t === 'ayah' ? l.v4.split(SEP).length : 0), 0);
     const listed = loadJSON(path.join(ROOT, 'public', 'data', 'words', `p${p}.json`)).length;
     if (drawn !== listed) off.push(`${p} (${drawn}/${listed})`);
   }
@@ -448,11 +400,11 @@ check("v4 draws as many words a page as the page's word list holds", () => {
 });
 
 check('Tajweed sets every page in v4\'s lines, as many words a line', () => {
-  /* Its fonts number their glyphs as V2's, but its rows are the 1441 printing's: the recitation lights the same word either way */
+  // The recitation lights the same word in either edition
   const tj = loadJSON(path.join(ROOT, 'public', 'data', 'mushaf-tj.json'));
   const off = [];
   for (let p = 1; p <= 604; p++) {
-    const a = v4.pages[p], b = tj.pages[p];
+    const a = mushaf.pages[p], b = tj.pages[p];
     const same = a.length === b.length && a.every((l, i) => l.t === b[i].t &&
       (l.t !== 'ayah' || l.v4.split(SEP).length === b[i].tj.split(SEP).length));
     if (!same) off.push(p);

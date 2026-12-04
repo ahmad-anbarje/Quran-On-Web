@@ -17,6 +17,7 @@
  */
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -32,6 +33,17 @@ const SOURCES = [
 
 function minName(file) { return file.replace(/\.(js|css)$/, '.min.$1'); }
 
+/* Fonts are cached for a year as immutable, so each url() a stylesheet names carries ?v= with a hash of the
+   file, as build-pages.js does for scripts: a changed font is a new address, the same one a cached copy */
+function versionUrls(css, file) {
+  return css.replace(/url\((["']?)(\.\.\/[^)"'?#]+)\1\)/g, (all, quote, rel) => {
+    const f = path.join(PUBLIC, path.dirname(file), rel);
+    if (!fs.existsSync(f)) return all;
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
+    return `url(${quote}${rel}?v=${hash}${quote})`;
+  });
+}
+
 /** Writes the .min files and returns how many changed, or null without esbuild. */
 function build() {
   let esbuild;
@@ -39,12 +51,13 @@ function build() {
   let changed = 0;
   for (const file of SOURCES) {
     const src = fs.readFileSync(path.join(PUBLIC, file), 'utf8');
-    const out = esbuild.transformSync(src, {
+    const code = esbuild.transformSync(src, {
       loader: file.endsWith('.css') ? 'css' : 'js',
       minify: true,
       target: TARGET,
       legalComments: 'none',
     }).code;
+    const out = file.endsWith('.css') ? versionUrls(code, file) : code;
     const dest = path.join(PUBLIC, minName(file));
     const was = fs.existsSync(dest) ? fs.readFileSync(dest, 'utf8') : null;
     if (was !== out) { fs.writeFileSync(dest, out); changed++; }

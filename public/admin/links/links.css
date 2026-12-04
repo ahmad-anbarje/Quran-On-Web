@@ -67,7 +67,7 @@
 
 .tab.on span { opacity: 0.85; }
 
-#find {
+.filters input[type="search"] {
   flex: 1 1 10rem;
   min-width: 8rem;
   padding: 7px 12px;

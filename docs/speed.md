@@ -2,8 +2,8 @@
 
 Two things dominate, and both are handled:
 
-- **Boot payload.** The reader loads `surahs.json` (13 KB) and `mushaf.json`
-  (923 KB, ~72 KB gzipped) and nothing else. Responses are compressed, and the
+- **Boot payload.** The reader loads `surahs.json` (13 KB) and `mushaf-v4.json`
+  (583 KB, ~108 KB gzipped) and nothing else. Responses are compressed, and the
   page fonts are served `immutable` — they never change once fetched.
 - **Page building.** A surah can run to 48 pages of 15 lines each. Building
   them all up front meant 6400 word spans before anything appeared, so pages

@@ -2,12 +2,12 @@ const express = require('express');
 const compression = require('compression');
 const fs = require('fs');
 const path = require('path');
-const { exec } = require('child_process');
+const { exec, execFile } = require('child_process');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-/* mushaf.json is 923 KB of glyph codes that compress to about 72 KB, so this
+/* The mushaf data is glyph codes that compress about tenfold, so this
    is worth far more than it costs. The font files are woff2 and already
    compressed — squeezing them again only burns CPU. */
 app.use(compression({
@@ -51,6 +51,37 @@ app.use('/admin', (req, res, next) => {
         (req.headers.authorization || '').replace(/^Basic /i, ''), 'base64').toString();
     if (sent === want) return next();
     res.set('WWW-Authenticate', 'Basic realm="Admin"').status(401).end('Unauthorized');
+});
+
+/* The data check, as nginx passes it in production (deploy/admin-location.conf): to the MCP service's
+   /updates, which `node mcp/src/server.js` serves on 127.0.0.1:8788 */
+app.get('/admin/data/report.json', async (req, res) => {
+    const query = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+    try {
+        const r = await fetch(`http://127.0.0.1:${process.env.MCP_PORT || 8788}/updates${query}`);
+        res.status(r.status).set('Cache-Control', 'no-store').type('json').send(await r.text());
+    } catch (e) {
+        res.status(502).json({ error: 'the MCP service is not running (node mcp/src/server.js)' });
+    }
+});
+
+/* The data page's folder buttons: open a Quran_Data folder in the file manager. Local only, since production has no
+   Node server; asked from this machine only, and only for a folder inside Quran_Data. */
+const QURAN_DATA = path.resolve(__dirname, '..', 'Quran_Data');
+const isLocal = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+
+app.get('/admin/data/open', (req, res) => res.status(isLocal(req) && fs.existsSync(QURAN_DATA) ? 204 : 404).end());
+app.post('/admin/data/open', (req, res) => {
+    if (!isLocal(req)) return res.status(404).end();
+    // A path with a placeholder (<id>, *) opens the folder above it
+    const parts = String(req.query.path || '').split('/').filter(Boolean);
+    const cut = parts.findIndex((p) => /[<*]/.test(p));
+    const target = path.resolve(QURAN_DATA, ...(cut < 0 ? parts : parts.slice(0, cut)));
+    if (!target.startsWith(QURAN_DATA + path.sep) || !fs.existsSync(target)) return res.status(404).end();
+    const file = fs.statSync(target).isFile();
+    if (process.platform === 'win32') execFile('explorer.exe', file ? [`/select,${target}`] : [target]);
+    else execFile(process.platform === 'darwin' ? 'open' : 'xdg-open', [file ? path.dirname(target) : target]);
+    res.status(204).end();
 });
 
 // dotfiles: 'deny' keeps public/data/.env (API credentials) from being served

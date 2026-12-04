@@ -1,0 +1,500 @@
+{
+  "_": "What Quran_Data takes from each source, and when: tools/check-updates.js compares it with what each source has now. After taking an update, record it with node tools/check-updates.js --took <id>.",
+  "sources": [
+    {
+      "id": "tanzil-text",
+      "name": "Tanzil: Quran text",
+      "check": {
+        "kind": "tanzil-text",
+        "url": "https://tanzil.net/updates/"
+      },
+      "have": {
+        "lastUpdate": "2021-02-12",
+        "from": [
+          "https://tanzil.net/download/"
+        ]
+      },
+      "take": "Download both texts from https://tanzil.net/download/ into data/quran/, then python tools/build_hindi_pronunciation.py"
+    },
+    {
+      "id": "tanzil-translations",
+      "name": "Tanzil: translations",
+      "check": {
+        "kind": "tanzil-translations",
+        "url": "https://tanzil.net/trans/"
+      },
+      "have": {
+        "taken": {
+          "ber.mensur": "2026-10-25",
+          "cs.hrbek": "2026-10-25",
+          "cs.nykl": "2026-10-25",
+          "dv.divehi": "2026-10-25",
+          "no.berg": "2026-10-25",
+          "pl.bielawskiego": "2026-10-25",
+          "sd.amroti": "2026-10-25",
+          "tt.nugman": "2026-10-25"
+        },
+        "from": [
+          "https://tanzil.net/trans/"
+        ]
+      },
+      "take": "python tools/fetch_quranenc.py"
+    },
+    {
+      "id": "quran-api-sahih",
+      "name": "fawazahmed0/quran-api: Saheeh International",
+      "check": {
+        "kind": "github",
+        "repo": "fawazahmed0/quran-api",
+        "branch": "1",
+        "path": "editions/eng-ummmuhammad"
+      },
+      "have": {
+        "taken": "2026-10-23",
+        "from": [
+          "https://github.com/fawazahmed0/quran-api"
+        ]
+      },
+      "take": "node tools/fetch-meanings.js"
+    },
+    {
+      "id": "quran-api-muyassar",
+      "name": "fawazahmed0/quran-api: Tafsir al-Muyassar",
+      "check": {
+        "kind": "github",
+        "repo": "fawazahmed0/quran-api",
+        "branch": "1",
+        "path": "editions/ara-kingfahadquranc"
+      },
+      "have": {
+        "taken": "2026-10-23",
+        "from": [
+          "https://github.com/fawazahmed0/quran-api"
+        ]
+      },
+      "take": "node tools/fetch-meanings.js"
+    },
+    {
+      "id": "quranenc",
+      "name": "QuranEnc: translations",
+      "check": {
+        "kind": "quranenc",
+        "url": "https://quranenc.com/en/home"
+      },
+      "have": {
+        "taken": {
+          "english_hilali_khan": "2026-10-25",
+          "english_rwwad": "2026-10-25",
+          "english_saheeh": "2026-10-25",
+          "afar_hamza": "2026-10-25",
+          "asante_harun": "2026-10-25",
+          "albanian_nahi": "2026-10-25",
+          "albanian_rwwad": "2026-10-25",
+          "amharic_sadiq": "2026-10-25",
+          "amharic_zain": "2026-10-25",
+          "assamese_rafeeq": "2026-10-25",
+          "azeri_musayev": "2026-10-25",
+          "belarusian_krivtsov": "2026-10-25",
+          "bengali_rwwad": "2026-10-25",
+          "bosnian_korkut": "2026-10-25",
+          "bosnian_mihanovich": "2026-10-25",
+          "bosnian_rwwad": "2026-10-25",
+          "bulgarian_translation": "2026-10-25",
+          "bisayan_rwwad": "2026-10-25",
+          "chichewa_betala": "2026-10-25",
+          "chinese_makin": "2026-10-25",
+          "chinese_mayolong": "2026-10-25",
+          "chinese_suliman": "2026-10-25",
+          "chinese_suliman_modern": "2026-10-25",
+          "croatian_rwwad": "2026-10-25",
+          "dagbani_ghatubo": "2026-10-25",
+          "dari_badkhashani": "2026-10-25",
+          "dutch_center": "2026-10-25",
+          "french_hameedullah": "2026-10-25",
+          "french_montada": "2026-10-25",
+          "french_rashid": "2026-10-25",
+          "fulani_rwwad": "2026-10-25",
+          "georgian_rwwad": "2026-10-25",
+          "german_aburida": "2026-10-25",
+          "german_bubenheim": "2026-10-25",
+          "german_rwwad": "2026-10-25",
+          "greek_rwwad": "2026-10-25",
+          "gujarati_omari": "2026-10-25",
+          "hausa_gummi": "2026-10-25",
+          "hebrew_darussalam": "2026-10-25",
+          "hindi_omari": "2026-10-25",
+          "indonesian_affairs": "2026-10-25",
+          "indonesian_complex": "2026-10-25",
+          "indonesian_sabiq": "2026-10-25",
+          "iranun_sarro": "2026-10-25",
+          "italian_rwwad": "2026-10-25",
+          "japanese_saeedsato": "2026-10-25",
+          "kannada_bashir": "2026-10-25",
+          "kannada_hamza": "2026-10-25",
+          "kazakh_altai": "2026-10-25",
+          "khmer_cambodia": "2026-10-25",
+          "khmer_rwwad": "2026-10-25",
+          "kinyarwanda_assoc": "2026-10-25",
+          "ikirundi_gehiti": "2026-10-25",
+          "korean_hamid": "2026-10-25",
+          "kurdish_bamoki": "2026-10-25",
+          "kurdish_salahuddin": "2026-10-25",
+          "kurmanji_ismail": "2026-10-25",
+          "kyrgyz_hakimov": "2026-10-25",
+          "lingala_zakaria": "2026-10-25",
+          "lithuanian_rwwad": "2026-10-25",
+          "luganda_foundation": "2026-10-25",
+          "luhya_center": "2026-10-25",
+          "macedonian_group": "2026-10-25",
+          "maguindanao_rwwad": "2026-10-25",
+          "malagasy_rwwad": "2026-10-25",
+          "malay_basumayyah": "2026-10-25",
+          "malayalam_kunhi": "2026-10-25",
+          "marathi_ansari": "2026-10-25",
+          "moore_rwwad": "2026-10-25",
+          "ankobambara_dayyan": "2026-10-25",
+          "ankobambara_foudi": "2026-10-25",
+          "nepali_central": "2026-10-25",
+          "oromo_ababor": "2026-10-25",
+          "oromo_rwwad": "2026-10-25",
+          "pashto_rwwad": "2026-10-25",
+          "pashto_sarfaraz": "2026-10-25",
+          "pashto_zakaria": "2026-10-25",
+          "persian_ih": "2026-10-25",
+          "portuguese_nasr": "2026-10-25",
+          "punjabi_arif": "2026-10-25",
+          "romanian_project": "2026-10-25",
+          "russian_aboadel": "2026-10-25",
+          "russian_rwwad": "2026-10-25",
+          "serbian_rwwad": "2026-10-25",
+          "shona_institute": "2026-10-25",
+          "sinhalese_mahir": "2026-10-25",
+          "somali_yacob": "2026-10-25",
+          "spanish_garcia": "2026-10-25",
+          "spanish_garcia_eu": "2026-10-25",
+          "spanish_montada_eu": "2026-10-25",
+          "spanish_montada_latin": "2026-10-25",
+          "swahili_abubakr": "2026-10-25",
+          "swahili_barawani": "2026-10-25",
+          "swahili_rwwad": "2026-10-25",
+          "swedish_rwwad": "2026-10-25",
+          "tagalog_rwwad": "2026-10-25",
+          "tajik_arifi": "2026-10-25",
+          "tajik_khawaja": "2026-10-25",
+          "tamil_baqavi": "2026-10-25",
+          "tamil_omar": "2026-10-25",
+          "tamil_omar_brief": "2026-10-25",
+          "telugu_muhammad": "2026-10-25",
+          "thai_complex": "2026-10-25",
+          "thai_rwwad": "2026-10-25",
+          "turkish_rwwad": "2026-10-25",
+          "turkish_shaban": "2026-10-25",
+          "turkish_shahin": "2026-10-25",
+          "ukrainian_yakubovych": "2026-10-25",
+          "urdu_junagarhi": "2026-10-25",
+          "uyghur_saleh": "2026-10-25",
+          "uzbek_mansour": "2026-10-25",
+          "uzbek_rwwad": "2026-10-25",
+          "uzbek_sadiq": "2026-10-25",
+          "vietnamese_hassan": "2026-10-25",
+          "vietnamese_rwwad": "2026-10-25",
+          "yaw_silika": "2026-10-25",
+          "yoruba_mikail": "2026-10-25",
+          "zulu_adel": "2026-10-25"
+        },
+        "from": [
+          "https://quranenc.com"
+        ]
+      },
+      "take": "python tools/fetch_quranenc.py"
+    },
+    {
+      "id": "npm-words",
+      "name": "npm: English word meanings",
+      "check": {
+        "kind": "npm",
+        "package": "@kmaslesa/holy-quran-word-by-word-full-data"
+      },
+      "have": {
+        "version": "1.0.6",
+        "from": [
+          "https://www.npmjs.com/package/@kmaslesa/holy-quran-word-by-word-full-data"
+        ]
+      },
+      "take": "Set WORDS.version in tools/fetch-meanings.js, then node tools/fetch-meanings.js and python tools/build_word_lists.py"
+    },
+    {
+      "id": "quran-com",
+      "name": "Quran.com API",
+      "check": {
+        "kind": "quran-com"
+      },
+      "have": {
+        "taken": "2026-10-25",
+        "translations": [
+          19,
+          20,
+          22,
+          23,
+          25,
+          26,
+          27,
+          29,
+          30,
+          31,
+          32,
+          33,
+          35,
+          36,
+          37,
+          38,
+          39,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          95,
+          97,
+          101,
+          103,
+          106,
+          108,
+          109,
+          111,
+          112,
+          113,
+          115,
+          118,
+          120,
+          122,
+          124,
+          125,
+          126,
+          127,
+          128,
+          133,
+          134,
+          135,
+          136,
+          139,
+          140,
+          141,
+          143,
+          144,
+          149,
+          151,
+          153,
+          156,
+          158,
+          161,
+          162,
+          163,
+          199,
+          203,
+          208,
+          209,
+          210,
+          211,
+          213,
+          214,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          771,
+          774,
+          779,
+          782,
+          785,
+          795,
+          796,
+          798,
+          819,
+          831,
+          840
+        ],
+        "tafsirs": [
+          14,
+          15,
+          16,
+          90,
+          91,
+          93,
+          94,
+          157,
+          159,
+          160,
+          164,
+          165,
+          166,
+          168,
+          169,
+          170,
+          381,
+          804,
+          817,
+          818
+        ],
+        "reciters": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          12,
+          97,
+          161,
+          168,
+          173
+        ],
+        "from": [
+          "https://api.quran.com"
+        ]
+      },
+      "take": "Surah names or counts: node tools/build-surahs.js; new word languages: node tools/fetch-word-meanings.js; a new reciter with timings: the website's scripts/fetch-audio-timing.js"
+    },
+    {
+      "id": "npm-quran-qcf4",
+      "name": "npm: v4 layout (quran-qcf4)",
+      "check": {
+        "kind": "npm",
+        "package": "quran-qcf4"
+      },
+      "have": {
+        "version": "1.1.0",
+        "from": [
+          "https://www.npmjs.com/package/quran-qcf4"
+        ]
+      },
+      "take": "Unpack the new version's pages/, font-map.json, LICENSE.md, README.md, package.json into sources/mushaf/quran-qcf4, then python tools/build_v4.py <fonts>, build_end_pages.py, build_v4_web.py, build_tajweed_web.py"
+    },
+    {
+      "id": "qpc-fonts",
+      "name": "nuqayah/qpc-fonts: v4 fonts",
+      "check": {
+        "kind": "github",
+        "repo": "nuqayah/qpc-fonts",
+        "path": "mushaf-v4-hafs"
+      },
+      "have": {
+        "taken": "2026-11-01",
+        "from": [
+          "https://github.com/nuqayah/qpc-fonts/tree/master/mushaf-v4-hafs"
+        ],
+        "verified": "Same as the King Fahd Complex's own fonts (checked 2026-12-04)"
+      },
+      "take": "Download mushaf-v4-hafs, then python tools/build_v4.py <its folder>, build_v4_web.py, build_tajweed_web.py"
+    },
+    {
+      "id": "qurancdn-surah-names",
+      "name": "Quran.com: surah-name font",
+      "check": {
+        "kind": "last-modified",
+        "url": "https://static.qurancdn.com/fonts/quran/surah-names/v1/sura_names.woff2"
+      },
+      "have": {
+        "taken": "2026-08-23",
+        "from": [
+          "https://static.qurancdn.com/fonts/quran/surah-names/v1/sura_names.woff2"
+        ]
+      },
+      "take": "Download it, widen Yusuf's name, save as data/mushaf/surah-names/app/fonts/sura-names.ttf, then python tools/glyphs.py --write surah-names and tools/build_surah_names_web.py"
+    },
+    {
+      "id": "qul-tajweed-fonts",
+      "name": "QUL: Tajweed fonts",
+      "check": {
+        "kind": "last-modified",
+        "url": "https://static-cdn.tarteel.ai/qul/fonts/quran_fonts/v4-tajweed/ttf/p1.ttf"
+      },
+      "have": {
+        "taken": "2026-11-02",
+        "from": [
+          "https://static-cdn.tarteel.ai/qul/fonts/quran_fonts/v4-tajweed/ttf/"
+        ]
+      },
+      "take": "Download p1..p604.ttf, then python tools/build_tajweed.py <their folder>, build_tajweed_web.py --fonts"
+    },
+    {
+      "id": "qul-v4-layout",
+      "name": "QUL: v4 layout",
+      "check": {
+        "kind": "none",
+        "url": "https://qul.tarteel.ai/resources/mushaf-layout/19"
+      },
+      "have": {
+        "taken": "2026-12-01",
+        "from": [
+          "https://qul.tarteel.ai/resources/mushaf-layout/19"
+        ]
+      },
+      "note": "Downloaded by hand. No version to check.",
+      "take": "Download the SQLite layout into sources/mushaf/qul-v4-layout, then python tools/check_v4.py"
+    },
+    {
+      "id": "timings",
+      "name": "Quran.com and QUL: recitation timings",
+      "check": {
+        "kind": "none"
+      },
+      "have": {
+        "from": [
+          "https://quran.com",
+          "https://qul.tarteel.ai"
+        ]
+      },
+      "note": "No version to check.",
+      "take": "The website's scripts/fetch-audio-timing.js or scripts/import-qul-timing.js"
+    }
+  ]
+}

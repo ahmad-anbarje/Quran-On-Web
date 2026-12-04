@@ -41,7 +41,7 @@ that is the whole access rule, and it is structural rather than a deny list.
 | Ships | Stays behind |
 | --- | --- |
 | `public/index.html`, `css/`, `js/`, `fonts/` | `tests/` — outside the root |
-| `public/data/surahs.json`, `mushaf.json` | `scripts/` — build tools |
+| `public/data/` | `scripts/` — build tools |
 | `public/favicon.svg`, `site.webmanifest` | `server.js`, `package.json`, `node_modules/` |
 | `public/admin/` — behind a password, section 6d | |
 | | `reference/` — test fixtures |
