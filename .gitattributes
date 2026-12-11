@@ -4,7 +4,8 @@
 # without it, a Windows checkout writing CRLF and a Linux runner writing LF
 # would look like 114 changed files and fail a check that has found nothing
 # wrong. Normalising makes that comparison about content.
-* text=auto
+# Checked out with LF too, whatever core.autocrlf says: the data copied in from Quran_Data must match it byte for byte
+* text=auto eol=lf
 
 # Fonts are the bulk of this repo. Never touch them.
 *.woff2 binary
