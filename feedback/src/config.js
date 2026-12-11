@@ -15,6 +15,10 @@ module.exports = {
     // Four screenshots of 350 KB, as base64, and the report around them
     maxBody: '1900kb',
     shots: { keepDays: 90, maxTotal: 300 * 1024 * 1024 },
+    // An email for each new report, through the feedback-mail Worker; none when run locally
+    mailUrl: process.env.FEEDBACK_MAIL_URL
+        ?? (process.argv.includes('--dev') ? null : 'https://readqurantoday.com/feedback-mail'),
+    mailPerDay: 20,
     limits: {
         perHour: 5,
         perDay: 20,

@@ -90,6 +90,7 @@ docker run -p 8080:80 ahmadanbarje/quran
 | `feedback/` | The small service that receives issue reports |
 | `mcp/` | The public MCP server, the Quran for AI assistants and developers (below) |
 | `quran-id/` | A Cloudflare Worker at readqurantoday.com/quran-id/: the Android app's Quran ID sign-in exchanges its code here, where the client secret is kept |
+| `feedback-mail/` | A Cloudflare Worker at readqurantoday.com/feedback-mail: emails each new feedback report to readqurantoday@outlook.com |
 | `docs/` | How the type is set, the data, speed and testing in depth |
 
 ## The data

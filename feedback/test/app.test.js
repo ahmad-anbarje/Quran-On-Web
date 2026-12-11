@@ -278,3 +278,26 @@ test('screenshots past their days are removed', () => {
     shots.expire();
     assert.ok(!fs.existsSync(old));
 });
+
+// --- email ---
+
+const { notifier, summary } = require('../src/notify');
+
+test('the email summary carries the report, not its address or pictures', () => {
+    const s = summary(9, { kind: 'bug', severity: 'high', source: 'android', message: 'The X covers the ayah', email: null,
+        appVersion: '1.0.27', android: '17', device: 'samsung SM-F966B', language: 'ms', page: 2 }, 2);
+    assert.equal(s.id, 9);
+    assert.equal(s.shots, 2);
+    assert.equal(s.details, 'v1.0.27 · Android 17 · samsung SM-F966B · ms · page 2');
+    assert.ok(!('ip' in s));
+});
+
+test('emails stop at the daily cap, and none without an address to send to', async () => {
+    const calls = [];
+    const send = (url, init) => { calls.push(JSON.parse(init.body).id); return Promise.resolve({ ok: true }); };
+    const notify = notifier('https://example.test/mail', 2, send);
+    for (const id of [1, 2, 3]) notify(id, { kind: 'other', source: 'web', message: 'hello there' }, 0);
+    assert.deepEqual(calls, [1, 2]);
+    notifier(null, 2, send)(4, { kind: 'other', source: 'web', message: 'hello there' }, 0);
+    assert.deepEqual(calls, [1, 2]);
+});

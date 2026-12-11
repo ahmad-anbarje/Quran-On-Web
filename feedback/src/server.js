@@ -1,11 +1,12 @@
 const config = require('./config');
 const { openStore } = require('./store');
 const { openShots } = require('./shots');
+const { notifier } = require('./notify');
 const { createApp } = require('./app');
 
 const store = openStore(config.dbPath);
 const shots = openShots(config.shotsDir, config.shots);
-const app = createApp(store, shots, config);
+const app = createApp(store, shots, { ...config, notify: notifier(config.mailUrl, config.mailPerDay) });
 
 shots.expire();
 setInterval(() => shots.expire(), 6 * 3600_000).unref();

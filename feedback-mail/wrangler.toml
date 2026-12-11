@@ -1,0 +1,16 @@
+name = "feedback-mail"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+routes = [{ pattern = "readqurantoday.com/feedback-mail", zone_name = "readqurantoday.com" }]
+
+# Cloudflare sends only to this address, confirmed in Email Routing
+[[send_email]]
+name = "MAIL"
+destination_address = "readqurantoday@outlook.com"
+
+[vars]
+FROM = "feedback@readqurantoday.com"
+# The website's server, the only caller: its addresses as Cloudflare sees them
+SERVER_IPS = "66.42.80.81,2001:19f0:5401:1b1c:5400:6ff:fe99:85d2"

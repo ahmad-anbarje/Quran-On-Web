@@ -43,8 +43,8 @@ module.exports = [
     languageOptions: { ecmaVersion: 2023, sourceType: 'commonjs', globals: { ...globals.node } },
   },
   {
-    // The Quran ID helper: a Cloudflare Worker, an ES module with a service worker's globals
-    files: ['quran-id/**/*.js'],
+    // The Cloudflare Workers (Quran ID, feedback email): ES modules with a service worker's globals
+    files: ['quran-id/**/*.js', 'feedback-mail/**/*.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.serviceworker } },
   },
   {

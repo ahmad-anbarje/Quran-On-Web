@@ -8,7 +8,7 @@ const DAY = 86400;
 const MOST_AT_ONCE = 500;   // more than the page ever shows
 
 /** The HTTP routes, given a store and settings, so tests can run it against a throwaway database. */
-function createApp(store, shots, { limits, maxBody, shown, dev = false, now = () => Math.floor(Date.now() / 1000) }) {
+function createApp(store, shots, { limits, maxBody, shown, dev = false, notify = () => {}, now = () => Math.floor(Date.now() / 1000) }) {
     const app = express();
     app.disable('x-powered-by');
 
@@ -46,7 +46,9 @@ function createApp(store, shots, { limits, maxBody, shown, dev = false, now = ()
 
         const id = store.add(report, ip, at);
         // The report stands even when its screenshots cannot be kept
-        res.status(201).json({ ok: true, shots: shots.save(id, images) });
+        const kept = shots.save(id, images);
+        notify(id, report, kept);
+        res.status(201).json({ ok: true, shots: kept });
     });
 
     // Reached only through nginx, behind the password; the service itself listens on localhost
