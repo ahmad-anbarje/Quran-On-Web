@@ -1,0 +1,11 @@
+name = "quran-id"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+routes = [{ pattern = "readqurantoday.com/quran-id/*", zone_name = "readqurantoday.com" }]
+
+# The Client IDs are public; the secrets are set with: npx wrangler secret put QF_SECRET_PRELIVE (and QF_SECRET_PRODUCTION)
+[vars]
+QF_CLIENT_PRELIVE = "ff8c7c63-1eb0-410e-a59c-11e116480183"
+QF_CLIENT_PRODUCTION = "e2143aa2-6c80-4112-aaec-5ebf02f302e1"
