@@ -2,6 +2,7 @@
     'use strict';
 
     const API = '/feedback/api/reports';
+    const SHOTS = '/feedback/api/shots';
 
     const LABELS = {
         bug: 'Problem',
@@ -97,6 +98,7 @@
         time.textContent = when.toLocaleString();
 
         node.querySelector('.message').textContent = report.message;
+        shotsOf(node.querySelector('.shots'), report.shots || []);
         node.querySelector('.meta').textContent = details(report);
 
         if (report.email) {
@@ -111,6 +113,23 @@
 
         node.querySelector('.remove').addEventListener('click', () => remove(report));
         return node;
+    }
+
+    // Each opens full size in a tab of its own
+    function shotsOf(box, names) {
+        box.hidden = !names.length;
+        box.replaceChildren(...names.map((name, i) => {
+            const link = document.createElement('a');
+            link.href = `${SHOTS}/${encodeURIComponent(name)}`;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            const img = document.createElement('img');
+            img.src = link.href;
+            img.loading = 'lazy';
+            img.alt = `Screenshot ${i + 1}`;
+            link.append(img);
+            return link;
+        }));
     }
 
     // ---- choosing several ----

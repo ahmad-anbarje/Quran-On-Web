@@ -3,6 +3,9 @@ const SEVERITIES = ['low', 'medium', 'high'];
 const SOURCES = ['android', 'web', 'mcp'];   // mcp: sent by an AI assistant, through the MCP server
 const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/;
 const MIN_MESSAGE = 5;
+const MOST_SHOTS = 4;
+const SHOT_BYTES = 350 * 1024;
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 class Invalid extends Error {}
 
@@ -77,4 +80,17 @@ function parseReport(body) {
     };
 }
 
-module.exports = { parseReport, Invalid, KINDS, SEVERITIES, SOURCES };
+/** The screenshots sent with a report, as image bytes; none for an assistant, which has no screen. */
+function parseShots(body, isImage) {
+    const shots = body && body.shots;
+    if (shots === undefined || shots === null) return [];
+    if (!Array.isArray(shots) || shots.length > MOST_SHOTS || body.source === 'mcp') throw new Invalid('shots');
+    return shots.map((shot) => {
+        if (typeof shot !== 'string' || shot.length > Math.ceil(SHOT_BYTES / 3) * 4 || !BASE64.test(shot)) throw new Invalid('shot');
+        const bytes = Buffer.from(shot, 'base64');
+        if (!isImage(bytes)) throw new Invalid('shot');
+        return bytes;
+    });
+}
+
+module.exports = { parseReport, parseShots, Invalid, KINDS, SEVERITIES, SOURCES };

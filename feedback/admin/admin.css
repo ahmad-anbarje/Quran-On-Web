@@ -158,6 +158,23 @@ button,
     margin: 8px 0;
 }
 
+.shots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 8px;
+}
+
+.shots[hidden] { display: none; }
+
+.shots img {
+    display: block;
+    height: 140px;
+    width: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
 .report footer {
     display: flex;
     flex-wrap: wrap;

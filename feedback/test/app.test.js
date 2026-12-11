@@ -5,11 +5,14 @@ const os = require('os');
 const path = require('path');
 
 const { openStore } = require('../src/store');
+const { openShots } = require('../src/shots');
 const { createApp } = require('../src/app');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feedback-test-'));
 const store = openStore(path.join(dir, 'test.db'));
-const app = createApp(store, {
+const shotsDir = path.join(dir, 'shots');
+const shots = openShots(shotsDir, { keepDays: 90, maxTotal: 2000 });
+const app = createApp(store, shots, {
     limits: { perHour: 5, perDay: 20, allPerDay: 500, mcpPerHour: 3, mcpPerDay: 10 },
     maxBody: '8kb',
     shown: 300,
@@ -221,4 +224,57 @@ test('reports from AI assistants share one budget, whatever the address', async 
     assert.deepEqual(got, [201, 201, 201, 429]);
     const list = await (await fetch(`${base}/admin/reports?source=mcp`)).json();
     assert.equal(list.reports.length, 3);
+});
+
+// --- screenshots ---
+
+const jpeg = (size = 100) => Buffer.concat([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]), Buffer.alloc(size)]).toString('base64');
+const webp = () => Buffer.concat([Buffer.from('RIFF\0\0\0\0WEBPVP8 ', 'latin1'), Buffer.alloc(20)]).toString('base64');
+
+test('screenshots are kept with their report, listed and served', async () => {
+    const res = await post({ kind: 'bug', message: 'The close mark covers the ayah', shots: [jpeg(), webp()] }, '10.9.0.1');
+    assert.equal(res.status, 201);
+    assert.equal((await res.json()).shots, 2);
+    const { reports } = await (await fetch(`${base}/admin/reports`)).json();
+    const names = reports[0].shots;
+    assert.match(names[0], /^\d+-1\.jpg$/);
+    assert.match(names[1], /^\d+-2\.webp$/);
+    const got = await fetch(`${base}/admin/shots/${names[0]}`);
+    assert.equal(got.status, 200);
+    assert.equal(got.headers.get('content-type'), 'image/jpeg');
+    assert.equal((await fetch(`${base}/admin/shots/..%2Ftest.db`)).status, 404);
+    assert.equal((await fetch(`${base}/admin/shots/999-1.jpg`)).status, 404);
+});
+
+test('screenshots must be a few real images, and never from an assistant', async () => {
+    const bad = (shots, source = 'android') => post({ source, kind: 'bug', message: 'Something is wrong here', shots }, '10.9.0.2');
+    assert.equal((await bad('x')).status, 400);
+    assert.equal((await bad([Buffer.from('not an image').toString('base64')])).status, 400);
+    assert.equal((await bad(['***'])).status, 400);
+    assert.equal((await bad([jpeg(), jpeg(), jpeg(), jpeg(), jpeg()])).status, 400);
+    assert.equal((await bad([jpeg()], 'mcp')).status, 400);
+});
+
+test('a report past the folder cap is kept without its screenshots', async () => {
+    const res = await post({ kind: 'bug', message: 'A large screenshot here', shots: [jpeg(3000)] }, '10.9.0.3');
+    assert.equal(res.status, 201);
+    assert.equal((await res.json()).shots, 0);
+});
+
+test('deleting a report deletes its screenshots', async () => {
+    await post({ kind: 'bug', message: 'Delete me with my picture', shots: [jpeg()] }, '10.9.0.4');
+    const { reports } = await (await fetch(`${base}/admin/reports`)).json();
+    const [name] = reports[0].shots;
+    assert.ok(fs.existsSync(path.join(shotsDir, name)));
+    await fetch(`${base}/admin/reports/${reports[0].id}`, { method: 'DELETE' });
+    assert.ok(!fs.existsSync(path.join(shotsDir, name)));
+});
+
+test('screenshots past their days are removed', () => {
+    const old = path.join(shotsDir, '77-1.png');
+    fs.writeFileSync(old, 'x');
+    const long = new Date(Date.now() - 91 * 86400_000);
+    fs.utimesSync(old, long, long);
+    shots.expire();
+    assert.ok(!fs.existsSync(old));
 });

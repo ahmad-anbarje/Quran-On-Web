@@ -10,8 +10,11 @@ module.exports = {
     host: process.env.FEEDBACK_HOST || '127.0.0.1',
     port: Number(process.env.FEEDBACK_PORT || 8787),
     dbPath: process.env.FEEDBACK_DB || path.join(dataDir, 'feedback.db'),
+    shotsDir: process.env.FEEDBACK_SHOTS || path.join(dataDir, 'shots'),
 
-    maxBody: '8kb',
+    // Four screenshots of 350 KB, as base64, and the report around them
+    maxBody: '1900kb',
+    shots: { keepDays: 90, maxTotal: 300 * 1024 * 1024 },
     limits: {
         perHour: 5,
         perDay: 20,
