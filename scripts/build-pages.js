@@ -233,8 +233,9 @@ function wordsOf(s) {
     // Shown wherever this block is: reading modes, and screen readers
     `    <p><a href="/surah/${s.id}/text/">نص السورة كاملًا للقراءة والنسخ · the full text to read and copy</a></p>\n` +
     (t.basmala ? `    <p>${esc(t.basmala)}</p>\n` : '') +
+    // Each number opens its ayah's page: the surah page is how a crawler reaches them
     t.uthmani.map((u, i) =>
-      `    <p>${esc(u)} ${ar(i + 1)}</p>\n`).join('') +
+      `    <p>${esc(u)} <a href="/surah/${s.id}/${i + 1}/" title="${s.id}:${i + 1}">${ar(i + 1)}</a></p>\n`).join('') +
     english(s) +
     '  </article>\n';
 }
