@@ -61,3 +61,6 @@ deploy/umami-allow.conf
 
 # feedback service: local database from `npm run dev`
 feedback/data/
+
+# wrangler's local cache for quran-id/
+.wrangler/
