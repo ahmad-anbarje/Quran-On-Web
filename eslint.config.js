@@ -43,6 +43,11 @@ module.exports = [
     languageOptions: { ecmaVersion: 2023, sourceType: 'commonjs', globals: { ...globals.node } },
   },
   {
+    // The Quran ID helper: a Cloudflare Worker, an ES module with a service worker's globals
+    files: ['quran-id/**/*.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.serviceworker } },
+  },
+  {
     // The player's client entry: an ES module for esbuild, run in the host's sandbox
     files: ['mcp/app/client.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.browser } },
