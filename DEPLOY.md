@@ -461,7 +461,8 @@ How it fits together:
   address to 60 requests a minute and a call to 50 ayahs.
 - nginx (`deploy/mcp-location.conf`) passes only POST, OPTIONS and GET (answered 405) on `/mcp`, with
   a 64 KB body and its own per-address limit, and only GET on `/mcp/files/`, the
-  text files `get_file` links to, which the service makes as they are asked for.
+  text files `get_file` links to and the ayah pictures `get_ayah` links to
+  (`ayah-2-255.svg`, drawn from `public/fonts/v4` and `tjb`), which the service makes as they are asked for.
 - It holds about 30 MB of data after a collection; systemd caps it at 192 MB,
   so it can never take memory from the site, which stays static files.
 - `npm test` in `mcp/` runs in CI; a deploy installs its packages when the

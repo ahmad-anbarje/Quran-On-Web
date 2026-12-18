@@ -8,6 +8,8 @@
  *   /mcp/files/quran-uthmani.txt                    Tanzil's Uthmani text, as kept in data/
  *   /mcp/files/translation-hilali.json              a translation, all 114 surahs in one
  *   /mcp/files/tafsir-muyassar.json                 the tafsir, all 114 in one
+ *   /mcp/files/ayah-2-255.svg, ayah-2-255-257.svg   ayahs drawn in the mushaf's own type (qcf.js), to show,
+ *                                                   not to save: ?theme=dark, color, background, size, width
  *
  * Only these: each path is matched whole against a pattern here and an id
  * against the catalogue, and the file read is one this module names, so no
@@ -21,12 +23,18 @@
  */
 'use strict';
 
-const { translationName, saveLink } = require('./shared');
+const { translationName, saveLink, checkAyahs } = require('./shared');
+const { imageOptions, fontCache, renderSvg } = require('./qcf');
 
 const PATH = /^\/mcp\/files\/surah-(\d{1,3})\.txt$/;
 const UTHMANI = '/mcp/files/quran-uthmani.txt';
 const TAFSIR = '/mcp/files/tafsir-muyassar.json';
 const TRANSLATION = /^\/mcp\/files\/translation-([a-z0-9_-]{1,40})\.json$/;
+const IMAGE = /^\/mcp\/files\/ayah-(\d{1,3})-(\d{1,3})(?:-(\d{1,3}))?\.svg$/;
+const MAX_IMAGE_AYAHS = 20;      // a picture of a passage; 2:282 alone is half a megabyte
+
+/* The page fonts the pictures are drawn from, read as asked for, per Quran read (one in the server, one a test) */
+const fontsFor = new WeakMap();
 
 /* The data sets, each with where it is, what it holds and whose it is */
 function datasets(q) {
@@ -129,6 +137,8 @@ function serveFile(q, req, res) {
     return send(req, res, 'application/json; charset=utf-8', `translation-${t[1]}.json`,
       wholeSet(q, { translation: translationName(q, t[1]), id: t[1] }, (s) => q.translation(t[1], s)));
   }
+  const img = IMAGE.exec(url.pathname);
+  if (img) return serveImage(q, req, res, Number(img[1]), Number(img[2]), Number(img[3] || img[2]), url.searchParams);
   const m = PATH.exec(url.pathname);
   if (!m) return false;
   const s = Number(m[1]);
@@ -149,4 +159,35 @@ function serveFile(q, req, res) {
   return true;
 }
 
-module.exports = { fileUrl, fileName, surahFile, serveFile, datasets };
+/* Ayahs as a picture: shown where it is opened, so inline rather than an attachment */
+function serveImage(q, req, res, s, from, to, params) {
+  const refuse = (why) => {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end(why + '\n');
+    return true;
+  };
+  const bad = checkAyahs(q, s, from, to);
+  if (bad) return refuse(bad);
+  if (to - from + 1 > MAX_IMAGE_AYAHS) return refuse(`At most ${MAX_IMAGE_AYAHS} ayahs a picture.`);
+  const opt = imageOptions(params);
+  if (opt.error) return refuse(opt.error);
+  if (!fontsFor.has(q)) fontsFor.set(q, fontCache(q));
+  const svg = renderSvg(q, fontsFor.get(q), s, from, to, opt);
+  if (!svg) {
+    res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('The mushaf fonts are not on this server.\n');
+    return true;
+  }
+  res.writeHead(200, {
+    'Content-Type': 'image/svg+xml; charset=utf-8',
+    'Content-Disposition': `inline; filename="ayah-${s}-${from}${to !== from ? '-' + to : ''}.svg"`,
+    'Cache-Control': 'public, max-age=86400',
+    // Only paths, no script: nothing in it can run, wherever it is opened
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(req.method === 'HEAD' ? undefined : svg);
+  return true;
+}
+
+module.exports = { MAX_IMAGE_AYAHS, fileUrl, fileName, surahFile, serveFile, datasets };
