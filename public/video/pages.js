@@ -222,9 +222,11 @@
     }
   }
 
+  // Returns where the lit word was drawn, { x, y, w, h } on the canvas, or null where it is not on the page
   function drawPage(ctx, p, x0, y0, em, measure, look, lit) {
     var page = laidOut(ctx, p, em, measure);
     var lineH = em * LINE;
+    var litBox = null;
     ctx.save();
     ctx.translate(x0, y0);
     ctx.textAlign = 'right';
@@ -256,6 +258,7 @@
           roundRect(ctx, word.right - word.wide - r, line.base - line.a, word.wide + 2 * r, line.a + line.d, r);
           ctx.fill();
           ctx.fillStyle = look.lit;
+          litBox = { x: x0 + word.right - word.wide, y: y0 + line.base - line.a, w: word.wide, h: line.a + line.d };
         } else {
           ctx.fillStyle = look.ink;
         }
@@ -263,6 +266,7 @@
       });
     });
     ctx.restore();
+    return litBox;
   }
 
   function drawSurahLine(ctx, line, measure, lineH, look) {
@@ -339,8 +343,60 @@
 
     var inX = sh.x + PAD * em, inY = sh.y + PAD * em;
     drawHead(ctx, inX, inY, f.measure, em, look, at);
-    drawPage(ctx, at.page, inX, inY + HEAD * em, em, f.measure, look, at.lit);
+    var litBox = drawPage(ctx, at.page, inX, inY + HEAD * em, em, f.measure, look, at.lit);
     drawSides(ctx, width, height, f, look, at);
+    // Last, so it sits over the lines, as the reader's label does
+    if (litBox && (at.say || at.means)) drawWordTip(ctx, litBox, sh, em, look, at.say, at.means);
+  }
+
+  // --- the lit word's label: its sound, and its meaning under a hairline, as the reader shows them ---
+
+  function drawWordTip(ctx, box, sh, em, look, say, means) {
+    var room = sh.w * 0.9;
+    var sayF = em * 0.46, meanF = em * 0.38;
+    ctx.save();
+    ctx.direction = 'ltr';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // One line each, shrunk together until the wider fits the sheet
+    var wide = function () {
+      ctx.font = '600 ' + sayF + 'px ' + LATIN_FACE;
+      var a = say ? ctx.measureText(say).width : 0;
+      ctx.font = '500 ' + meanF + 'px ' + LATIN_FACE;
+      return Math.max(a, means ? ctx.measureText(means).width : 0);
+    };
+    var textW = wide();
+    if (textW > room) { var k = room / textW; sayF *= k; meanF *= k; textW = wide(); }
+    var padX = sayF * 0.6, padY = sayF * 0.3, between = say && means ? padY * 2 : 0;
+    var sayH = say ? sayF * 1.25 : 0, meanH = means ? meanF * 1.3 : 0;
+    var w = textW + 2 * padX, h = sayH + between + meanH + 2 * padY;
+    var gap = box.h * 0.18 + em * 0.08;
+    // Above the word where the sheet has room, else under it; never past the sheet's sides
+    var y = box.y - gap - h;
+    if (y < sh.y + em * 0.2) y = box.y + box.h + gap;
+    var x = Math.min(Math.max(box.x + box.w / 2 - w / 2, sh.x + em * 0.2), sh.x + sh.w - w - em * 0.2);
+    ctx.fillStyle = look.ink;
+    roundRect(ctx, x, y, w, h, Math.min(h / 2, sayF * 0.9));
+    ctx.fill();
+    ctx.fillStyle = look.paper;
+    var cy = y + padY;
+    if (say) {
+      ctx.font = '600 ' + sayF + 'px ' + LATIN_FACE;
+      ctx.fillText(say, x + w / 2, cy + sayH / 2);
+      cy += sayH + between;
+    }
+    if (means) {
+      if (say) {
+        ctx.save();
+        ctx.globalAlpha = 0.3;
+        ctx.fillRect(x + padX, cy - between / 2, w - 2 * padX, Math.max(1, em * 0.025));
+        ctx.restore();
+      }
+      ctx.globalAlpha = 0.85;
+      ctx.font = '500 ' + meanF + 'px ' + LATIN_FACE;
+      ctx.fillText(means, x + w / 2, cy + meanH / 2);
+    }
+    ctx.restore();
   }
 
   function drawHead(ctx, x, y, measure, em, look, at) {
