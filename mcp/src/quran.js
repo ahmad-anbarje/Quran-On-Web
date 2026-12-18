@@ -110,27 +110,46 @@ function open(root) {
      in pieces by page, since each page has its own font. A glyph in the page's
      marks closes an ayah, as public/js/mushaf.js reads them (ayahIndex). */
   let mushafAyahs = null;
-  function mushaf(s) {
-    if (!mushafAyahs) {
-      const m = json(DATA, 'mushaf-v4.json');
-      mushafAyahs = {};
-      let su = 0, v = 1;
-      for (let p = 1; p <= 604; p++) {
-        const marks = m.marks[p] || '';
-        for (const line of m.pages[p] || []) {
-          if (line.t === 'surah') { su = line.s; v = 1; mushafAyahs[su] = []; continue; }
-          if (line.t !== 'ayah') continue;
-          for (const g of line.v4.split('|')) {
-            const ayah = mushafAyahs[su][v - 1] || (mushafAyahs[su][v - 1] = []);
-            const last = ayah[ayah.length - 1];
-            if (last && last[0] === p) last[1].push(g); else ayah.push([p, [g]]);
-            if (marks.indexOf(g) >= 0) v++;
+  /* And how each ayah closes as the reader draws it in v4: not the v4 font's
+     own number but the Tajweed edition's medallion, the page's n-th closing
+     number being the n-th glyph of ends[page], in fonts/tjb/ (mushaf.js, fillBox) */
+  let mushafEnds = null;
+  function readMushaf() {
+    const m = json(DATA, 'mushaf-v4.json');
+    mushafAyahs = {};
+    mushafEnds = {};
+    let su = 0, v = 1;
+    for (let p = 1; p <= 604; p++) {
+      const marks = m.marks[p] || '';
+      const medals = Array.from((m.ends && m.ends[p]) || '');
+      let n = 0;
+      for (const line of m.pages[p] || []) {
+        if (line.t === 'surah') { su = line.s; v = 1; mushafAyahs[su] = []; mushafEnds[su] = []; continue; }
+        if (line.t !== 'ayah') continue;
+        for (const g of line.v4.split('|')) {
+          const ayah = mushafAyahs[su][v - 1] || (mushafAyahs[su][v - 1] = []);
+          const last = ayah[ayah.length - 1];
+          if (last && last[0] === p) last[1].push(g); else ayah.push([p, [g]]);
+          if (marks.indexOf(g) >= 0) {
+            mushafEnds[su][v - 1] = { page: p, plain: g, medal: medals[n++] || null };
+            v++;
           }
         }
       }
     }
+  }
+  function mushaf(s) {
+    if (!mushafAyahs) readMushaf();
     return mushafAyahs[s] || null;
   }
+  /** How an ayah closes: { page, plain (its v4 glyph), medal (the glyph in fonts/tjb/p<page>, as drawn) } */
+  function mushafEnd(s, a) {
+    if (!mushafEnds) readMushaf();
+    return (mushafEnds[s] && mushafEnds[s][a - 1]) || null;
+  }
+
+  /* A page font on disk, for drawing a glyph here: fonts/<v4|tjb>/p<page>.woff2 */
+  function fontFile(edition, p) { return path.join(PUBLIC, 'fonts', edition, `p${p}.woff2`); }
 
   /* A timing file also times every word, which is most of its weight and
      nothing asked for here: only where each ayah falls is kept. */
@@ -156,7 +175,7 @@ function open(root) {
 
   return {
     SITE, AUDIO, surahs, translations, recitations, arabic, plain,
-    surah, page, link, ayahLink, readerLink, ayahText, translation, tafsir, words, wordLanguages, timing, mushaf, timingLink, uthmaniText, hafs: surahText.hafs,
+    surah, page, link, ayahLink, readerLink, ayahText, translation, tafsir, words, wordLanguages, timing, mushaf, mushafEnd, fontFile, timingLink, uthmaniText, hafs: surahText.hafs,
     hasTranslation: (id) => byTranslation.has(id),
     translationInfo: (id) => byTranslation.get(id) || null,
     recitation: (id) => byRecitation.get(id) || null,

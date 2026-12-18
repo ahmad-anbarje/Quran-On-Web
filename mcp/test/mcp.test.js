@@ -94,6 +94,28 @@ test('get_ayah: refuses what is not there, and more than 50 at once', async () =
   assert.match((await call('get_ayah', { surah: 2, ayah: 1, translation: 'nope' })).text, /No translation/);
 });
 
+test('get_ayah: a picture of the ayahs in the mushaf\'s own type, and its glyphs when asked', async () => {
+  const one = (await call('get_ayah', { surah: 2, ayah: 255, translation: 'none' })).value;
+  assert.strictEqual(one.image, 'https://readqurantoday.com/mcp/files/ayah-2-255.svg');
+  assert.strictEqual(one.ayahs[0].qcf, undefined);   // the glyphs only when asked
+  const g = (await call('get_ayah', { surah: 112, ayah: 1, to: 4, translation: 'none', qcf: true })).value;
+  assert.strictEqual(g.image, 'https://readqurantoday.com/mcp/files/ayah-112-1-4.svg');
+  const a = g.ayahs[0].qcf;
+  assert.strictEqual(a.page, 604);
+  assert.strictEqual(a.font, 'https://readqurantoday.com/fonts/v4/p604.woff2');
+  assert.ok(a.words.length > 0);
+  assert.strictEqual(a.end.font, 'https://readqurantoday.com/fonts/tjb/p604.woff2');
+  assert.strictEqual(a.end.colour, true);
+  assert.ok(a.end.glyph && a.end.plain && a.end.glyph !== a.end.plain);
+  assert.match(g.qcf.edition, /QCF v4/);
+  assert.ok(g.qcf.how.length > 0);
+  // Past 20 ayahs the picture is split, so no picture is too big to draw
+  const long = (await call('get_ayah', { surah: 2, ayah: 1, to: 45, translation: 'none' })).value;
+  assert.deepStrictEqual(long.images, ['https://readqurantoday.com/mcp/files/ayah-2-1-20.svg',
+    'https://readqurantoday.com/mcp/files/ayah-2-21-40.svg', 'https://readqurantoday.com/mcp/files/ayah-2-41-45.svg']);
+  assert.strictEqual(long.image, undefined);
+});
+
 test('search: Arabic without diacritics, and a translation', async () => {
   const ar = await call('search', { query: 'الله لا إله إلا هو الحي القيوم' });
   assert.ok(ar.value.results.some((r) => r.ref === '2:255'));
@@ -227,6 +249,7 @@ test('get_file: a recording\'s timing file, and the mushaf\'s fonts for a surah 
   assert.strictEqual(f.fonts[0].download, 'https://readqurantoday.com/fonts/v4/p2.woff2?dl=1');
   assert.strictEqual(f.ayahs.length, 286);
   assert.ok(f.ayahs.every((a) => a.glyphs.every((g) => g.page >= 2 && g.page <= 49 && g.text)));
+  assert.ok(f.ayahs.every((a) => a.end.glyph && a.end.font.startsWith('https://readqurantoday.com/fonts/')));
   assert.ok((await call('get_file', { kind: 'font' })).error);
 });
 

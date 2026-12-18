@@ -17,7 +17,8 @@
 const { z } = require('zod');
 const { MAX_RESULTS, DEFAULT_TRANSLATION, fold, reply, fail, checkAyahs, translationName, saveLink } = require('./shared');
 const { playerMeta } = require('./app');
-const { fileUrl, fileName, datasets } = require('./files');
+const { fileUrl, fileName, datasets, MAX_IMAGE_AYAHS } = require('./files');
+const { qcf: mushafGlyphs, HOW, EDITION, imageUrl } = require('./qcf');
 
 const surahArg = z.number().int().min(1).max(114).describe('Surah number, 1-114');
 
@@ -45,16 +46,20 @@ function registerTools(server, q) {
     description:
       'The Arabic of one ayah or a run of them (up to 50), with a translation. The Arabic is the Uthmani text with ' +
       'every mark and its ayah number; quote it exactly as given. ' +
-      'Defaults to the King Fahd Complex English (Hilali & Muhsin Khan).',
+      'Defaults to the King Fahd Complex English (Hilali & Muhsin Khan). ' +
+      '"image" links to the ayahs drawn in the mushaf\'s own type, as the site and app show them (an SVG; ' +
+      '?theme=dark, color, background, size). With qcf: true, each ayah also carries its QCF v4 glyphs and page fonts, ' +
+      'to draw it in that type yourself.',
     inputSchema: {
       surah: surahArg,
       ayah: z.number().int().min(1).describe('First ayah'),
       to: z.number().int().min(1).optional().describe('Last ayah, for a run; defaults to the first'),
       translation: z.string().optional().describe('Translation id, e.g. "hilali", "sahih", "urdu_junagarhi"; "none" for the Arabic alone'),
+      qcf: z.boolean().optional().describe('Also give each ayah in the mushaf\'s own type: its QCF v4 glyphs and the fonts that draw them'),
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: playerMeta,
-  }, ({ surah: s, ayah, to, translation }) => {
+  }, ({ surah: s, ayah, to, translation, qcf }) => {
     const last = to || ayah;
     const bad = checkAyahs(q, s, ayah, last);
     if (bad) return fail(bad);
@@ -69,14 +74,20 @@ function registerTools(server, q) {
         arabic: q.ayahText(s, a),
         ...(text ? { translation: text[a - 1] } : {}),
         page: q.page(s, a),
+        ...(qcf ? { qcf: mushafGlyphs(q, s, a) } : {}),
         link: q.ayahLink(s, a),
         read: q.readerLink(s, a),
       });
     }
+    // One picture for a run a picture can hold; a longer one in pieces that can
+    const pictures = [];
+    for (let a = ayah; a <= last; a += MAX_IMAGE_AYAHS) pictures.push(imageUrl(q, s, a, Math.min(last, a + MAX_IMAGE_AYAHS - 1)));
     const value = {
       surah: { number: s, name: info.en, arabic: info.name, ayahs: info.v },
       ...(text ? { translation: translationName(q, tid) } : {}),
       ayahs,
+      ...(pictures.length === 1 ? { image: pictures[0] } : { images: pictures }),
+      ...(qcf ? { qcf: { edition: EDITION, how: HOW } } : {}),
       link: q.link(s),
     };
     // The player opens at these ayahs, from structuredContent, and fetches their recitation itself
@@ -279,9 +290,15 @@ function registerTools(server, q) {
         surah: { number: s, name: info.en, arabic: info.name, pages: [info.from, info.to] },
         // Each word is one glyph, drawn right only in its own page's font
         fonts: pages,
-        ayahs: q.mushaf(s).map((pieces, i) => ({ ayah: i + 1, glyphs: pieces.map(([page, g]) => ({ page, text: g.join(' ') })) })),
+        ayahs: q.mushaf(s).map((pieces, i) => ({
+          ayah: i + 1,
+          glyphs: pieces.map(([page, g]) => ({ page, text: g.join(' ') })),
+          // The site and app close it with this medallion, from the page's medallion font, not the plain number above
+          end: mushafGlyphs(q, s, i + 1).end,
+        })),
         plainArabicFont: `${q.SITE}/fonts/UthmanicHafs1Ver18.woff2`,
-        note: 'The QCF v4 fonts draw the glyphs given, a page\'s in its own font; for ordinary Arabic text use plainArabicFont.',
+        note: 'The QCF v4 fonts draw the glyphs given, a page\'s in its own font; each ayah\'s last glyph is its number, ' +
+          'which the site draws as "end": a coloured medallion from end.font. For ordinary Arabic text use plainArabicFont.',
         link: q.link(s),
       });
     }
