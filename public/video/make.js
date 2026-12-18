@@ -95,15 +95,44 @@
     return { page: page || VideoPages.began(s, v), surah: s, ayah: v, lit: s + ':' + v + ':' + w };
   }
 
-  // Everything one picture shows besides the page: the choices made, and the ayah's meaning if wanted
-  function shownAt(now, opts, meaning) {
+  // Everything one picture shows besides the page: the choices made, the ayah's meaning and the lit word's label if wanted
+  function shownAt(now, opts, run) {
     return {
       page: now.page, surah: now.surah, ayah: now.ayah, lit: now.lit,
       reciter: opts.reciterName, showReciter: opts.reciterShown !== false, reciterPos: opts.reciterPos,
       showTitle: opts.title !== false, titlePos: opts.titlePos, titleScale: (opts.titleSize || 100) / 100,
       showAyah: opts.ayah === true, app: opts.app !== false,
-      translation: meaning ? meaning[now.ayah - 1] : null,
+      translation: run.meaning ? run.meaning[now.ayah - 1] : null,
+      say: wordOf(run.latin, now.lit), means: wordOf(run.means, now.lit),
     };
+  }
+
+  // The entry for the word lit as "s:v:w" in a surah's list, one array of words an ayah, as the reader looks it up
+  function wordOf(list, lit) {
+    if (!list || !lit) return null;
+    var k = lit.split(':'), ayah = list[+k[1] - 1];
+    return (ayah && ayah[+k[2]]) || null;
+  }
+
+  var wordLists = {};
+
+  // A surah's words, the reader's own: how each sounds (translit) or what it means (meaning/en); null if it cannot be had
+  function loadWords(kind, surah) {
+    var name = kind + '/' + surah;
+    if (!wordLists[name]) {
+      wordLists[name] = fetch('/data/' + name + '.json')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    return wordLists[name];
+  }
+
+  // Each run given its surah's words for the label over the lit word, where they are wanted
+  async function withWords(p, opts) {
+    await Promise.all(p.runs.map(async function (run) {
+      run.latin = opts.latin === false ? null : await loadWords('translit', run.surah);
+      run.means = opts.wordMeaning === false ? null : await loadWords('meaning/en', run.surah);
+    }));
   }
 
   var meanings = {};
@@ -201,6 +230,7 @@
 
     var p = await plan(opts.ask, opts.reciter);
     await withMeanings(p, opts);
+    await withWords(p, opts);
     progress('fonts', 0);
     await VideoPages.loadFonts(pagesOf(p));
     if (opts.app !== false) await VideoPages.loadApp();
@@ -268,7 +298,7 @@
           var now = stateAt(run, run.startMs + tMs - run.offset, shown);
           if (!same(now, shown)) {
             shown = now;
-            VideoPages.draw(ctx, width, height, look, shownAt(now, opts, run.meaning));
+            VideoPages.draw(ctx, width, height, look, shownAt(now, opts, run));
           }
           var vf = new VideoFrame(canvas, { timestamp: Math.round(frame * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
           vEnc.encode(vf, Object.assign({ keyFrame: frame % GOP === 0 }, perFrame));
@@ -327,6 +357,7 @@
   async function preview(canvas, opts) {
     var p = await plan(opts.ask, opts.reciter);
     await withMeanings(p, opts);
+    await withWords(p, opts);
     var run = p.runs[0];
     var now = stateAt(run, run.timing.ayah[run.from - 1][0], null);
     await Promise.all([VideoPages.loadFonts([now.page]), opts.app !== false ? VideoPages.loadApp() : null]);
@@ -334,7 +365,7 @@
     canvas.width = base[0];
     canvas.height = base[1];
     VideoPages.draw(canvas.getContext('2d'), base[0], base[1], VideoPages.LOOKS[opts.look] || VideoPages.LOOKS.light,
-      shownAt(now, opts, run.meaning));
+      shownAt(now, opts, run));
     return p;
   }
 

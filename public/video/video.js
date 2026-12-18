@@ -40,6 +40,8 @@
     titleSize:   ['حجم اسم السورة', 'Surah name size'],
     showTranslation: ['إظهار المعنى بالإنجليزية (صحيح إنترناشيونال)', 'Show the English meaning (Saheeh International)'],
     showAyah:    ['إظهار رقم الآية', 'Show the ayah number'],
+    showLatin:   ['إظهار نطق الكلمة المقروءة فوقها', 'Show the pronunciation over the recited word'],
+    showWordMeaning: ['إظهار معنى الكلمة بالإنجليزية تحت النطق', 'Show the word\'s English meaning under it'],
     showApp:     ['إظهار تطبيق القرآن العظيم ورمز QR لتحميله', 'Show the Great Quran app and a QR code to get it'],
     make:        ['صنع الفيديو', 'Make video'],
     stop:        ['إيقاف', 'Stop'],
@@ -67,7 +69,7 @@
 
   var state = Object.assign({
     kind: 'surah', surah: 67, ayahFrom: 1, ayahTo: 5, juz: 30, pageFrom: 562, pageTo: 563,
-    reciter: '', shape: 'wide', look: 'light', quality: 'standard', app: true, ayah: false, titleSize: 100, title: true, reciterShown: true, titlePos: 'middle', reciterPos: 'top', translation: true,
+    reciter: '', shape: 'wide', look: 'light', quality: 'standard', app: true, ayah: false, titleSize: 100, title: true, reciterShown: true, titlePos: 'middle', reciterPos: 'top', translation: true, latin: true, wordMeaning: true,
   }, kept(), linked());
 
   // What the reader's Share window asked for: /video/?surah=67&from=1&to=5&reciter=…
@@ -150,6 +152,8 @@
     $('show-title').checked = state.title !== false;
     $('show-reciter').checked = state.reciterShown !== false;
     $('show-translation').checked = state.translation !== false;
+    $('show-latin').checked = state.latin !== false;
+    $('show-word-meaning').checked = state.wordMeaning !== false;
     // Only what the chosen shape and switches can draw is offered
     $('side-opts').hidden = !VideoMaker.hasSides(state.shape);
     $('title-opts').hidden = state.title === false;
@@ -171,7 +175,7 @@
   }
 
   function options() {
-    return { ask: ask(), reciter: state.reciter, reciterName: reciterName(), shape: state.shape, look: state.look, quality: state.quality, app: state.app !== false, ayah: !!state.ayah, titleSize: state.titleSize || 100, title: state.title !== false, reciterShown: state.reciterShown !== false, titlePos: state.titlePos, reciterPos: state.reciterPos, translation: state.translation !== false };
+    return { ask: ask(), reciter: state.reciter, reciterName: reciterName(), shape: state.shape, look: state.look, quality: state.quality, app: state.app !== false, ayah: !!state.ayah, titleSize: state.titleSize || 100, title: state.title !== false, reciterShown: state.reciterShown !== false, titlePos: state.titlePos, reciterPos: state.reciterPos, translation: state.translation !== false, latin: state.latin !== false, wordMeaning: state.wordMeaning !== false };
   }
 
   // --- the preview: the first picture, and how long the whole will be ---
@@ -305,6 +309,8 @@
     $('app').addEventListener('change', function () { state.app = $('app').checked; refresh(); });
     $('show-translation').addEventListener('change', function () { state.translation = $('show-translation').checked; refresh(); });
     $('show-ayah').addEventListener('change', function () { state.ayah = $('show-ayah').checked; refresh(); });
+    $('show-latin').addEventListener('change', function () { state.latin = $('show-latin').checked; refresh(); });
+    $('show-word-meaning').addEventListener('change', function () { state.wordMeaning = $('show-word-meaning').checked; refresh(); });
     $('show-title').addEventListener('change', function () { state.title = $('show-title').checked; show(); refresh(); });
     $('show-reciter').addEventListener('change', function () { state.reciterShown = $('show-reciter').checked; show(); refresh(); });
     // Redrawn as it is dragged, kept once let go
