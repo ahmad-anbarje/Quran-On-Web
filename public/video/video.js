@@ -41,7 +41,7 @@
     showTranslation: ['إظهار المعنى بالإنجليزية (صحيح إنترناشيونال)', 'Show the English meaning (Saheeh International)'],
     showAyah:    ['إظهار رقم الآية', 'Show the ayah number'],
     showLatin:   ['إظهار نطق الكلمة المقروءة فوقها', 'Show the pronunciation over the recited word'],
-    showWordMeaning: ['إظهار معنى الكلمة بالإنجليزية تحت النطق', 'Show the word\'s English meaning under it'],
+    showWordMeaning: ['إظهار ترجمة الكلمة بالإنجليزية فوقها', 'Show the word\'s English translation over it'],
     showApp:     ['إظهار تطبيق القرآن العظيم ورمز QR لتحميله', 'Show the Great Quran app and a QR code to get it'],
     make:        ['صنع الفيديو', 'Make video'],
     stop:        ['إيقاف', 'Stop'],
