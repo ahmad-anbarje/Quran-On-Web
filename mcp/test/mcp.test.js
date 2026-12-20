@@ -116,6 +116,18 @@ test('get_ayah: a picture of the ayahs in the mushaf\'s own type, and its glyphs
   assert.strictEqual(long.image, undefined);
 });
 
+test('get_ayah: the pictures in the colours a design asks for, and the surah\'s name to head them', async () => {
+  const plain = (await call('get_ayah', { surah: 13, ayah: 28, translation: 'none' })).value;
+  assert.strictEqual(plain.image, 'https://readqurantoday.com/mcp/files/ayah-13-28.svg');
+  assert.strictEqual(plain.surah_image, 'https://readqurantoday.com/mcp/files/surah-name-13.svg');
+  const story = (await call('get_ayah', { surah: 13, ayah: 28, translation: 'none',
+    color: 'White', background: '#0B1F3A', number_color: 'navy', weight: 2 })).value;
+  assert.strictEqual(story.image, 'https://readqurantoday.com/mcp/files/ayah-13-28.svg?color=ffffff&background=0b1f3a&number_color=000080&weight=2');
+  assert.strictEqual(story.surah_image, 'https://readqurantoday.com/mcp/files/surah-name-13.svg?color=ffffff&background=0b1f3a&number_color=000080&weight=2');
+  assert.match((await call('get_ayah', { surah: 13, ayah: 28, color: '"/><script>' })).text, /color is a hex colour/);
+  assert.match((await call('get_ayah', { surah: 13, ayah: 28, marker_color: 'url(x)' })).text, /marker_color is a hex colour/);
+});
+
 test('search: Arabic without diacritics, and a translation', async () => {
   const ar = await call('search', { query: 'الله لا إله إلا هو الحي القيوم' });
   assert.ok(ar.value.results.some((r) => r.ref === '2:255'));
