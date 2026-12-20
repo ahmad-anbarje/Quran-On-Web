@@ -18,7 +18,9 @@ const { z } = require('zod');
 const { MAX_RESULTS, DEFAULT_TRANSLATION, fold, reply, fail, checkAyahs, translationName, saveLink } = require('./shared');
 const { playerMeta } = require('./app');
 const { fileUrl, fileName, datasets, MAX_IMAGE_AYAHS } = require('./files');
-const { qcf: mushafGlyphs, HOW, EDITION, imageUrl } = require('./qcf');
+const { qcf: mushafGlyphs, HOW, EDITION, imageUrl, imageOptions, imageQuery, surahImageUrl, NAME_INK, MAX_WEIGHT } = require('./qcf');
+
+const colourArg = (what) => z.string().max(32).optional().describe(`${what}: a hex colour ("ffffff", "#0b1f3a") or a name such as white, black, gold`);
 
 const surahArg = z.number().int().min(1).max(114).describe('Surah number, 1-114');
 
@@ -47,22 +49,39 @@ function registerTools(server, q) {
       'The Arabic of one ayah or a run of them (up to 50), with a translation. The Arabic is the Uthmani text with ' +
       'every mark and its ayah number; quote it exactly as given. ' +
       'Defaults to the King Fahd Complex English (Hilali & Muhsin Khan). ' +
-      '"image" links to the ayahs drawn in the mushaf\'s own type, as the site and app show them (an SVG; ' +
-      '?theme=dark, color, background, size). With qcf: true, each ayah also carries its QCF v4 glyphs and page fonts, ' +
-      'to draw it in that type yourself.',
+      '"image" links to the ayahs drawn in the mushaf\'s own type, as the site and app show them (an SVG), and ' +
+      '"surah_image" to "سورة" and the surah\'s name in the mushaf\'s ornamental heading face. ' +
+      'To fit a design, ask for its colours here rather than recolouring the picture after: color for the words, ' +
+      'background (else transparent; given alone, the words take an ink that reads on it), marker_color and ' +
+      'number_color for the ayah-number medallion (else the mushaf\'s own colours, which read on any background), ' +
+      'weight 0-3 for a thicker pen that keeps the diacritics apart, theme dark. ' +
+      'Recolouring the SVG by hand can hide the ayah number; these choices never do. ' +
+      'With qcf: true, each ayah also carries its QCF v4 glyphs and page fonts, to draw it in that type yourself.',
     inputSchema: {
       surah: surahArg,
       ayah: z.number().int().min(1).describe('First ayah'),
       to: z.number().int().min(1).optional().describe('Last ayah, for a run; defaults to the first'),
       translation: z.string().optional().describe('Translation id, e.g. "hilali", "sahih", "urdu_junagarhi"; "none" for the Arabic alone'),
       qcf: z.boolean().optional().describe('Also give each ayah in the mushaf\'s own type: its QCF v4 glyphs and the fonts that draw them'),
+      color: colourArg('The words\' colour in the pictures'),
+      background: colourArg('A background for the pictures, else transparent; "transparent" says so'),
+      marker_color: colourArg('The ayah-number medallion\'s colour, else the mushaf\'s'),
+      number_color: colourArg('The number inside the medallion, else the mushaf\'s (or whichever reads on marker_color)'),
+      weight: z.number().min(0).max(MAX_WEIGHT).optional().describe(`A thicker pen for the words, 0-${MAX_WEIGHT}; 0 (the default) is the mushaf's own`),
+      theme: z.enum(['light', 'dark']).optional().describe('The site\'s dark reading colours for the pictures'),
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: playerMeta,
-  }, ({ surah: s, ayah, to, translation, qcf }) => {
+  }, ({ surah: s, ayah, to, translation, qcf, color, background, marker_color, number_color, weight, theme }) => {
     const last = to || ayah;
     const bad = checkAyahs(q, s, ayah, last);
     if (bad) return fail(bad);
+    // The pictures' choices, checked as their addresses will check them, and put in one order so one look has one address
+    const look = { theme, color, background, marker_color, number_color, weight };
+    const asked = new URLSearchParams(Object.entries(look).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]));
+    const checked = imageOptions(asked, NAME_INK);
+    if (checked.error) return fail(checked.error);
+    const query = imageQuery(look);
     const tid = translation || DEFAULT_TRANSLATION;
     if (tid !== 'none' && !q.hasTranslation(tid)) return fail(`No translation "${tid}"; list_translations gives the ids.`);
     const text = tid === 'none' ? null : q.translation(tid, s);
@@ -81,12 +100,13 @@ function registerTools(server, q) {
     }
     // One picture for a run a picture can hold; a longer one in pieces that can
     const pictures = [];
-    for (let a = ayah; a <= last; a += MAX_IMAGE_AYAHS) pictures.push(imageUrl(q, s, a, Math.min(last, a + MAX_IMAGE_AYAHS - 1)));
+    for (let a = ayah; a <= last; a += MAX_IMAGE_AYAHS) pictures.push(imageUrl(q, s, a, Math.min(last, a + MAX_IMAGE_AYAHS - 1), query));
     const value = {
       surah: { number: s, name: info.en, arabic: info.name, ayahs: info.v },
       ...(text ? { translation: translationName(q, tid) } : {}),
       ayahs,
       ...(pictures.length === 1 ? { image: pictures[0] } : { images: pictures }),
+      surah_image: surahImageUrl(q, s, query),
       ...(qcf ? { qcf: { edition: EDITION, how: HOW } } : {}),
       link: q.link(s),
     };

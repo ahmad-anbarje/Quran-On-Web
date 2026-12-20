@@ -12,8 +12,9 @@ const http = require('http');
 const path = require('path');
 const quran = require('../src/quran');
 const { readFont } = require('../src/font');
-const { qcf, imageOptions, fontCache, renderSvg, imageUrl } = require('../src/qcf');
+const { qcf, imageOptions, imageQuery, fontCache, renderSvg, imageUrl, renderSurahName, surahImageUrl, NAME_INK, contrast } = require('../src/qcf');
 const { serveFile } = require('../src/files');
+const { fill, grow, pieces } = require('./raster');
 
 const root = path.join(__dirname, '..', '..');
 const q = quran.open(root);
@@ -90,10 +91,15 @@ test('draws ayahs as outlines: the words, the medallions in their colours, the t
 });
 
 test('takes only the choices it knows, in the shapes it knows', () => {
-  assert.deepStrictEqual(opts(), { theme: 'light', color: '#000000', background: null, size: 64, width: 16.75 });
+  assert.deepStrictEqual(opts(), { theme: 'light', color: '#000000', background: null, marker: null, number: null, weight: 0, size: 64, width: 16.75 });
   assert.deepStrictEqual(opts('theme=dark&color=FFF&background=%23102030&size=32&width=10'),
-    { theme: 'dark', color: '#fff', background: '#102030', size: 32, width: 10 });
-  for (const bad of ['theme=sepia', 'color=red', 'color=%23fff"/><script>', 'background=url(x)', 'size=0', 'size=1000', 'width=1', 'size=abc']) {
+    { theme: 'dark', color: '#fff', background: '#102030', marker: null, number: null, weight: 0, size: 32, width: 10 });
+  // A few CSS names, each as its hex; "transparent" is no background
+  assert.deepStrictEqual(opts('color=White&marker_color=gold&number_color=navy&background=transparent&weight=2.5'),
+    { theme: 'light', color: '#ffffff', background: null, marker: '#ffd700', number: '#000080', weight: 2.5, size: 64, width: 16.75 });
+  for (const bad of ['theme=sepia', 'color=reddish', 'color=%23fff"/><script>', 'color=rgb(1,2,3)', 'background=url(x)',
+    'marker_color=%23ff00ff;x', 'number_color=javascript:x', 'background=%23ffff', 'weight=4', 'weight=-1', 'weight=x',
+    'size=0', 'size=1000', 'width=1', 'size=abc']) {
     assert.ok(opts(bad).error, bad);
   }
   assert.strictEqual(imageUrl(q, 2, 255, 255), 'https://readqurantoday.com/mcp/files/ayah-2-255.svg');
@@ -118,13 +124,112 @@ test('serves the picture at its address, and refuses what it cannot draw', async
     assert.strictEqual(head.status, 200);
 
     for (const [p, why] of [['ayah-112-5.svg', /has 4 ayahs/], ['ayah-115-1.svg', /no surah 115/],
-      ['ayah-2-1-21.svg', /At most 20 ayahs/], ['ayah-2-5-3.svg', /"to" must be/], ['ayah-1-1.svg?color=red', /hex colour/]]) {
+      ['ayah-2-1-21.svg', /At most 20 ayahs/], ['ayah-2-5-3.svg', /"to" must be/], ['ayah-1-1.svg?color=reddish', /hex colour/], ['ayah-1-1.svg?weight=9', /weight is 0-3/]]) {
       const r = await fetch(base + p);
       assert.strictEqual(r.status, 400, p);
       assert.match(await r.text(), why, p);
     }
     assert.strictEqual((await fetch(base + 'ayah-2-255.png')).status, 404);
+
+    const name = await fetch(base + 'surah-name-13.svg?color=ffffff&background=0b1f3a');
+    assert.strictEqual(name.status, 200);
+    assert.strictEqual(name.headers.get('content-type'), 'image/svg+xml; charset=utf-8');
+    assert.match(name.headers.get('content-disposition'), /^inline; filename="surah-name-13\.svg"$/);
+    assert.match(await name.text(), /<title>سورة الرعد<\/title>[\s\S]*<g fill="#ffffff">/);
+    assert.strictEqual((await fetch(base + 'surah-name-115.svg')).status, 400);
+    assert.strictEqual((await fetch(base + 'surah-name-13.svg?color=%3Cx')).status, 400);
   } finally {
     await new Promise((ok) => server.close(ok));
   }
+});
+
+/* The number's colour and the disc's, as the picture paints them */
+const fillsOf = (svg) => [...svg.matchAll(/fill="([^"]+)"/g)].map((m) => m[1]);
+const medalGroup = (svg) => /<g fill="[^"]+"(?: filter="[^"]*")?>((?:<path[^>]*\/>)+)<\/g>\n<\/svg>$/.exec(svg)[1];
+
+test('white words on a dark background: the ayah number keeps its own colour and stays readable', () => {
+  const fonts = fontCache(q);
+  const svg = renderSvg(q, fonts, 13, 28, 28, opts('color=ffffff&background=0b1f3a'));
+  assert.match(svg, /<rect [^>]*fill="#0b1f3a"\/>/);
+  assert.match(svg, /<g fill="#ffffff">/);
+  const medal = fillsOf(medalGroup(svg));
+  // The mushaf's medallion as it is: outline, ornament, the light disc, and the number in black on it
+  assert.deepStrictEqual(medal.filter((f, i, all) => all.indexOf(f) === i).slice(-4),
+    ['rgb(13,74,115)', 'rgb(90,174,221)', 'rgb(219,238,250)', 'rgb(0,0,0)']);
+  assert.ok(!medal.includes('#ffffff'), 'nothing in the medallion takes the words\' colour');
+  assert.ok(contrast('#000000', '#dbeefa') > 7);
+
+  // A medallion of its own colour: its disc a light tint, the number whichever ink reads on it
+  const gold = renderSvg(q, fonts, 13, 28, 28, opts('color=ffffff&background=0b1f3a&marker_color=c9a84c'));
+  const g = fillsOf(medalGroup(gold));
+  assert.ok(g.includes('#c9a84c'));
+  const disc = g[g.length - 2], number = g[g.length - 1];
+  assert.ok(contrast(number, disc) >= 4.5, `${number} on ${disc}`);
+  // And a number of its own colour
+  const red = renderSvg(q, fonts, 13, 28, 28, opts('color=ffffff&background=0b1f3a&number_color=ff0000'));
+  assert.strictEqual(fillsOf(medalGroup(red)).pop(), '#ff0000');
+  // Given its own colours, the medallion is not tinted for the dark theme as well
+  assert.ok(!renderSvg(q, fonts, 13, 28, 28, opts('theme=dark&marker_color=c9a84c')).includes('filter'));
+});
+
+test('a background alone: the words take the mushaf ink that reads on it', () => {
+  assert.strictEqual(opts('background=0b1f3a').color, '#e3e7eb');
+  assert.strictEqual(opts('background=000').color, '#e3e7eb');
+  assert.strictEqual(opts('background=fffdf7').color, '#000000');
+  assert.strictEqual(opts('background=ffd700').color, '#000000');
+  assert.strictEqual(opts('background=0b1f3a&color=ff0000').color, '#ff0000');   // a colour asked for is kept
+  // The surah name's own inks, the site's blue and gold
+  assert.strictEqual(imageOptions(new URLSearchParams('background=0b1f3a'), NAME_INK).color, '#c9a84c');
+  assert.strictEqual(imageOptions(new URLSearchParams('background=ffffff'), NAME_INK).color, '#1a6fa3');
+});
+
+test('no choices: the picture is exactly as before', () => {
+  const fonts = fontCache(q);
+  const svg = renderSvg(q, fonts, 112, 1, 4, opts());
+  assert.ok(!/stroke/.test(svg));
+  assert.match(svg, /<g fill="#000000"><path/);
+  assert.ok(svg.includes('fill="rgb(0,0,0)"') && svg.includes('fill="rgb(219,238,250)"'));
+  assert.strictEqual(imageQuery({}), '');
+  assert.strictEqual(imageQuery({ theme: 'light', weight: 0 }), '');
+  // One look, one address, whatever order or spelling it was asked in
+  assert.strictEqual(imageQuery({ weight: 1, background: '#0B1F3A', color: 'white', theme: 'dark' }),
+    '?theme=dark&color=ffffff&background=0b1f3a&weight=1');
+});
+
+test('weight thickens the words, keeps the diacritics apart, and leaves the medallion alone', () => {
+  const fonts = fontCache(q);
+  const plain = renderSvg(q, fonts, 13, 28, 28, opts());
+  const bold = renderSvg(q, fonts, 13, 28, 28, opts('weight=3&color=ffffff'));
+  assert.match(bold, /<g fill="#ffffff" stroke="#ffffff" stroke-width="0\.77" stroke-linejoin="round" stroke-linecap="round">/);
+  assert.ok(!/stroke/.test(medalGroup(bold)), 'no pen on the medallion');
+  // Every word keeps every outline: a thicker pen adds a stroke, never merges paths
+  assert.strictEqual((bold.match(/<path/g) || []).length, (plain.match(/<path/g) || []).length);
+  // Drawn: the thickest pen joins no mark to its letter. A round stroke of width w covers the shape grown by
+  // a disc of w/2, so the words are filled on a grid of quarter pixels and grown that far; pieces the mushaf
+  // already sets a quarter pixel apart (touching on any screen) are counted as one before and after
+  const cell = 4;
+  for (const [s, a] of [[13, 28], [112, 1]]) {
+    const svg = renderSvg(q, fonts, s, a, a, opts('weight=3'));
+    const m = /<g fill="#000000" stroke="#000000" stroke-width="([\d.]+)"[^>]*>(.*?)<\/g>/.exec(svg);
+    const grid = fill([...m[2].matchAll(/d="([^"]+)"/g)].map((x) => x[1]), cell);
+    const before = pieces(grow(grid, 1));
+    assert.ok(before > 10, `${s}:${a} has its marks`);
+    assert.strictEqual(pieces(grow(grid, Number(m[1]) / 2 * cell)), before, `${s}:${a}: no mark joins its letter`);
+  }
+});
+
+test('the surah name in the mushaf\'s heading face, with the same choices', () => {
+  const font = readFont(fs.readFileSync(path.join(root, 'public', 'fonts', 'sura-names.woff2')));
+  for (const s of q.surahs) {
+    const svg = renderSurahName(q, font, s.id, imageOptions(new URLSearchParams(''), NAME_INK));
+    assert.ok(svg, `surah ${s.id}`);
+    assert.strictEqual((svg.match(/<path/g) || []).length, 2, `surah ${s.id}: the word and the name`);
+  }
+  const svg = renderSurahName(q, font, 13, imageOptions(new URLSearchParams('color=white&background=0b1f3a&weight=2'), NAME_INK));
+  assert.match(svg, /<title>سورة الرعد<\/title>/);
+  assert.match(svg, /<rect [^>]*fill="#0b1f3a"\/>/);
+  assert.match(svg, /<g fill="#ffffff" stroke="#ffffff"/);
+  assert.ok(!/<text|<script|font-family/.test(svg));
+  assert.match(renderSurahName(q, font, 1, imageOptions(new URLSearchParams(''), NAME_INK)), /<g fill="#1a6fa3"><path/);
+  assert.strictEqual(surahImageUrl(q, 13), 'https://readqurantoday.com/mcp/files/surah-name-13.svg');
 });

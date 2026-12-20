@@ -9,7 +9,10 @@
  *   /mcp/files/translation-hilali.json              a translation, all 114 surahs in one
  *   /mcp/files/tafsir-muyassar.json                 the tafsir, all 114 in one
  *   /mcp/files/ayah-2-255.svg, ayah-2-255-257.svg   ayahs drawn in the mushaf's own type (qcf.js), to show,
- *                                                   not to save: ?theme=dark, color, background, size, width
+ *                                                   not to save: ?theme=dark, color, background, marker_color,
+ *                                                   number_color, weight, size, width
+ *   /mcp/files/surah-name-13.svg                    "سورة" and the surah's name in the mushaf's heading face,
+ *                                                   with the same choices but the medallion's
  *
  * Only these: each path is matched whole against a pattern here and an id
  * against the catalogue, and the file read is one this module names, so no
@@ -24,17 +27,31 @@
 'use strict';
 
 const { translationName, saveLink, checkAyahs } = require('./shared');
-const { imageOptions, fontCache, renderSvg } = require('./qcf');
+const fs = require('fs');
+const path = require('path');
+const { imageOptions, fontCache, renderSvg, renderSurahName, NAME_INK } = require('./qcf');
+const { readFont } = require('./font');
 
 const PATH = /^\/mcp\/files\/surah-(\d{1,3})\.txt$/;
 const UTHMANI = '/mcp/files/quran-uthmani.txt';
 const TAFSIR = '/mcp/files/tafsir-muyassar.json';
 const TRANSLATION = /^\/mcp\/files\/translation-([a-z0-9_-]{1,40})\.json$/;
 const IMAGE = /^\/mcp\/files\/ayah-(\d{1,3})-(\d{1,3})(?:-(\d{1,3}))?\.svg$/;
+const SURAH_NAME = /^\/mcp\/files\/surah-name-(\d{1,3})\.svg$/;
 const MAX_IMAGE_AYAHS = 20;      // a picture of a passage; 2:282 alone is half a megabyte
 
 /* The page fonts the pictures are drawn from, read as asked for, per Quran read (one in the server, one a test) */
 const fontsFor = new WeakMap();
+
+/* The ornamental face of the surah names, read once per Quran read; null if it is not on disk */
+const nameFonts = new WeakMap();
+function surahNameFont(q) {
+  if (!nameFonts.has(q)) {
+    const file = path.join(path.dirname(path.dirname(q.fontFile('v4', 1))), 'sura-names.woff2');
+    nameFonts.set(q, fs.existsSync(file) ? readFont(fs.readFileSync(file)) : null);
+  }
+  return nameFonts.get(q);
+}
 
 /* The data sets, each with where it is, what it holds and whose it is */
 function datasets(q) {
@@ -137,6 +154,8 @@ function serveFile(q, req, res) {
     return send(req, res, 'application/json; charset=utf-8', `translation-${t[1]}.json`,
       wholeSet(q, { translation: translationName(q, t[1]), id: t[1] }, (s) => q.translation(t[1], s)));
   }
+  const name = SURAH_NAME.exec(url.pathname);
+  if (name) return serveSurahName(q, req, res, Number(name[1]), url.searchParams);
   const img = IMAGE.exec(url.pathname);
   if (img) return serveImage(q, req, res, Number(img[1]), Number(img[2]), Number(img[3] || img[2]), url.searchParams);
   const m = PATH.exec(url.pathname);
@@ -178,9 +197,28 @@ function serveImage(q, req, res, s, from, to, params) {
     res.end('The mushaf fonts are not on this server.\n');
     return true;
   }
+  return sendSvg(req, res, `ayah-${s}-${from}${to !== from ? '-' + to : ''}.svg`, svg);
+}
+
+/* The surah's name in the mushaf's heading face */
+function serveSurahName(q, req, res, s, params) {
+  const refuse = (why, code = 400) => {
+    res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end(why + '\n');
+    return true;
+  };
+  if (!q.surah(s)) return refuse(`There is no surah ${s}; the surahs are 1-114.`);
+  const opt = imageOptions(params, NAME_INK);
+  if (opt.error) return refuse(opt.error);
+  const svg = renderSurahName(q, surahNameFont(q), s, opt);
+  if (!svg) return refuse('The surah-name face is not on this server.', 503);
+  return sendSvg(req, res, `surah-name-${s}.svg`, svg);
+}
+
+function sendSvg(req, res, name, svg) {
   res.writeHead(200, {
     'Content-Type': 'image/svg+xml; charset=utf-8',
-    'Content-Disposition': `inline; filename="ayah-${s}-${from}${to !== from ? '-' + to : ''}.svg"`,
+    'Content-Disposition': `inline; filename="${name}"`,
     'Cache-Control': 'public, max-age=86400',
     // Only paths, no script: nothing in it can run, wherever it is opened
     'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
