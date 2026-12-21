@@ -363,7 +363,7 @@ function registerTools(server, q) {
 
   tool('list_translations', {
     title: 'List the translations',
-    description: 'The translations on offer, optionally for one language: id, language, translator. Also which languages have word-by-word meanings.',
+    description: 'The translations on offer, optionally for one language: id, language, translator, source. Also which languages have word-by-word meanings.',
     inputSchema: {
       language: z.string().optional().describe('A language name or code to narrow to, e.g. "urdu" or "ur"'),
     },
@@ -375,7 +375,7 @@ function registerTools(server, q) {
     const list = q.translations.filter((t) => !want || (isCode ? t.lang === want
       : [t.language.en, t.language.native, t.language.ar].some((x) => x && fold(x).includes(want))));
     return reply({
-      translations: list.map((t) => ({ id: t.id, language: t.language.en, code: t.lang, translator: t.name.en })),
+      translations: list.map((t) => ({ id: t.id, language: t.language.en, code: t.lang, translator: t.name.en, source: translationName(q, t.id) })),
       wordByWordLanguages: q.wordLanguages(),
     });
   });

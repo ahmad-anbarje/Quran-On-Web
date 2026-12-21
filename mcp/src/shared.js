@@ -35,10 +35,12 @@ function checkAyahs(q, s, from, to) {
   return null;
 }
 
-/** "Hilali and Khan (English)", for saying which translation an answer is in. */
+/** Which translation an answer is in, with its source: QuranEnc asks for its title and version. */
 function translationName(q, id) {
   const t = q.translationInfo(id);
-  return t ? `${t.name.en} (${t.language.en})` : id;
+  if (!t) return id;
+  if (t.source === 'quranenc') return `${t.title.en}, version ${t.version} (QuranEnc.com)`;
+  return `${t.name.en} (${t.language.en}), Tanzil.net`;
 }
 
 /* A link that saves the file when opened: Cloudflare answers ?dl=1 as an attachment for the
