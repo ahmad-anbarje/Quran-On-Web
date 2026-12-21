@@ -42,18 +42,25 @@ function watch(res, body, who, tools, stats) {
   if (!calls.length) return;
   const t0 = performance.now(), out = [], write = res.write.bind(res), end = res.end.bind(res);
   const keep = (c) => { if (c && typeof c !== 'function') out.push(Buffer.from(c)); };
-  res.write = (c, ...rest) => { keep(c); return write(c, ...rest); };
+  res.write = (c, ...rest) => {
+    try { keep(c); } catch (e) { /* a chunk not to count */ }
+    return write(c, ...rest);
+  };
   res.end = (c, ...rest) => {
-    keep(c);
-    const ms = performance.now() - t0;
-    let sent = [];
-    try { sent = [].concat(JSON.parse(Buffer.concat(out).toString('utf8'))); } catch (e) { /* not an answer to read */ }
-    for (const m of calls) {
-      const reply = sent.find((x) => x && x.id === m.id);
-      const r = !reply ? { isError: true, content: [{ type: 'text', text: 'no answer' }] }
-        : reply.result || { isError: true, content: [{ type: 'text', text: (reply.error && reply.error.message) || 'error' }] };
-      stats.outcome(m.params.name, m.params.arguments, r, ms, who, !!(stats.fromCard && stats.fromCard(m)));
-    }
+    /* The counting is ours and the reply is the reader's: whatever the counting does, the reply is ended, or
+       it would reach them whole and never finish, and nginx would hold it open until its read timeout */
+    try {
+      keep(c);
+      const ms = performance.now() - t0;
+      let sent = [];
+      try { sent = [].concat(JSON.parse(Buffer.concat(out).toString('utf8'))); } catch (e) { /* not an answer to read */ }
+      for (const m of calls) {
+        const reply = sent.find((x) => x && x.id === m.id);
+        const r = !reply ? { isError: true, content: [{ type: 'text', text: 'no answer' }] }
+          : reply.result || { isError: true, content: [{ type: 'text', text: (reply.error && reply.error.message) || 'error' }] };
+        stats.outcome(m.params.name, m.params.arguments, r, ms, who, !!(stats.fromCard && stats.fromCard(m)));
+      }
+    } catch (e) { console.error('counting a reply failed:', e); }
     return end(c, ...rest);
   };
 }
