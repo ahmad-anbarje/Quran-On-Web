@@ -109,8 +109,8 @@ async function main() {
       const tr = await get('/data/translations.json');
       assert(tr.ok, `/data/translations.json returned ${tr.status}`);
       const trKb = (await tr.arrayBuffer()).byteLength / 1024;
-      // About 120 translations, each named in English and Arabic: still names, never texts
-      assert(trKb <= 48, `the translation list is ${trKb.toFixed(1)} KB — it is a list of names`);
+      // About 130 translations, each named in English and Arabic with QuranEnc's title and version: still names, never texts
+      assert(trKb <= 64, `the translation list is ${trKb.toFixed(1)} KB — it is a list of names`);
       return `${files.join(', ')}; the recitation list is ${kb.toFixed(1)} KB, the translation list ${trKb.toFixed(1)} KB`;
     });
 

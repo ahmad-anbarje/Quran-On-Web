@@ -621,7 +621,7 @@
     a.rel = 'noopener';
     if (src.source === 'quranenc') {
       a.href = 'https://quranenc.com/' + (l === 'ar' ? 'ar' : 'en') + '/browse/' + src.key + '/' + surah.id;
-      a.textContent = T('موسوعة القرآن الكريم (QuranEnc)', 'QuranEnc, Encyclopedia of the Noble Quran');
+      a.textContent = 'QuranEnc.com';
     } else {
       a.href = 'https://tanzil.net/trans/';
       a.textContent = T('تنزيل (Tanzil)', 'Tanzil');
@@ -695,6 +695,10 @@
     el.text.className = 'mn-text ' + (src.lang === 'ar' ? 'mn-ar' : src.dir === 'rtl' ? 'mn-rtl' : 'mn-ltr');
     el.by.textContent = byLine(src, l) + ' · ' + (T('المصدر: ', 'Source: '));
     el.by.appendChild(sourceLink(src, l));
+    /* QuranEnc's terms: its title for the translation and the version shown */
+    var ed = src.source === 'quranenc' && src.entry;
+    if (ed && ed.title) el.by.appendChild(document.createTextNode(' · ' + (ed.title[l] || ed.title.en)));
+    if (ed && ed.version) el.by.appendChild(document.createTextNode(' · ' + T('الإصدار ', 'version ') + ed.version));
 
     var want = { id: surah.id, ayah: ayah, which: which };
     var list = texts[which][surah.id];

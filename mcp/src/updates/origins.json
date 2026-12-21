@@ -22,7 +22,7 @@
 
     {"path": "data/translations/index.json", "use": "The list of translations to choose from", "made": "tools/fetch_quranenc.py", "from": ["quranenc", "tanzil-translations", "quran-api-sahih"], "used": {"web": "all", "android": "all"}},
     {"path": "data/translations/sahih/", "use": "Saheeh International, an English translation", "source": "quran-api-sahih", "used": {"web": "all", "android": "all"}},
-    {"path": "data/translations/tanzil-*/", "use": "Translations in languages QuranEnc does not have", "source": "tanzil-translations", "used": {"web": "all"}},
+    {"path": "data/translations/tanzil-*/", "use": "Translations in languages QuranEnc does not have", "source": "tanzil-translations", "used": {"web": "all", "android": "part"}},
     {"path": "data/translations/<id>/", "use": "The translations shown under each ayah", "source": "quranenc", "used": {"web": "all", "android": "part"}},
 
     {"path": "data/tafsir/muyassar/", "use": "Tafsir al-Muyassar, shown with each ayah", "source": "quran-api-muyassar", "used": {"web": "all", "android": "all"}},
