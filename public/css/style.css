@@ -3165,6 +3165,13 @@ body.dark-mode #app-card {
 #btn-app:active, .icon-badge:active { transform: scale(0.96); }
 .icon-badge svg { width: calc(var(--bw) * 0.17); height: calc(var(--bw) * 0.17); flex-shrink: 0; fill: #fff; }
 .icon-badge .mb-docker { fill: #2496ed; }
+/* The accounts: small round marks in the panel's quiet ink, under the badges */
+.set-social { gap: 10px; margin-top: 12px; }
+.social-link { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+  border: 1px solid var(--line); border-radius: 50%; color: var(--text-mute); transition: transform var(--t), color var(--t); }
+.social-link svg { width: 16px; height: 16px; fill: currentColor; }
+.social-link:hover { color: var(--text); }
+.social-link:active { transform: scale(0.94); }
 
 /* --- panels in one clear ink ---
    The index, the settings, the player and the meaning window take the panel ink
