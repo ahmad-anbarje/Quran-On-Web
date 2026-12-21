@@ -63,7 +63,7 @@ function imageUrl(q, s, from, to, query = '') {
 }
 
 /* The page fonts read so far, the least recently used dropped first: a parsed page is a few hundred KB */
-function fontCache(q, max = 40) {
+function fontCache(q, max = 12) {
   const kept = new Map();
   return (edition, p) => {
     const key = `${edition}/${p}`;

@@ -519,3 +519,73 @@ test('callable from a page on another site', async () => {
   assert.strictEqual(pre.status, 204);
   assert.strictEqual(pre.headers.get('access-control-allow-origin'), '*');
 });
+
+/* An answer as the bytes on the wire, read without any client's forgiveness: its status, headers and body */
+function rawPost(url, body, agent) {
+  return new Promise((ok, fail) => {
+    const req = require('http').request(url, {
+      method: 'POST', agent,
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+    }, (res) => {
+      const chunks = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => ok({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks), complete: res.complete }));
+      res.on('error', fail);
+    });
+    req.setTimeout(5000, () => req.destroy(new Error('no complete answer in 5 s')));
+    req.on('error', fail);
+    req.end(JSON.stringify(body));
+  });
+}
+
+const INIT = { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'strict', version: '1' } } };
+const CALL = { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'get_ayah', arguments: { surah: 1, ayah: 1 } } };
+
+test('every answer goes out whole and finished, with its length, on fresh and kept-open connections', async () => {
+  const kept = new (require('http').Agent)({ keepAlive: true, maxSockets: 4 });
+  try {
+    const asks = [];
+    for (let i = 0; i < 120; i++) asks.push(rawPost(base + '/mcp', i % 2 ? CALL : INIT, i % 3 ? kept : undefined));
+    for (const a of await Promise.all(asks)) {
+      assert.strictEqual(a.status, 200);
+      assert.ok(a.complete, 'the answer was finished');
+      // A length a strict client can hold the answer to, never an open-ended chunked stream
+      assert.strictEqual(a.headers['transfer-encoding'], undefined);
+      assert.strictEqual(Number(a.headers['content-length']), a.body.length);
+      assert.ok(JSON.parse(a.body.toString('utf8')).result);
+    }
+  } finally { kept.destroy(); }
+});
+
+test('an answer is finished even when counting it fails', async () => {
+  const { createStats } = require('../src/stats');
+  const stats = createStats(null);
+  stats.outcome = () => { throw new Error('counting broke'); };
+  const quiet = console.error;
+  console.error = () => {};
+  const srv = createServer({ perMinute: 1000, stats });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  try {
+    // Asked to close after: the server closes the connection only once the answer is ended, which is
+    // what nginx waits for too; an answer left unended holds it open until nginx's read timeout
+    const closed = await new Promise((ok, fail) => {
+      const req = require('http').request(`http://127.0.0.1:${srv.address().port}/mcp`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream', Connection: 'close' },
+      }, (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.socket.on('close', () => ok({ status: res.statusCode, body: Buffer.concat(chunks).toString('utf8') }));
+      });
+      req.setTimeout(3000, () => { req.destroy(); fail(new Error('the answer was never ended')); });
+      req.on('error', fail);
+      req.end(JSON.stringify(CALL));
+    });
+    assert.strictEqual(closed.status, 200);
+    assert.match(JSON.parse(closed.body).result.content[0].text, /"ref": "1:1"/);
+  } finally {
+    console.error = quiet;
+    srv.closeAllConnections();
+    await new Promise((ok) => srv.close(ok));
+  }
+});
