@@ -7,6 +7,7 @@
   var LINES = 15;
   var CENTRE_GAP = 0.32;        // .m-short's gap
   var WORD_GAP = 0.04;          // the drawn gap inside a two-glyph word
+  var AYAH_GAP = 0.2;           // between the words of ayahs drawn alone
   var SURAH_FACE = 'QCF Surah Names';
   var UI_FACE = '"Cairo", system-ui, sans-serif';
 
@@ -148,7 +149,7 @@
         var end = mk.indexOf(g) >= 0;
         var medal = end && medals[m] && hasMedals ? medals[m++] : null;
         ctx.font = em + 'px "' + (medal ? medalFamily(p) : family(p)) + '"';
-        var word = { text: medal || g, medal: !!medal, end: end, wide: wordWidth(ctx, medal || g, em), key: end ? null : s + ':' + v + ':' + w };
+        var word = { s: s, v: v, text: medal || g, medal: !!medal, end: end, wide: wordWidth(ctx, medal || g, em), key: end ? null : s + ':' + v + ':' + w };
         if (end) { v++; w = 0; } else w++;
         return word;
       });
@@ -216,14 +217,98 @@
   function drawWord(ctx, p, word, size, x, y) {
     ctx.font = size + 'px "' + (word.medal ? medalFamily(p) : family(p)) + '"';
     var parts = word.text.split(' ');
-    for (var i = 0; i < parts.length; i++) {
+    // Stored as they stand on paper, left to right, and drawn here from the right
+    for (var i = parts.length - 1; i >= 0; i--) {
       ctx.fillText(parts[i], x, y);
       x -= ctx.measureText(parts[i]).width + WORD_GAP * size;
     }
   }
 
+  // --- ayahs alone, away from their page ---
+
+  // The words of ayahs `a` to `z` of surah `s` as printed, each with its page, the end marks among them
+  function wordsOfAyahs(s, a, z) {
+    var out = [];
+    pagesOfAyahs(s, a, z).forEach(function (p) {
+      var at = Object.assign({}, firstWordOf(p)), mk = mushaf.marks[p] || '';
+      var medals = Array.from((mushaf.ends && mushaf.ends[p]) || ''), m = 0;
+      mushaf.pages[p].forEach(function (line) {
+        if (line.t === 'surah') { at = { s: line.s, v: 1, w: 0 }; return; }
+        if (line.t !== 'ayah') return;
+        line.v4.split(SEP).forEach(function (g) {
+          var end = mk.indexOf(g) >= 0, medal = end && medalOk[p] ? medals[m++] : null;
+          if (at.s === s && at.v >= a && at.v <= z) {
+            out.push({ page: p, text: medal || g, medal: !!medal, end: end, key: end ? null : s + ':' + at.v + ':' + at.w });
+          }
+          if (end) { at.v++; at.w = 0; } else at.w++;
+        });
+      });
+    });
+    return out;
+  }
+
+  // Each word given its width at a type of 1, which holds at every size
+  function measured(ctx, words) {
+    var em = 100;
+    return words.map(function (word) {
+      ctx.font = em + 'px "' + (word.medal ? medalFamily(word.page) : family(word.page)) + '"';
+      return Object.assign({ unit: wordWidth(ctx, word.text, em) / em }, word);
+    });
+  }
+
+  // The measured words broken into rows no wider than `width`; an end mark never opens a row
+  function rowsOf(words, em, width) {
+    var gap = AYAH_GAP * em, rows = [], row = null;
+    words.forEach(function (word) {
+      var wide = word.unit * em;
+      if (!row || (row.wide + gap + wide > width && !word.end)) { row = { words: [], wide: -gap }; rows.push(row); }
+      row.words.push(Object.assign({ wide: wide }, word));
+      row.wide += gap + wide;
+    });
+    return rows;
+  }
+
+  /**
+   * Ayahs `a` to `z` of surah `s` centred in `box`, at the largest type up to `most` that holds them, the word
+   * `at.lit` lit.
+   */
+  function drawAyahs(ctx, s, a, z, box, most, look, at) {
+    var words = measured(ctx, wordsOfAyahs(s, a, z)), em = most, rows;
+    for (; em > 12; em *= 0.96) {
+      rows = rowsOf(words, em, box.w);
+      if (rows.length * em * LINE <= box.h && rows.every(function (r) { return r.wide <= box.w; })) break;
+    }
+    // Drawn in to the narrowest that keeps the same rows, so no word is left alone on the last
+    for (var tight = box.w * 0.97; tight > box.w * 0.4; tight *= 0.97) {
+      var closer = rowsOf(words, em, tight);
+      if (closer.length > rows.length || closer.some(function (r) { return r.wide > box.w; })) break;
+      rows = closer;
+    }
+    var top = box.y + (box.h - rows.length * em * LINE) / 2;
+    ctx.save();
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'alphabetic';
+    rows.forEach(function (row, i) {
+      ctx.font = em + 'px "' + family(row.words[0].page) + '"';
+      var fm = metrics(ctx, row.words[0].text);
+      var base = top + i * em * LINE + (em * LINE - (fm.a + fm.d)) / 2 + fm.a;
+      var x = box.x + (box.w + row.wide) / 2;
+      row.words.forEach(function (word) {
+        var lit = word.key && word.key === at.lit;
+        ctx.save();
+        if (word.medal && look.medal) ctx.filter = look.medal;
+        ctx.fillStyle = word.end ? look.mark : lit ? look.lit : look.ink;
+        drawWord(ctx, word.page, word, em, x, base);
+        ctx.restore();
+        x -= word.wide + AYAH_GAP * em;
+      });
+    });
+    ctx.restore();
+  }
+
   // Returns where the lit word was drawn, { x, y, w, h } on the canvas, or null where it is not on the page
-  function drawPage(ctx, p, x0, y0, em, measure, look, lit) {
+  // `only`, { surah, from, to }, fades every other ayah
+  function drawPage(ctx, p, x0, y0, em, measure, look, lit, only) {
     var page = laidOut(ctx, p, em, measure);
     var lineH = em * LINE;
     var litBox = null;
@@ -236,6 +321,7 @@
       if (line.t === 'surah') return drawSurahLine(ctx, line, measure, lineH, look);
       if (line.t === 'basmalah') return drawBasmalah(ctx, line, measure, lineH, em, look);
       line.words.forEach(function (word) {
+        ctx.globalAlpha = !only || (word.s === only.surah && word.v >= only.from && word.v <= only.to) ? 1 : 0.3;
         if (word.medal) {
           // A colour glyph: its own palette, recoloured for dark pages as the reader's filter does
           ctx.save();
@@ -264,6 +350,7 @@
         }
         drawWord(ctx, p, word, line.size, word.right, line.base);
       });
+      ctx.globalAlpha = 1;
     });
     ctx.restore();
     return litBox;
@@ -343,7 +430,7 @@
 
     var inX = sh.x + PAD * em, inY = sh.y + PAD * em;
     drawHead(ctx, inX, inY, f.measure, em, look, at);
-    var litBox = drawPage(ctx, at.page, inX, inY + HEAD * em, em, f.measure, look, at.lit);
+    var litBox = drawPage(ctx, at.page, inX, inY + HEAD * em, em, f.measure, look, at.lit, at.only);
     drawSides(ctx, width, height, f, look, at);
     // Last, so it sits over the lines, as the reader's label does
     if (litBox && (at.say || at.means)) drawWordTip(ctx, litBox, sh, em, look, at.say, at.means);
@@ -643,6 +730,8 @@
     juzPages: juzPages,
     pagesOfAyahs: pagesOfAyahs,
     draw: draw,
+    drawAyahs: drawAyahs,
+    drawSurahTitle: drawSurahTitle,
   };
 
 }(window));

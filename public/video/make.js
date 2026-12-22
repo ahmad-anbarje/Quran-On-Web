@@ -5,7 +5,7 @@
   var FPS = 30;
   var GOP = 60;                 // a keyframe every two seconds, as live streaming expects
   var AUDIO_BPS = 128000;
-  var SHAPES = { wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080] };
+  var SHAPES = { wide: [1920, 1080], tall: [1080, 1920], square: [1080, 1080], portrait: [1080, 1350] };
   // Each picture held at one quality, so a word lit is sharp at once rather than sharpening over the next frames
   var QUALITY = {
     standard: { scale: 1, q: 23, bps: 6e6 },
@@ -107,6 +107,12 @@
     };
   }
 
+  /** What is shown `ms` into a plan, given what the moment before it showed. */
+  function momentOf(p, ms, opts, last) {
+    var run = p.runs.filter(function (r) { return r.offset <= ms; }).pop() || p.runs[0];
+    return shownAt(stateAt(run, run.startMs + ms - run.offset, last), opts, run);
+  }
+
   // The entry for the word lit as "s:v:w" in a surah's list, one array of words an ayah, as the reader looks it up
   function wordOf(list, lit) {
     if (!list || !lit) return null;
@@ -190,10 +196,10 @@
     return ['avc1.6400' + level, 'avc1.4d00' + level, 'avc1.42e0' + level];
   }
 
-  /** Constant quality where the encoder offers it, else a bitrate high enough for still pages. */
-  async function videoConfig(width, height, quality) {
+  /** Constant quality where the encoder offers it, else a bitrate high enough for still pages; `bps` asks for that bitrate. */
+  async function videoConfig(width, height, quality, bps) {
     var list = codecs(width, height);
-    var modes = [{ bitrateMode: 'quantizer' }, { bitrateMode: 'variable', bitrate: quality.bps }];
+    var modes = (bps ? [] : [{ bitrateMode: 'quantizer' }]).concat({ bitrateMode: 'variable', bitrate: bps || quality.bps });
     for (var m = 0; m < modes.length; m++) {
       for (var i = 0; i < list.length; i++) {
         var c = Object.assign({ codec: list[i], width: width, height: height, framerate: FPS, latencyMode: 'quality', avc: { format: 'avc' } }, modes[m]);
@@ -218,6 +224,9 @@
   /**
    * Make the video. `opts`: { ask, reciter, reciterName, shape, look, target, onProgress(stage, done), signal }.
    * `target` is a writable file stream, or null to keep the video in memory and return it as a Blob.
+   * `paint(ctx, width, height, shown, ms)`, if given, draws every picture in place of the page; for the last
+   * `tailMs`, silent and after the recitation, `shown` is null. `keepFonts` leaves the pages' type loaded for the
+   * caller's own drawing. `bps` holds the video to a bitrate, for a moving scene that constant quality would swell.
    */
   async function make(opts) {
     if (!supported()) throw new Error('this browser cannot make videos');
@@ -246,7 +255,7 @@
     }
     var sampleRate = sounds[0].info.sampleRate;
 
-    var vConfig = await videoConfig(width, height, quality);
+    var vConfig = await videoConfig(width, height, quality, opts.bps);
     var perFrame = vConfig.bitrateMode === 'quantizer' ? { avc: { quantizer: quality.q } } : {};
     var aConfig = await audioConfig(sampleRate);
     var inMemory = !opts.target;
@@ -267,8 +276,17 @@
     // A page canvas, not an offscreen one: the medallions' filter lives in the page's own SVG
     var canvas = Object.assign(document.createElement('canvas'), { width: width, height: height });
     var ctx = canvas.getContext('2d', { alpha: false });
-    var totalFrames = Math.ceil(p.durationMs * FPS / 1000);
+    var tailMs = (opts.paint && opts.tailMs) || 0;
+    var totalFrames = Math.ceil((p.durationMs + tailMs) * FPS / 1000);
     var frame = 0, samplesOut = 0;
+
+    async function encodeFrame() {
+      var vf = new VideoFrame(canvas, { timestamp: Math.round(frame * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+      vEnc.encode(vf, Object.assign({ keyFrame: frame % GOP === 0 }, perFrame));
+      vf.close();
+      if (vEnc.encodeQueueSize > 6) await waitDequeue(vEnc);
+      if (frame % FPS === 0) progress('encode', frame / totalFrames);
+    }
 
     try {
       for (var r = 0; r < p.runs.length; r++) {
@@ -296,15 +314,14 @@
           }
 
           var now = stateAt(run, run.startMs + tMs - run.offset, shown);
-          if (!same(now, shown)) {
+          if (opts.paint) {
+            shown = now;
+            await opts.paint(ctx, width, height, shownAt(now, opts, run), tMs);
+          } else if (!same(now, shown)) {
             shown = now;
             VideoPages.draw(ctx, width, height, look, shownAt(now, opts, run));
           }
-          var vf = new VideoFrame(canvas, { timestamp: Math.round(frame * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
-          vEnc.encode(vf, Object.assign({ keyFrame: frame % GOP === 0 }, perFrame));
-          vf.close();
-          if (vEnc.encodeQueueSize > 6) await waitDequeue(vEnc);
-          if (frame % FPS === 0) progress('encode', frame / totalFrames);
+          await encodeFrame();
         }
 
         // The rest of this run's sound, then silence if the recording fell short of its timing
@@ -320,6 +337,17 @@
         }
       }
 
+      if (tailMs) {
+        var tail = Math.round(tailMs * sampleRate / 1000), quiet = new Float32Array(tail);
+        samplesOut += encodeAudio(aEnc, { left: quiet, right: quiet }, samplesOut, samplesOut + tail, sampleRate);
+        for (; frame < totalFrames; frame++) {
+          if (signal.aborted) throw new DOMException('stopped', 'AbortError');
+          if (failed) throw failed;
+          await opts.paint(ctx, width, height, null, frame * 1000 / FPS);
+          await encodeFrame();
+        }
+      }
+
       await vEnc.flush();
       await aEnc.flush();
       if (failed) throw failed;
@@ -327,13 +355,13 @@
       progress('encode', 1);
       return {
         blob: inMemory ? new Blob([muxer.target.buffer], { type: 'video/mp4' }) : null,
-        durationMs: p.durationMs,
+        durationMs: p.durationMs + tailMs,
         runs: p.runs.map(function (x) { return { surah: x.surah, from: x.from, to: x.to }; }),
       };
     } finally {
       if (vEnc.state !== 'closed') vEnc.close();
       if (aEnc.state !== 'closed') aEnc.close();
-      VideoPages.dropFonts();
+      if (!opts.keepFonts) VideoPages.dropFonts();
     }
   }
 
@@ -364,8 +392,9 @@
     var base = SHAPES[opts.shape] || SHAPES.wide;
     canvas.width = base[0];
     canvas.height = base[1];
-    VideoPages.draw(canvas.getContext('2d'), base[0], base[1], VideoPages.LOOKS[opts.look] || VideoPages.LOOKS.light,
-      shownAt(now, opts, run));
+    var ctx = canvas.getContext('2d'), shown = shownAt(now, opts, run);
+    if (opts.paint) await opts.paint(ctx, base[0], base[1], shown, 0);
+    else VideoPages.draw(ctx, base[0], base[1], VideoPages.LOOKS[opts.look] || VideoPages.LOOKS.light, shown);
     return p;
   }
 
@@ -378,6 +407,7 @@
     supported: supported,
     loadSurahs: loadSurahs,
     plan: plan,
+    momentOf: momentOf,
     preview: preview,
     make: make,
   };
