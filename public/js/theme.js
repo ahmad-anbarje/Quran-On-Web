@@ -12,5 +12,6 @@
 (function () {
   var dark = window.matchMedia &&
              window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.body.className = dark ? 'dark-mode' : 'light-mode';
+  // Added to what the page came with: its direction is a class too
+  document.body.classList.add(dark ? 'dark-mode' : 'light-mode');
 }());
