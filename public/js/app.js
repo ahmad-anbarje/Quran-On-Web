@@ -1109,7 +1109,7 @@ $(function () {
             '<span class="bpn-label lang-en">page</span>' +
           '</span>' +
           '<span class="bookmark-info">' +
-            '<span class="bookmark-surah">' + (lang === 'ar' ? b.surahName : b.surahEn) + '</span>' +
+            '<span class="bookmark-surah">' + title({ name: b.surahName, en: b.surahEn }) + '</span>' +
             '<span class="bookmark-detail">' + new Date(b.date).toLocaleDateString() + '</span>' +
           '</span>' +
           '<button class="bookmark-delete" data-page="' + b.page + '">' + icon('trash') + '</button>' +
