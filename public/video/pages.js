@@ -15,6 +15,7 @@
 
   var mushaf = null;
   var index = null;
+  var loading = null;
   var faces = {};
 
   var LOOKS = {
@@ -31,11 +32,13 @@
   function surahGlyph(n) { return String.fromCharCode(0xE000 + parseInt(String(n).padStart(3, '0'), 16)); }
   var SURAH_WORD = String.fromCharCode(0xE000);
 
+  // Asked for once, however many wait for it; a failed try leaves the next one free
   function load() {
-    if (mushaf) return Promise.resolve();
-    return fetch('/data/mushaf-v4.json')
+    loading = loading || fetch('/data/mushaf-v4.json')
       .then(function (r) { if (!r.ok) throw new Error('mushaf ' + r.status); return r.json(); })
-      .then(function (m) { mushaf = m; index = build(m); });
+      .then(function (m) { mushaf = m; index = build(m); })
+      .catch(function (e) { loading = null; throw e; });
+    return loading;
   }
 
   // Ayah numbers are recovered by counting end marks from each surah's start, as mushaf.js does

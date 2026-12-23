@@ -14,10 +14,13 @@
   };
 
   var surahs = null;
+  var surahsAsked = null;
 
   function loadSurahs() {
-    if (surahs) return Promise.resolve(surahs);
-    return fetch('/data/surahs.json').then(function (r) { return r.json(); }).then(function (s) { surahs = s; return s; });
+    surahsAsked = surahsAsked || fetch('/data/surahs.json').then(function (r) { return r.json(); })
+      .then(function (s) { surahs = s; return s; })
+      .catch(function (e) { surahsAsked = null; throw e; });
+    return surahsAsked;
   }
 
   function audioBase() {
