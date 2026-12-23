@@ -8,6 +8,8 @@
   var CENTRE_GAP = 0.32;        // .m-short's gap
   var WORD_GAP = 0.04;          // the drawn gap inside a two-glyph word
   var AYAH_GAP = 0.2;           // between the words of ayahs drawn alone
+  var MOST_GAP = 0.6;           // as far as those words are drawn apart to fill their row
+  var MARK = 0.72;              // an ayah's number beside its words, away from the page
   var SURAH_FACE = 'QCF Surah Names';
   var UI_FACE = '"Cairo", system-ui, sans-serif';
 
@@ -252,7 +254,7 @@
     var em = 100;
     return words.map(function (word) {
       ctx.font = em + 'px "' + (word.medal ? medalFamily(word.page) : family(word.page)) + '"';
-      return Object.assign({ unit: wordWidth(ctx, word.text, em) / em }, word);
+      return Object.assign({ unit: wordWidth(ctx, word.text, em) / em * (word.end ? MARK : 1) }, word);
     });
   }
 
@@ -262,28 +264,81 @@
     words.forEach(function (word) {
       var wide = word.unit * em;
       if (!row || (row.wide + gap + wide > width && !word.end)) { row = { words: [], wide: -gap }; rows.push(row); }
-      row.words.push(Object.assign({ wide: wide }, word));
+      row.words.push(word);
       row.wide += gap + wide;
     });
     return rows;
   }
 
+  // The same words in `count` rows as near one width as they go, so none looks set smaller than the next
+  function evenRows(words, em, width, count) {
+    var gap = AYAH_GAP * em, best = [{ 0: { cost: 0 } }];
+    for (var r = 1; r <= count; r++) {
+      best[r] = {};
+      for (var from in best[r - 1]) {
+        for (var to = +from + 1, wide = -gap; to <= words.length; to++) {
+          wide += gap + words[to - 1].unit * em;
+          if (wide > width) break;
+          if (words[to] && words[to].end) continue;
+          var cost = best[r - 1][from].cost + (width - wide) * (width - wide);
+          if (!best[r][to] || cost < best[r][to].cost) best[r][to] = { cost: cost, from: +from, wide: wide };
+        }
+      }
+    }
+    var rows = [];
+    for (var at = words.length; count && best[count][at]; at = best[count--][at].from) {
+      rows.unshift({ words: words.slice(best[count][at].from, at), wide: best[count][at].wide });
+    }
+    return rows;
+  }
+
+  // Paper under the medallion and a little past its edge, so no scene or shadow shows through its ornament
+  function drawPlate(ctx, word, em, x, base, colour) {
+    ctx.save();
+    ctx.font = em + 'px "' + medalFamily(word.page) + '"';
+    var m = ctx.measureText(word.text);
+    var left = x - m.actualBoundingBoxLeft, right = x + m.actualBoundingBoxRight;
+    ctx.fillStyle = ctx.shadowColor = colour;
+    ctx.beginPath();
+    ctx.arc((left + right) / 2, base + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2, (right - left) * 0.48, 0, 2 * Math.PI);
+    ctx.fill();
+    for (var i = 0; i < 24; i++) {
+      ctx.shadowOffsetX = Math.cos(i * Math.PI / 12) * em * 0.035;
+      ctx.shadowOffsetY = Math.sin(i * Math.PI / 12) * em * 0.035;
+      drawWord(ctx, word.page, word, em, x, base);
+    }
+    ctx.restore();
+  }
+
+  /**
+   * An ayah too long to be read in a box of `w` by `h` at type `least`, cut into parts to show one after another:
+   * the first word of each. One that fits is a single part.
+   */
+  function partsOfAyah(s, v, w, h, least) {
+    var words = measured(document.createElement('canvas').getContext('2d'), wordsOfAyahs(s, v, v));
+    var parts = Math.ceil(rowsOf(words, least, w).length / Math.max(1, Math.floor(h / (least * LINE))));
+    var all = words.reduce(function (sum, word) { return sum + word.unit + AYAH_GAP; }, 0);
+    var firsts = [0], past = 0;
+    words.forEach(function (word, i) {
+      if (i && !word.end && firsts.length < parts && past >= all * firsts.length / parts) firsts.push(i);
+      past += word.unit + AYAH_GAP;
+    });
+    return firsts;
+  }
+
   /**
    * Ayahs `a` to `z` of surah `s` centred in `box`, at the largest type up to `most` that holds them, the word
-   * `at.lit` lit.
+   * `at.lit` lit; of a single ayah, only its words from `at.first` up to `at.next` where they are given.
    */
   function drawAyahs(ctx, s, a, z, box, most, look, at) {
-    var words = measured(ctx, wordsOfAyahs(s, a, z)), em = most, rows;
+    var words = measured(ctx, wordsOfAyahs(s, a, z).slice(at.first || 0, at.next)), em = most, rows;
     for (; em > 12; em *= 0.96) {
       rows = rowsOf(words, em, box.w);
       if (rows.length * em * LINE <= box.h && rows.every(function (r) { return r.wide <= box.w; })) break;
     }
-    // Drawn in to the narrowest that keeps the same rows, so no word is left alone on the last
-    for (var tight = box.w * 0.97; tight > box.w * 0.4; tight *= 0.97) {
-      var closer = rowsOf(words, em, tight);
-      if (closer.length > rows.length || closer.some(function (r) { return r.wide > box.w; })) break;
-      rows = closer;
-    }
+    var even = evenRows(words, em, box.w, rows.length);
+    if (even.length) rows = even;
+    var full = Math.max.apply(null, rows.map(function (r) { return r.wide; }));
     var top = box.y + (box.h - rows.length * em * LINE) / 2;
     ctx.save();
     ctx.textAlign = 'right';
@@ -292,15 +347,26 @@
       ctx.font = em + 'px "' + family(row.words[0].page) + '"';
       var fm = metrics(ctx, row.words[0].text);
       var base = top + i * em * LINE + (em * LINE - (fm.a + fm.d)) / 2 + fm.a;
-      var x = box.x + (box.w + row.wide) / 2;
+      var gaps = row.words.length - 1;
+      var gap = gaps ? Math.min(AYAH_GAP * em + (full - row.wide) / gaps, MOST_GAP * em) : 0;
+      var x = box.x + (box.w + row.wide + gaps * (gap - AYAH_GAP * em)) / 2;
       row.words.forEach(function (word) {
         var lit = word.key && word.key === at.lit;
         ctx.save();
-        if (word.medal && look.medal) ctx.filter = look.medal;
+        var size = em, y = base;
+        if (word.end) {
+          // Smaller about its own middle, so it keeps its height in the row
+          ctx.font = em + 'px "' + (word.medal ? medalFamily(word.page) : family(word.page)) + '"';
+          var m = ctx.measureText(word.text);
+          size = em * MARK;
+          y += (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2 * (1 - MARK);
+        }
+        if (word.medal && look.plate) drawPlate(ctx, word, size, x, y, look.plate);
+        else if (word.medal && look.medal) ctx.filter = look.medal;
         ctx.fillStyle = word.end ? look.mark : lit ? look.lit : look.ink;
-        drawWord(ctx, word.page, word, em, x, base);
+        drawWord(ctx, word.page, word, size, x, y);
         ctx.restore();
-        x -= word.wide + AYAH_GAP * em;
+        x -= word.unit * em + gap;
       });
     });
     ctx.restore();
@@ -730,7 +796,7 @@
     juzPages: juzPages,
     pagesOfAyahs: pagesOfAyahs,
     draw: draw,
-    drawAyahs: drawAyahs,
+    drawAyahs: drawAyahs, partsOfAyah: partsOfAyah,
     drawSurahTitle: drawSurahTitle,
   };
 
