@@ -330,16 +330,27 @@
     return firsts;
   }
 
+  function fitAyahs(ctx, words, box, most) {
+    for (var em = most, rows; em > 12; em *= 0.96) {
+      rows = rowsOf(words, em, box.w);
+      // The half pixel is for a box measured by an ayah's own height
+      if (rows.length * em * AYAH_LINE <= box.h + 0.5 && rows.every(function (r) { return r.wide <= box.w; })) break;
+    }
+    return { em: em, rows: rows };
+  }
+
+  /** The type `drawAyahs` would draw at in `box`, to give several ayahs one type. */
+  function typeOfAyahs(ctx, s, a, z, box, most, at) {
+    return fitAyahs(ctx, measured(ctx, wordsOfAyahs(s, a, z).slice(at.first || 0, at.next)), box, most).em;
+  }
+
   /**
    * Ayahs `a` to `z` of surah `s` centred in `box`, at the largest type up to `most` that holds them, the word
    * `at.lit` lit; of a single ayah, only its words from `at.first` up to `at.next` where they are given. Returns the height they took.
    */
   function drawAyahs(ctx, s, a, z, box, most, look, at) {
-    var words = measured(ctx, wordsOfAyahs(s, a, z).slice(at.first || 0, at.next)), em = most, rows;
-    for (; em > 12; em *= 0.96) {
-      rows = rowsOf(words, em, box.w);
-      if (rows.length * em * AYAH_LINE <= box.h && rows.every(function (r) { return r.wide <= box.w; })) break;
-    }
+    var words = measured(ctx, wordsOfAyahs(s, a, z).slice(at.first || 0, at.next));
+    var fit = fitAyahs(ctx, words, box, most), em = fit.em, rows = fit.rows;
     var even = evenRows(words, em, box.w, rows.length);
     if (even.length) rows = even;
     var full = Math.max.apply(null, rows.map(function (r) { return r.wide; }));
@@ -801,7 +812,7 @@
     juzPages: juzPages,
     pagesOfAyahs: pagesOfAyahs,
     draw: draw,
-    drawAyahs: drawAyahs, partsOfAyah: partsOfAyah,
+    drawAyahs: drawAyahs, typeOfAyahs: typeOfAyahs, partsOfAyah: partsOfAyah,
     drawSurahTitle: drawSurahTitle,
   };
 
