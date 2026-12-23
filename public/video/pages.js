@@ -8,7 +8,8 @@
   var CENTRE_GAP = 0.32;        // .m-short's gap
   var WORD_GAP = 0.04;          // the drawn gap inside a two-glyph word
   var AYAH_GAP = 0.2;           // between the words of ayahs drawn alone
-  var MOST_GAP = 0.6;           // as far as those words are drawn apart to fill their row
+  var AYAH_LINE = 1.8;          // their rows, closer than the page's: no ruled lines hold them apart
+  var MOST_GAP = 0.42;          // as far as those words are drawn apart to fill their row
   var MARK = 0.72;              // an ayah's number beside its words, away from the page
   var SURAH_FACE = 'QCF Surah Names';
   var UI_FACE = '"Cairo", system-ui, sans-serif';
@@ -319,7 +320,7 @@
    */
   function partsOfAyah(s, v, w, h, least) {
     var words = measured(document.createElement('canvas').getContext('2d'), wordsOfAyahs(s, v, v));
-    var parts = Math.ceil(rowsOf(words, least, w).length / Math.max(1, Math.floor(h / (least * LINE))));
+    var parts = Math.ceil(rowsOf(words, least, w).length / Math.max(1, Math.floor(h / (least * AYAH_LINE))));
     var all = words.reduce(function (sum, word) { return sum + word.unit + AYAH_GAP; }, 0);
     var firsts = [0], past = 0;
     words.forEach(function (word, i) {
@@ -331,25 +332,25 @@
 
   /**
    * Ayahs `a` to `z` of surah `s` centred in `box`, at the largest type up to `most` that holds them, the word
-   * `at.lit` lit; of a single ayah, only its words from `at.first` up to `at.next` where they are given.
+   * `at.lit` lit; of a single ayah, only its words from `at.first` up to `at.next` where they are given. Returns the height they took.
    */
   function drawAyahs(ctx, s, a, z, box, most, look, at) {
     var words = measured(ctx, wordsOfAyahs(s, a, z).slice(at.first || 0, at.next)), em = most, rows;
     for (; em > 12; em *= 0.96) {
       rows = rowsOf(words, em, box.w);
-      if (rows.length * em * LINE <= box.h && rows.every(function (r) { return r.wide <= box.w; })) break;
+      if (rows.length * em * AYAH_LINE <= box.h && rows.every(function (r) { return r.wide <= box.w; })) break;
     }
     var even = evenRows(words, em, box.w, rows.length);
     if (even.length) rows = even;
     var full = Math.max.apply(null, rows.map(function (r) { return r.wide; }));
-    var top = box.y + (box.h - rows.length * em * LINE) / 2;
+    var top = box.y + (box.h - rows.length * em * AYAH_LINE) / 2;
     ctx.save();
     ctx.textAlign = 'right';
     ctx.textBaseline = 'alphabetic';
     rows.forEach(function (row, i) {
       ctx.font = em + 'px "' + family(row.words[0].page) + '"';
       var fm = metrics(ctx, row.words[0].text);
-      var base = top + i * em * LINE + (em * LINE - (fm.a + fm.d)) / 2 + fm.a;
+      var base = top + i * em * AYAH_LINE + (em * AYAH_LINE - (fm.a + fm.d)) / 2 + fm.a;
       var gaps = row.words.length - 1;
       var gap = gaps ? Math.min(AYAH_GAP * em + (full - row.wide) / gaps, MOST_GAP * em) : 0;
       var x = box.x + (box.w + row.wide + gaps * (gap - AYAH_GAP * em)) / 2;
@@ -373,6 +374,7 @@
       });
     });
     ctx.restore();
+    return rows.length * em * AYAH_LINE;
   }
 
   // Returns where the lit word was drawn, { x, y, w, h } on the canvas, or null where it is not on the page
