@@ -1165,7 +1165,7 @@ body.dark-mode .list-tab.on { background: #1f6a9a; border-color: #1f6a9a; }
   direction: rtl;
   align-items: baseline;
   font-family: 'QCF Surah Names', serif;
-  font-size: 1.55rem;
+  font-size: 1.9rem;
   font-weight: 400;
   line-height: 1.2;
   color: var(--text);
@@ -1178,7 +1178,7 @@ body.dark-mode .list-tab.on { background: #1f6a9a; border-color: #1f6a9a; }
 
 .surah-name-en {
   display: block;
-  font-size: 0.65rem;
+  font-size: 0.76rem;
   color: var(--text-mute);
 }
 
@@ -1186,7 +1186,7 @@ body.dark-mode .list-tab.on { background: #1f6a9a; border-color: #1f6a9a; }
 .surah-item.active .surah-name-en { color: rgba(255, 255, 255, 0.9); }
 
 .surah-ayahs-count {
-  font-size: 0.63rem;
+  font-size: 0.72rem;
   color: var(--text-mute);
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
