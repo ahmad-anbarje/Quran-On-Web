@@ -502,7 +502,7 @@
         ]
       },
       "note": "No version to check.",
-      "take": "The website's scripts/fetch-audio-timing.js or scripts/import-qul-timing.js"
+      "take": "QUL's corrections: the website's scripts/fetch-qul-timing.js, then tools/timing_review; otherwise its scripts/fetch-audio-timing.js or scripts/import-qul-timing.js"
     }
   ]
 }

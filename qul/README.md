@@ -13,11 +13,14 @@ timings name.
 
 ## Why these are committed
 
-They are the provenance of every timing file we ship, and they cannot be
-fetched again without a hand: the exports sit behind a sign-in at
-<https://qul.tarteel.ai/resources/recitation>, so nothing in this repository
-can download one. Committing them keeps the timings reproducible from source
-rather than only as generated output. Nine megabytes is a fair price for that.
+They are the provenance of every timing file we ship: committing them keeps the
+timings reproducible from source rather than only as generated output. Nine
+megabytes is a fair price for that.
+
+QUL corrects its segmentations later. `scripts/fetch-qul-timing.js` takes the
+corrected ones from its public API, with no sign-in, to be heard and approved in
+Quran_Data before they replace these. The exports themselves sit behind a
+sign-in at <https://qul.tarteel.ai/resources/recitation>.
 
 Take the **Surah by Surah** export, not the Ayah by Ayah one. The latter
 describes 6,236 separate per-ayah files, and the reader plays one recording per
