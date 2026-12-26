@@ -28,14 +28,14 @@
     {"path": "data/tafsir/muyassar/", "use": "Tafsir al-Muyassar, shown with each ayah", "source": "quran-api-muyassar", "used": {"web": "all", "android": "all"}},
 
     {"path": "data/words/meaning/en/", "use": "Each word's English meaning, on the website", "source": "npm-words", "used": {"web": "all"}},
-    {"path": "data/words/meaning/<lang>/", "use": "Each word's meaning in other languages", "source": "quran-com", "used": {"web": "all", "android": "all"}},
-    {"path": "data/words/pronunciation/latin/", "use": "How each word sounds, in Latin letters, on the website", "source": "quran-com", "used": {"web": "all"}},
+    {"path": "data/words/meaning/<lang>/", "use": "Each word's meaning in other languages", "source": "quran-com-words", "used": {"web": "all", "android": "all"}},
+    {"path": "data/words/pronunciation/latin/", "use": "How each word sounds, in Latin letters, on the website", "source": "quran-com-words", "used": {"web": "all"}},
     {"path": "data/words/lists/meaning-en.txt", "use": "Each word's English meaning, in Android", "made": "tools/build_word_lists.py", "from": ["data/words/meaning/en/"], "used": {"android": "all"}},
     {"path": "data/words/lists/pronunciation-latin.txt", "use": "How each word sounds, in Latin letters, in Android", "made": "tools/build_word_lists.py", "from": ["data/words/pronunciation/latin/"], "used": {"android": "all"}},
     {"path": "data/words/lists/pronunciation-hindi.txt", "use": "How each word sounds, in Hindi letters, in Android", "made": "tools/build_hindi_pronunciation.py", "from": ["data/quran/text-uthmani.txt"], "used": {"android": "all"}},
 
     {"path": "data/recitation/recitations.json", "use": "The reciters to choose from", "hand": "The reciters on our audio server", "used": {"web": "all", "android": "all"}},
-    {"path": "data/recitation/timing/", "use": "When each ayah and word is recited, to follow the recitation", "source": "timings", "used": {"web": "all", "android": "all"}},
+    {"path": "data/recitation/timing/", "use": "When each ayah and word is recited, to follow the recitation", "source": "qul-timings", "used": {"web": "all", "android": "all"}},
 
     {"path": "sources/mushaf/quran-qcf4/", "use": "Input for building the v4 layout", "source": "npm-quran-qcf4"},
     {"path": "sources/mushaf/qul-v4-layout/", "use": "Reference the v4 layout is checked against", "source": "qul-v4-layout"},

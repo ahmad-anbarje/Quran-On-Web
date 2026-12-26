@@ -412,6 +412,46 @@
       "take": "Surah names or counts: node tools/build-surahs.js; new word languages: node tools/fetch-word-meanings.js; a new reciter with timings: the website's scripts/fetch-audio-timing.js"
     },
     {
+      "id": "quran-com-words",
+      "name": "Quran.com: word meanings and pronunciation",
+      "check": {
+        "kind": "quran-com-words",
+        "surahs": [
+          1,
+          18,
+          36,
+          55,
+          67,
+          78,
+          112
+        ],
+        "languages": {
+          "ur": "urdu",
+          "id": "indonesian",
+          "bn": "bengali",
+          "tr": "turkish",
+          "fa": "persian",
+          "hi": "hindi"
+        }
+      },
+      "have": {
+        "taken": "2026-10-25",
+        "prints": {
+          "latin": "a6acf6bdceac",
+          "ur": "f67821e57538",
+          "id": "aee21d035e5d",
+          "bn": "eb4e70424f2e",
+          "tr": "1414a270467a",
+          "fa": "37d74f26ef3f",
+          "hi": "a8ee8c2c8599"
+        },
+        "from": [
+          "https://api.quran.com"
+        ]
+      },
+      "take": "node tools/fetch-word-meanings.js; the Latin letters: node tools/fetch-meanings.js"
+    },
+    {
       "id": "npm-quran-qcf4",
       "name": "npm: v4 layout (quran-qcf4)",
       "check": {
@@ -462,11 +502,15 @@
       "id": "qul-tajweed-fonts",
       "name": "QUL: Tajweed fonts",
       "check": {
-        "kind": "last-modified",
-        "url": "https://static-cdn.tarteel.ai/qul/fonts/quran_fonts/v4-tajweed/ttf/p1.ttf"
+        "kind": "qul",
+        "pages": {
+          "Tajweed fonts": "font/qpc-v4-tajweed-font"
+        }
       },
       "have": {
-        "taken": "2026-11-02",
+        "taken": {
+          "Tajweed fonts": "2026-11-02"
+        },
         "from": [
           "https://static-cdn.tarteel.ai/qul/fonts/quran_fonts/v4-tajweed/ttf/"
         ]
@@ -477,32 +521,95 @@
       "id": "qul-v4-layout",
       "name": "QUL: v4 layout",
       "check": {
-        "kind": "none",
-        "url": "https://qul.tarteel.ai/resources/mushaf-layout/19"
+        "kind": "qul",
+        "pages": {
+          "v4 layout": "mushaf-layout/kfgqpc-v4-layout-1441h-print"
+        }
       },
       "have": {
-        "taken": "2026-12-01",
+        "taken": {
+          "v4 layout": "2026-12-01"
+        },
         "from": [
           "https://qul.tarteel.ai/resources/mushaf-layout/19"
         ]
       },
-      "note": "Downloaded by hand. No version to check.",
       "take": "Download the SQLite layout into sources/mushaf/qul-v4-layout, then python tools/check_v4.py"
     },
     {
-      "id": "timings",
-      "name": "Quran.com and QUL: recitation timings",
+      "id": "qul-timings",
+      "name": "QUL: recitation timings",
       "check": {
-        "kind": "none"
+        "kind": "qul",
+        "pages": {
+          "maher-al-muaiqly-qul": "recitation/maher-al-muaiqly-murattal",
+          "maher-al-muaiqly": "recitation/maher-al-muaiqly",
+          "mishari-rashid-al-afasy": "recitation/mishari-al-afasy-murattal-recitation",
+          "saad-al-ghamdi": "recitation/saad-al-ghamdi-recitation",
+          "yasser-ad-dussary": "recitation/yasser-ad-dussary-murattal"
+        }
       },
       "have": {
+        "taken": {
+          "maher-al-muaiqly-qul": "2026-12-25",
+          "maher-al-muaiqly": "2026-09-04",
+          "mishari-rashid-al-afasy": "2026-12-25",
+          "saad-al-ghamdi": "2026-12-25",
+          "yasser-ad-dussary": "2026-12-25"
+        },
+        "reciters": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          12,
+          13,
+          14,
+          17,
+          18,
+          19,
+          43,
+          44,
+          58,
+          65,
+          66,
+          88,
+          91,
+          97,
+          104,
+          122,
+          124,
+          126,
+          127,
+          128,
+          129,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          169,
+          170,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          179
+        ],
         "from": [
-          "https://quran.com",
-          "https://qul.tarteel.ai"
+          "https://qul.tarteel.ai/resources/recitation"
         ]
       },
-      "note": "No version to check.",
-      "take": "QUL's corrections: the website's scripts/fetch-qul-timing.js, then tools/timing_review; otherwise its scripts/fetch-audio-timing.js or scripts/import-qul-timing.js"
+      "take": "The website's scripts/fetch-qul-timing.js <recitation>, then tools/timing_review; Maher al-Muaiqly in 1440 AH: its scripts/fetch-audio-timing.js all --reciter 159; a new reciter: its scripts/import-qul-timing.js"
     }
   ]
 }

@@ -7,6 +7,8 @@
  */
 'use strict';
 
+const { createHash } = require('crypto');
+
 const AGENT = { 'User-Agent': 'readqurantoday-data-check' };
 const PARALLEL = 8;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
@@ -36,6 +38,13 @@ function latestDate(page) {
   const found = [...page.matchAll(new RegExp(`(${MONTHS.join('|')}) (\\d{1,2}), (\\d{4})`, 'g'))];
   return found.map((m) => new Date(Date.UTC(+m[3], MONTHS.indexOf(m[1]), +m[2])).toISOString().slice(0, 10))
     .sort().pop() || null;
+}
+
+/** The "Updated D Month YYYY" of a QUL resource's page, as yyyy-mm-dd. */
+function qulDate(page) {
+  const m = page.replace(/<[^>]+>/g, ' ').match(new RegExp(`Updated\\s+(\\d{1,2}) (${MONTHS.join('|')}) (\\d{4})`));
+  if (!m) throw new Error('no date on the page');
+  return new Date(Date.UTC(+m[3], MONTHS.indexOf(m[2]), +m[1])).toISOString().slice(0, 10);
 }
 
 /** Runs fn over items a few at a time, keeping their order. */
@@ -125,6 +134,44 @@ const CHECKS = {
     };
   },
 
+  // Each item has a page of its own on QUL, dated when any of its files last changed
+  async qul(s) {
+    let latest = null;
+    const r = await datedItems(s.have.taken, async (k) => {
+      const date = qulDate(await text(`https://qul.tarteel.ai/resources/${s.check.pages[k]}`));
+      if (!latest || date > latest) latest = date;
+      return date;
+    });
+    if (!s.have.reciters) return { ...r, latest };
+    const timed = (await json('https://qul.tarteel.ai/api/v1/audio/surah_recitations')).recitations.filter((x) => x.has_segments);
+    return {
+      ...r, latest,
+      seen: { reciters: timed.map((x) => x.id).sort((a, b) => a - b) },
+      news: timed.filter((x) => !s.have.reciters.includes(x.id))
+        .map((x) => ({ item: `reciter with word timings: ${x.name}`, detail: `${x.style || ''} ${x.qirat || ''}, id ${x.id}`.trim() })),
+    };
+  },
+
+  // Quran.com dates none of its word lists, so the words of some surahs are read and compared with what they were
+  async 'quran-com-words'(s) {
+    const { languages, surahs } = s.check;
+    const asked = Object.keys(languages).flatMap((lang) => surahs.map((n) => [lang, n]));
+    const pages = await each(asked, async ([lang, n]) =>
+      (await json(`https://api.quran.com/api/v4/verses/by_chapter/${n}?language=${lang}&words=true&per_page=300`)).verses
+        .flatMap((v) => v.words.filter((w) => w.char_type_name === 'word')));
+    const print = (lang, wordOf) => createHash('sha1')
+      .update(JSON.stringify(pages.filter((_, i) => asked[i][0] === lang).flat().map(wordOf))).digest('hex').slice(0, 12);
+    const prints = { latin: print(asked[0][0], (w) => (w.transliteration || {}).text || '') };
+    for (const [lang, name] of Object.entries(languages)) {
+      prints[lang] = print(lang, (w) => ((w.translation || {}).language_name === name ? (w.translation.text || '').trim() : ''));
+    }
+    return {
+      seen: { prints }, checked: Object.keys(prints).length,
+      updates: Object.keys(prints).filter((k) => prints[k] !== s.have.prints[k])
+        .map((k) => ({ item: k === 'latin' ? 'pronunciation in Latin letters' : `word meanings: ${languages[k]}`, have: s.have.taken, latest: 'changed' })),
+    };
+  },
+
   async none() { return { updates: [] }; },
 };
 
@@ -135,6 +182,7 @@ function ours(have) {
   if (typeof have.taken === 'string') return `taken ${have.taken}`;
   if (have.taken) {
     const dates = Object.values(have.taken).sort();
+    if (dates.length === 1) return `taken ${dates[0]}`;
     const span = dates[0] === dates[dates.length - 1] ? dates[0] : `${dates[0]} to ${dates[dates.length - 1]}`;
     return `${dates.length} items, taken ${span}`;
   }
@@ -146,7 +194,8 @@ function sourceUrl(s) {
   const c = s.check;
   if (c.kind === 'github') return `https://github.com/${c.repo}/tree/${c.branch || 'HEAD'}/${c.path || ''}`;
   if (c.kind === 'npm') return `https://www.npmjs.com/package/${c.package}`;
-  if (c.kind === 'quran-com') return 'https://api-docs.quran.foundation/';
+  if (c.kind.startsWith('quran-com')) return 'https://api-docs.quran.foundation/';
+  if (c.kind === 'qul') return `https://qul.tarteel.ai/resources/${Object.values(c.pages)[0].split('/')[0]}`;
   return c.url || null;
 }
 
