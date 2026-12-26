@@ -19,7 +19,8 @@
   }
 
   function fetchTiming(url) {
-    return fetch(url)
+    /* Asked anew each time, or a browser goes on with timings since corrected */
+    return fetch(url, { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
   }
