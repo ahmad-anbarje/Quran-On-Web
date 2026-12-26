@@ -1,0 +1,60 @@
+/* The data updates page: what waits to be taken, each source in a line, and every file folded away */
+.top { flex-wrap: wrap; margin-bottom: 14px; }
+h2 { margin: 28px 0 10px; font-size: 1.05rem; }
+.soft { margin: 0; font-size: 0.82rem; opacity: 0.7; }
+#verdict { margin: 0; font-size: 1.1rem; font-weight: 600; }
+#verdict.update { color: var(--primary); }
+#verdict.current { color: var(--ok); }
+#verdict.error { color: var(--bad); }
+
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.wide { overflow-x: auto; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* --- what waits --- */
+.wait { margin-top: 14px; padding: 16px 18px; }
+.wait h3 { margin: 0 0 8px; font-size: 1rem; }
+.wait ul { margin: 0; padding: 0; list-style: none; }
+.wait li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 0.9rem; overflow-wrap: anywhere; }
+.wait li small { font-size: 0.82rem; opacity: 0.7; }
+.wait details { margin-top: 10px; font-size: 0.84rem; }
+.wait pre { margin: 8px 0 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; white-space: pre-wrap; font-size: 0.8rem; }
+summary { cursor: pointer; font-weight: 600; }
+
+/* --- tables --- */
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: 9px 14px; border-top: 1px solid var(--line); text-align: start; vertical-align: top; font-size: 0.86rem; }
+tr:first-child > * { border-top: 0; }
+th { font-size: 0.76rem; font-weight: 600; opacity: 0.7; }
+td small { display: block; font-size: 0.78rem; opacity: 0.65; }
+/* Where a source is, after what it gives */
+.from { margin-inline-start: 4px; font-size: 0.8rem; font-weight: 400; }
+.state { white-space: nowrap; }
+.state::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-inline-end: 7px; border-radius: 50%; background: currentColor; }
+.state.current { color: var(--ok); }
+.state.update, .state.new { color: var(--primary); font-weight: 600; }
+.state.error { color: var(--bad); }
+.state.unchecked, .state.waiting { opacity: 0.6; }
+
+/* --- every file --- */
+#files { margin-top: 28px; }
+#files > summary { padding: 14px 18px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 14px 14px; }
+.filters > * { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text); font: inherit; font-size: 0.86rem; }
+.filters input { flex: 1 1 14rem; min-width: 0; }
+#origins tr > * { border-top: 1px solid var(--line); }
+#origins td { overflow-wrap: anywhere; }
+.lines > * { display: block; }
+.lines > * + * { margin-top: 3px; }
+button.place { padding: 0; border: 0; background: none; color: var(--primary); font: inherit; text-align: start; }
+button.place:hover { text-decoration: underline; }
+
+@media (max-width: 640px) {
+  td, th { padding: 9px 10px; }
+  /* The files read as a list: each cell on a line of its own */
+  #origins tr:first-child { display: none; }
+  #origins tr { display: block; padding: 10px 4px; border-top: 1px solid var(--line); }
+  #origins tr[hidden] { display: none; }
+  #origins tr > td { display: block; padding: 2px 10px; border: 0; }
+}

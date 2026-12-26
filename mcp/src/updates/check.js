@@ -225,15 +225,14 @@ function list(sources) {
 /** Every source checked: one entry each, with its updates, what is new, and errors, in sources.json's order. */
 async function check(sources) {
   const report = await Promise.all(sources.sources.map(async (s) => {
-    const base = entry(s);
+    const base = { ...entry(s), url: sourceUrl(s) };
     try {
       const r = await CHECKS[s.check.kind](s);
       const updates = r.updates || [], news = r.news || [], errors = r.errors || [], undated = r.undated || [];
       // What there is to take comes first; an error stays listed beside it
       const status = updates.length ? 'update' : news.length ? 'new' : errors.length ? 'error'
         : s.check.kind === 'none' ? 'unchecked' : 'current';
-      return { ...base, status, updates, news, errors, undated, latest: r.latest, now: now(r, s.check.kind),
-        url: sourceUrl(s), checked: r.checked, seen: r.seen };
+      return { ...base, status, updates, news, errors, undated, latest: r.latest, now: now(r, s.check.kind), checked: r.checked, seen: r.seen };
     } catch (e) {
       return { ...base, status: 'error', updates: [], news: [], errors: [e.message], undated: [] };
     }

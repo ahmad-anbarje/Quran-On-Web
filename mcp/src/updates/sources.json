@@ -233,7 +233,7 @@
     },
     {
       "id": "quran-com",
-      "name": "Quran.com API",
+      "name": "Quran.com: surah list and v2 layout",
       "check": {
         "kind": "quran-com"
       },
@@ -453,7 +453,7 @@
     },
     {
       "id": "npm-quran-qcf4",
-      "name": "npm: v4 layout (quran-qcf4)",
+      "name": "quran-qcf4 (npm): v4 layout",
       "check": {
         "kind": "npm",
         "package": "quran-qcf4"
@@ -519,7 +519,7 @@
     },
     {
       "id": "qul-v4-layout",
-      "name": "QUL: v4 layout",
+      "name": "QUL: v4 layout, for checking ours",
       "check": {
         "kind": "qul",
         "pages": {
