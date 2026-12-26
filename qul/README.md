@@ -1,7 +1,10 @@
 # Word segmentations
 
 One folder per recitation, named with the same id the timing files and the
-audio bucket use. Each holds a QUL export in two files:
+audio bucket use. Each holds a QUL export in two files (`ali-al-hudhaify/` holds
+[quran-word-align](https://huggingface.co/datasets/voltarostudio/quran-word-timings-mp3quran)'s
+timings by Voltaro Studio, CC BY 4.0, in the same two files, on mp3quran.net's recording;
+`scripts/fetch-mp3quran-timing.js` takes them):
 
 - `surah.json` — one entry per surah: the recording's url and its length.
 - `segments.json` — one entry per ayah, keyed `"<surah>:<ayah>"`, holding the

@@ -546,6 +546,7 @@
           "maher-al-muaiqly": "recitation/maher-al-muaiqly",
           "mishari-rashid-al-afasy": "recitation/mishari-al-afasy-murattal-recitation",
           "saad-al-ghamdi": "recitation/saad-al-ghamdi-recitation",
+          "saud-al-shuraim": "recitation/saud-al-shuraim",
           "yasser-ad-dussary": "recitation/yasser-ad-dussary-murattal"
         }
       },
@@ -555,6 +556,7 @@
           "maher-al-muaiqly": "2026-09-04",
           "mishari-rashid-al-afasy": "2026-12-25",
           "saad-al-ghamdi": "2026-12-25",
+          "saud-al-shuraim": "2026-12-26",
           "yasser-ad-dussary": "2026-12-25"
         },
         "reciters": [
@@ -610,6 +612,21 @@
         ]
       },
       "take": "The website's scripts/fetch-qul-timing.js <recitation>, then tools/timing_review; Maher al-Muaiqly in 1440 AH: its scripts/fetch-audio-timing.js all --reciter 159; a new reciter: its scripts/import-qul-timing.js"
+    },
+    {
+      "id": "word-align-timings",
+      "name": "quran-word-align by Voltaro Studio (CC BY 4.0): timings of mp3quran.net's recordings",
+      "check": {
+        "kind": "none",
+        "url": "https://huggingface.co/datasets/voltarostudio/quran-word-timings-mp3quran"
+      },
+      "have": {
+        "taken": "2026-12-26",
+        "from": [
+          "https://huggingface.co/datasets/voltarostudio/quran-word-timings-mp3quran"
+        ]
+      },
+      "take": "The website's scripts/fetch-mp3quran-timing.js <recitation>, then its scripts/import-qul-timing.js"
     }
   ]
 }

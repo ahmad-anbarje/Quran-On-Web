@@ -7,7 +7,8 @@
  * QUL corrects its segmentations after they are exported, and its public API serves
  * the corrected ones with no sign-in. Nothing shipped is touched: the export and the
  * timing files made from it go to Quran_Data's .new/<id>/, to be heard against the
- * present ones and approved at Quran_Data's tools/timing_review/server.py.
+ * present ones and approved at Quran_Data's tools/timing_review/server.py. A recitation
+ * we do not ship yet has its export put in qul/<id>/ instead.
  */
 'use strict';
 
@@ -25,6 +26,7 @@ const QUL_IDS = {
   'maher-al-muaiqly-qul': 65,
   'mishari-rashid-al-afasy': 7,
   'saad-al-ghamdi': 13,
+  'saud-al-shuraim': 10,
   'yasser-ad-dussary': 174,
 };
 
@@ -67,10 +69,13 @@ async function take(slug) {
     }
   }));
 
-  const dir = path.join(NEW, slug);
+  // One not shipped yet has nothing to be heard against: its export is all there is to take
+  const isNew = !fs.existsSync(rec.timingSource(1, slug));
+  const dir = isNew ? path.join(rec.ROOT, 'qul', slug) : path.join(NEW, slug);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'surah.json'), JSON.stringify(data.surahs));
   fs.writeFileSync(path.join(dir, 'segments.json'), JSON.stringify(data.segments));
+  if (isNew) return console.log('  ' + slug.padEnd(26) + 'new: its export is in qul/, for scripts/import-qul-timing.js');
 
   const wrong = [];
   for (let surah = 1; surah <= 114; surah++) {

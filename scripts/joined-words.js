@@ -8,6 +8,9 @@
  * إِلْ يَاسِينَ (37:130) is one name, and most segmentations time it so. Where one
  * counts two, both are pointed at the one slot and the rest moved back.
  *
+ * لَوْ مَا (15:7) is two printed slots, which some segmentations hear as one word: its
+ * time is halved between them.
+ *
  *   node scripts/joined-words.js    fix every timing file already on disk
  *
  * The importers call pairUp() on each ayah, so a fresh import comes out right.
@@ -22,6 +25,9 @@ const PAIRS = { '2:181': 2, '8:6': 3, '13:37': 7 };
 
 // ayah -> the slot two timed words share, zero-based
 const JOINED = { '37:130': 2 };
+
+// ayah -> the first of two printed slots timed as one word, zero-based
+const APART = { '15:7': 0 };
 
 /** How many more words an ayah has than glyph slots. */
 function extra(key) {
@@ -47,16 +53,7 @@ function splitPair(key, steps, slots) {
   /* Counted the mushaf's way (quran.com's segmentations): the pair is one index,
      so it is halved in time and every word after it moves up one. */
   if (Math.max.apply(null, at.map((s) => s[1])) === slots - 1) {
-    const words = [];
-    at.forEach((step, i) => {
-      if (step[1] < j) words.push(step);
-      else if (step[1] > j) words.push([step[0], step[1] + 1]);
-      else {
-        const next = i + 1 < at.length ? at[i + 1][0] : step[0] + 600;
-        words.push([step[0], j], [Math.round(step[0] + (next - step[0]) / 2), j + 1]);
-      }
-    });
-    at = words;
+    at = halve(at, j);
   }
 
   if (at.length > 1 && at[at.length - 1][1] === j) at.pop();
@@ -76,6 +73,27 @@ function splitPair(key, steps, slots) {
   const flat = [];
   out.forEach((s) => flat.push(s[0], s[1]));
   return flat.join() === steps.join() ? steps : flat;
+}
+
+/** Steps counted with slot `j` and the one after it as one word: that word is halved in time, and those after it move up one. */
+function halve(at, j) {
+  const words = [];
+  at.forEach((step, i) => {
+    if (step[1] < j) words.push(step);
+    else if (step[1] > j) words.push([step[0], step[1] + 1]);
+    else {
+      const next = i + 1 < at.length ? at[i + 1][0] : step[0] + 600;
+      words.push([step[0], j], [Math.round(step[0] + (next - step[0]) / 2), j + 1]);
+    }
+  });
+  return words;
+}
+
+/** One ayah's steps with two printed slots each named, where they were timed as one word. */
+function partSlots(key, steps, slots) {
+  const j = APART[key], at = [];
+  for (let i = 0; i < steps.length; i += 2) at.push([steps[i], steps[i + 1]]);
+  return Math.max(...at.map((s) => s[1])) === slots - 2 ? halve(at, j).flat() : steps;
 }
 
 /**
@@ -103,6 +121,7 @@ function joinSlots(key, steps, slots) {
 
 /** Whichever the ayah needs; `slots` is its printed glyph slots. */
 function pairUp(key, steps, slots) {
+  if (APART[key] !== undefined) return partSlots(key, steps, slots);
   return PAIRS[key] !== undefined ? splitPair(key, steps, slots) : joinSlots(key, steps, slots);
 }
 
@@ -112,7 +131,7 @@ function fixAll() {
   const slots = require('./page-words').glyphSlots();
   let changed = 0;
 
-  for (const key of Object.keys(PAIRS).concat(Object.keys(JOINED))) {
+  for (const key of Object.keys({ ...PAIRS, ...JOINED, ...APART })) {
     const [s, v] = key.split(':').map(Number);
     const dir = path.join(root, String(s));
     for (const f of fs.readdirSync(dir).filter((f) => f.endsWith('.timing.json'))) {

@@ -36,6 +36,20 @@
       "nameAr": "سعد الغامدي",
       "note": "Murattal",
       "noteAr": ""
+    },
+    {
+      "id": "saud-al-shuraim",
+      "name": "Saud Al-Shuraim",
+      "nameAr": "سعود الشريم",
+      "note": "Murattal",
+      "noteAr": ""
+    },
+    {
+      "id": "ali-al-hudhaify",
+      "name": "Ali Al-Hudhaify",
+      "nameAr": "علي الحذيفي",
+      "note": "Murattal",
+      "noteAr": ""
     }
   ]
 }

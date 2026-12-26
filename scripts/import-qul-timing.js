@@ -62,6 +62,7 @@ function usage() {
   console.error('       --slug <slug>     the recitation id              (default: from --name)');
   console.error('       --name-ar <name>  reciter, in Arabic');
   console.error('       --from <dir>      the QUL export                 (default: qul/<slug>)');
+  console.error('       --source <site>   who timed it                   (default: qul.tarteel.ai)');
   process.exit(1);
 }
 
@@ -114,7 +115,7 @@ function build(surah, data, who) {
     surah: surah,
     reciter: who.name,
     reciterAr: who.nameAr,
-    source: 'qul.tarteel.ai',
+    source: who.source || 'qul.tarteel.ai',
     sourceAudio: meta.audio_url,
     audio: String(surah).padStart(3, '0') + '.mp3',
     audioPath: who.slug + '/' + String(surah).padStart(3, '0') + '.mp3',
@@ -209,7 +210,7 @@ function main() {
   const slug = arg('slug', name ? slugify(name) : null);
   if (!name || !slug) usage();
 
-  const who = { name: name, nameAr: arg('name-ar', name), slug: slug };
+  const who = { name: name, nameAr: arg('name-ar', name), slug: slug, source: arg('source', null) };
 
   /* The export sits under its own id unless told otherwise, so the ordinary
      run needs no path at all. */

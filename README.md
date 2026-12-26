@@ -26,7 +26,7 @@
 - A running head on every page: juz, surah and page number
 
 **Listening**
-- Four reciters in five recordings, with each word highlighted as it is recited
+- Six reciters in seven recordings, with each word highlighted as it is recited
 - The word being recited spelled out in Latin letters (transliteration), with its
   meaning beneath, in the chosen translation's language where it has one word by
   word (Urdu, Indonesian, Bengali, Turkish, Persian, Hindi) and in English otherwise

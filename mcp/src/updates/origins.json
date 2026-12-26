@@ -35,6 +35,7 @@
     {"path": "data/words/lists/pronunciation-hindi.txt", "use": "How each word sounds, in Hindi letters, in Android", "made": "tools/build_hindi_pronunciation.py", "from": ["data/quran/text-uthmani.txt"], "used": {"android": "all"}},
 
     {"path": "data/recitation/recitations.json", "use": "The reciters to choose from", "hand": "The reciters on our audio server", "used": {"web": "all", "android": "all"}},
+    {"path": "data/recitation/timing/*/*.ali-al-hudhaify.timing.json", "use": "When each ayah and word of Ali Al-Hudhaify's is recited", "source": "word-align-timings", "used": {"web": "all", "android": "all"}},
     {"path": "data/recitation/timing/", "use": "When each ayah and word is recited, to follow the recitation", "source": "qul-timings", "used": {"web": "all", "android": "all"}},
 
     {"path": "sources/mushaf/quran-qcf4/", "use": "Input for building the v4 layout", "source": "npm-quran-qcf4"},
