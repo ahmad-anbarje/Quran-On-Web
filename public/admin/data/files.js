@@ -56,6 +56,7 @@
 
   window.DataFiles = {
     show: show,
-    ready: fetch('open').then(function (r) { canOpen = r.status === 204; }, function () {}),
+    ready: !['localhost', '127.0.0.1'].includes(location.hostname) ? Promise.resolve()
+      : fetch('open').then(function (r) { canOpen = r.status === 204; }, function () {}),
   };
 })();
