@@ -579,7 +579,7 @@
         '</span>' +
         ((v.note || v.noteAr)
           ? '<span class="r-voice-note">' +
-              '<span class="lang-ar">' + esc(v.noteAr || v.note) + '</span>' +
+              '<span class="lang-ar">' + esc(v.noteAr) + '</span>' +
               '<span class="lang-en">' + esc(v.note || v.noteAr) + '</span>' +
             '</span>'
           : '') +
