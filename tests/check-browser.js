@@ -161,6 +161,19 @@ async function main() {
       });
     }
 
+    await check('phone: a link to an ayah opens on its page, not on the index', async () => {
+      const { ctx, page, errors } = await visit(PHONE, 'ar');
+      await page.goto(base + '/surah/39/ayah/73/', { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => document.querySelectorAll('.m-word').length > 20, null, { timeout: 30000 });
+      await page.waitForTimeout(500);
+      assert(await page.evaluate(() => document.getElementById('sidebar').classList.contains('hidden')), 'the index covers the page');
+      const word = await page.locator('.m-word[data-a="39:73"]').first().boundingBox();
+      assert(word && word.y >= 0 && word.y < PHONE.viewport.height, `the ayah is not on the screen: ${JSON.stringify(word)}`);
+      assert(!errors.length, errors.join(' | '));
+      await ctx.close();
+      return 'the ayah is on the screen';
+    });
+
     /* Fonts for every page flipped past were fetched at once, and the pages
        stopped on came in last: half a minute of blank sheets on a modest line */
     await check('clicking fast on a slow connection: the pages stopped on draw soon after', async () => {

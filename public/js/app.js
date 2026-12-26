@@ -180,7 +180,7 @@ $(function () {
      fetched when the reader is first laid out, so surahFromPath() answers null
      there whatever the address says. */
   function pathHasSurah() {
-    return /^\/(surah|juz)\/\d+\/?$/.test(location.pathname);
+    return /^\/(surah\/\d+(\/ayah\/\d+)?|juz\/\d+)\/?$/.test(location.pathname);
   }
 
   /** The first page of the juz a /juz/N/ url names, if it names one. */
