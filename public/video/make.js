@@ -256,7 +256,7 @@
       if (signal.aborted) throw new DOMException('stopped', 'AbortError');
       sounds.push({ bytes: bytes, info: VideoAudio.frames(bytes) });
     }
-    var sampleRate = sounds[0].info.sampleRate;
+    var sampleRate = VideoAudio.writtenRate(sounds[0].info.sampleRate);
 
     var vConfig = await videoConfig(width, height, quality, opts.bps);
     var perFrame = vConfig.bitrateMode === 'quantizer' ? { avc: { quantizer: quality.q } } : {};
@@ -294,10 +294,10 @@
     try {
       for (var r = 0; r < p.runs.length; r++) {
         var run = p.runs[r], sound = sounds[r];
-        if (sound.info.sampleRate !== sampleRate) throw new Error('recordings at different sample rates');
+        if (VideoAudio.writtenRate(sound.info.sampleRate) !== sampleRate) throw new Error('recordings at different sample rates');
         var runSamples = Math.round((run.endMs - run.startMs) * sampleRate / 1000);
         var runStartSample = samplesOut;
-        var pcm = VideoAudio.span(sound.bytes, sound.info, run.startMs, run.endMs);
+        var pcm = VideoAudio.raised(VideoAudio.span(sound.bytes, sound.info, run.startMs, run.endMs), sound.info.sampleRate, sampleRate);
         var pcmDone = false;
         var lastFrame = Math.ceil((run.offset + run.endMs - run.startMs) * FPS / 1000);
         var shown = null;

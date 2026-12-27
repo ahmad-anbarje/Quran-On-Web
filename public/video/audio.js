@@ -100,6 +100,67 @@
     }
   }
 
+  // Browsers write AAC at these rates alone, on Windows at least
+  var WRITTEN = [44100, 48000];
+  // Samples heard on each side of a new one
+  var REACH = 24;
+
+  /** The rate a recording is written at: its own, or the one it goes into most evenly. */
+  function writtenRate(rate) {
+    return WRITTEN.find(function (to) { return to % rate === 0; }) || (rate % 11025 ? 48000 : 44100);
+  }
+
+  /** For each place a new sample may fall between two old ones, the weight of every old one around it. */
+  function weightsOf(places) {
+    return Array.from({ length: places }, function (_, place) {
+      var row = new Float32Array(2 * REACH), sum = 0;
+      for (var k = 0; k < row.length; k++) {
+        var x = k - REACH + 1 - place / places, t = Math.PI * x;
+        var fade = Math.abs(x) >= REACH ? 0 : 0.42 + 0.5 * Math.cos(t / REACH) + 0.08 * Math.cos(2 * t / REACH);
+        row[k] = (x ? Math.sin(t) / t : 1) * fade;
+        sum += row[k];
+      }
+      return row.map(function (w) { return w / sum; });
+    });
+  }
+
+  /** The pieces of a `span` at a higher rate, joined without a seam. */
+  async function* raised(pieces, from, to) {
+    if (from === to) { yield* pieces; return; }
+    var a = from, b = to;
+    while (b) { var rest = a % b; a = b; b = rest; }
+    var step = from / a, places = to / a, weights = weightsOf(places);
+    // Silence before the first sample; `at` counts new samples, in parts of an old one
+    var held = { left: new Float32Array(REACH - 1), right: new Float32Array(REACH - 1) }, at = 0;
+
+    function grow(piece) {
+      ['left', 'right'].forEach(function (side) {
+        var all = new Float32Array(held[side].length + piece[side].length);
+        all.set(held[side]);
+        all.set(piece[side], held[side].length);
+        held[side] = all;
+      });
+      var n = Math.max(0, Math.ceil(((held.left.length - 2 * REACH + 1) * places - at) / step));
+      var out = { left: new Float32Array(n), right: new Float32Array(n) };
+      for (var i = 0; i < n; i++, at += step) {
+        var old = Math.floor(at / places), row = weights[at % places], l = 0, r = 0;
+        for (var k = 0; k < row.length; k++) {
+          l += row[k] * held.left[old + k];
+          r += row[k] * held.right[old + k];
+        }
+        out.left[i] = l;
+        out.right[i] = r;
+      }
+      var past = Math.min(Math.floor(at / places), held.left.length);
+      held = { left: held.left.slice(past), right: held.right.slice(past) };
+      at -= past * places;
+      return out;
+    }
+
+    for await (var piece of pieces) yield grow(piece);
+    yield grow({ left: new Float32Array(REACH), right: new Float32Array(REACH) });
+  }
+
   // The part of one decoded piece that falls inside [a, z), in samples
   function trim(d, a, z, sr) {
     var start = Math.round(d.timestamp * sr / 1e6), n = d.numberOfFrames;
@@ -136,6 +197,6 @@
     });
   }
 
-  global.VideoAudio = { frames: frames, span: span, fetchBytes: fetchBytes };
+  global.VideoAudio = { frames: frames, span: span, raised: raised, writtenRate: writtenRate, fetchBytes: fetchBytes };
 
 }(window));
