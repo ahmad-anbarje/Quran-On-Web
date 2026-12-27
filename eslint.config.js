@@ -18,7 +18,7 @@ const SITE = {
 };
 
 module.exports = [
-  { ignores: ['**/node_modules/**', 'tests/vendor/**', '**/*.min.js', 'public/surah/**', 'public/juz/**', 'reference/**', 'qul/**'] },
+  { ignores: ['**/node_modules/**', 'tests/vendor/**', '**/*.min.js', 'public/surah/**', 'public/juz/**', 'public/en/**', 'reference/**', 'qul/**'] },
   js.configs.recommended,
   {
     files: ['public/js/**/*.js', 'public/admin/**/*.js', 'feedback/admin/**/*.js', 'tests/audit.js'],

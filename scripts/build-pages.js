@@ -41,6 +41,7 @@ const EOL = String.fromCharCode(10);
 
 const rec = require('./recitations');
 const surahText = require('./surah-text');
+const languagePages = require('./language-pages');
 const minify = require('./minify');
 const pageWords = require('./page-words');
 const DEFAULT_RECITATION = rec.defaultId();
@@ -167,15 +168,6 @@ function fit(title) {
   return title.length + SUFFIX.length <= 60 ? title + SUFFIX : title;
 }
 
-/* The Complex's English, ayah by ayah, beside the Arabic: what a search in
-   English for a surah finds. Hilali and Muhsin Khan, as the meaning window
-   opens on. */
-const ENGLISH = { id: 'hilali', name: 'Muhammad Taqi-ud-Din al-Hilali and Muhammad Muhsin Khan' };
-function englishOf(s) {
-  const f = path.join(ROOT, 'public', 'data', 'translation', ENGLISH.id, s.id + '.json');
-  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
-}
-
 /** The one page, with its head rewritten to name a surah. */
 function pageFor(shell, s) {
   const titleAr = `سورة ${s.name}`;
@@ -231,27 +223,26 @@ function wordsOf(s) {
     `الصفحات ${s.from}–${s.to} · pages ${s.from}–${s.to}</p>\n` +
     // Shown wherever this block is: reading modes, and screen readers
     `    <p><a href="/surah/${s.id}/text/">نص السورة كاملًا للقراءة والنسخ · the full text to read and copy</a></p>\n` +
+    `    <p><a href="/en/surah/${s.id}/" hreflang="en" lang="en">Surah ${esc(s.en)} in English</a></p>\n` +
     (t.basmala ? `    <p>${esc(t.basmala)}</p>\n` : '') +
-    // Each number opens its ayah's page: the surah page is how a crawler reaches them
     t.uthmani.map((u, i) =>
       `    <p>${esc(u)} ${ar(i + 1)}</p>\n`).join('') +
-    english(s) +
     '  </article>\n';
 }
 
-function english(s) {
-  const en = englishOf(s);
-  if (!en) return '';
-  return `    <section lang="en" dir="ltr">\n` +
-    `      <h2>Surah ${esc(s.en)} in English</h2>\n` +
-    `      <p>The meaning of Surah ${esc(s.en)} in English, ${s.v} verses, translated by ${ENGLISH.name}.</p>\n` +
-    en.map((t, i) => `      <p>${i + 1}. ${esc(t)}</p>\n`).join('') +
-    '    </section>\n';
+const OWN_ADDRESS = new RegExp(`^/(${languagePages.CODES.join('|')})/`);
+
+/* Each page and its twins in the other languages; a reader of none is sent to the English */
+function alternates(html, at) {
+  const link = (lang, to) => `  <link rel="alternate" hreflang="${lang}" href="${SITE}${to}${at}" />\n`;
+  const all = link('ar', '') + languagePages.CODES.map((code) => link(code, `/${code}`)).join('') + link('x-default', '/en');
+  return html.replace(/(?: *<link rel="alternate" hreflang="[^>]*>\r?\n)+/, () => all);
 }
 
 /** The head fields every generated page rewrites. */
 function headFor(shell, title, desc, url) {
-  return shell
+  const at = url.slice(SITE.length).replace(OWN_ADDRESS, '/');
+  return alternates(shell, at)
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(desc)}$2`)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`)
@@ -316,12 +307,12 @@ function juzListHtml(juz) {
 }
 
 /* The trail Google shows above a result in place of the bare address: the site, then the page. */
-function crumbs(name, url) {
+function crumbs(name, url, home = 'القرآن الكريم', homeUrl = `${SITE}/`) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'القرآن الكريم', item: `${SITE}/` },
+      { '@type': 'ListItem', position: 1, name: home, item: homeUrl },
       { '@type': 'ListItem', position: 2, name, item: url },
     ],
   };
@@ -442,7 +433,7 @@ function headers() {
 /* The head says where the site lives in four places. They are written here
    rather than typed, so site.json is the only place the domain appears. */
 function named(html) {
-  return html
+  return alternates(html, '/')
     .replace(/(<meta name="quran-audio-base" content=")[^"]*(")/, `$1${AUDIO}$2`)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${SITE}/$2`)
     .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${SITE}/$2`)
@@ -505,6 +496,14 @@ function main() {
   });
   console.log('juz/*/        %d pages written', juz.length);
 
+  // The words' version as i18n.js asks for them, so the preloaded file is the one used
+  const [, version] = /VERSION = '([^']+)'/.exec(fs.readFileSync(path.join(PUBLIC, 'js', 'i18n.js'), 'utf8'));
+  const languageUrls = languagePages.build({
+    shell, surahs, juz, site: SITE, version,
+    parts: { esc, fit, headFor, preloadFont, schemaScript, crumbs, recitationOf, reciterName, schemaFor },
+  });
+  console.log('<language>/   %d pages written in %d languages', languageUrls.length, languagePages.CODES.length);
+
   const wordFiles = pageWords.build(surahs);
   console.log('data/words/   %d pages written', wordFiles.length);
 
@@ -521,7 +520,8 @@ function main() {
      they came to sit outside the sitemap: a page nothing lists is a page nothing finds. */
   const urls = [`${SITE}/`, `${SITE}/privacy/`, `${SITE}/terms/`]
     .concat(surahs.map((s) => `${SITE}/surah/${s.id}/`))
-    .concat(juz.map((j) => `${SITE}/juz/${j.id}/`));
+    .concat(juz.map((j) => `${SITE}/juz/${j.id}/`))
+    .concat(languageUrls);
   fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

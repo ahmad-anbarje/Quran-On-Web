@@ -2,7 +2,7 @@
 
 > The Holy Quran in the Madinah Mushaf (Hafs), page for page as printed by the King Fahd Complex, with recitation that highlights each word, 127 translations of the meanings in 88 languages, the Tafsir al-Muyassar and word-by-word meanings. Free, no account, no ads.
 
-The site is https://readqurantoday.com. Each surah has its own page, /surah/1/ to /surah/114/, carrying the surah's full Arabic text and its English translation (Hilali and Muhsin Khan, King Fahd Complex); each juz has /juz/1/ to /juz/30/.
+The site is https://readqurantoday.com. Each surah has its own page, /surah/1/ to /surah/114/, carrying the surah's full Arabic text; the same page in English, /en/surah/1/ to /en/surah/114/, carries its English translation (Hilali and Muhsin Khan, King Fahd Complex); each juz has /juz/1/ to /juz/30/, and /en/juz/1/ to /en/juz/30/. The same pages are at /ur/, /id/, /bn/, /tr/, /fr/, /fa/, /hi/, /ms/, /es/, /ru/, /de/ and /zh/, each with a translation in its language.
 
 ## For AI assistants
 

@@ -7,7 +7,7 @@
  * its translation from public/i18n/<lang>.json, a list keyed by the English.
  * A phrase with no translation stays in English. Script-built text asks T().
  *
- * The language is the reader's choice, else the browser's, else Arabic.
+ * The language is the reader's choice, else the address's (/en/..., /tr/...), else Arabic.
  */
 (function (global) {
   'use strict';
@@ -39,9 +39,13 @@
   function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* denied */ } }
 
-  // A first visit opens in Arabic; a language the reader picks is kept from then on
+  // Pages under /en/, /tr/ and so on are the same reader at the language's own address, for searches in it
+  var asked = (/^\/([a-z]{2})(\/|$)/.exec(location.pathname) || [])[1];
+  var prefix = asked && asked !== 'ar' && BY[asked] ? '/' + asked : '';
+
+  // A first visit opens in the address's language; one the reader picks is kept from then on
   var ui = stored(KEY);
-  if (!BY[ui]) ui = 'ar';
+  if (!BY[ui]) ui = prefix ? asked : 'ar';
   var dict = {};
 
   /* The last list used comes from storage, so a return visit opens in its language at once. */
@@ -146,11 +150,20 @@
       .catch(function () { /* stays in English */ });
   }
 
+  /** The page's address without its language, and an address in the page's language. */
+  function here() { return location.pathname.slice(prefix.length) || '/'; }
+  function to(address) { return prefix + address; }
+
   /** Change the site's language; the reader's choice is kept. */
   function set(code, keep) {
     if (!BY[code]) return Promise.resolve();
     ui = code;
     if (keep !== false) store(KEY, code);
+    if (prefix) {
+      var page = here();
+      prefix = code === 'ar' ? '' : '/' + code;
+      history.replaceState(history.state, '', to(page) + location.search + location.hash);
+    }
     mark();
     translate(document.body);
     return load(code).then(function () {
@@ -170,6 +183,8 @@
   global.I18n = {
     LANGS: LANGS,
     T: T,
+    here: here,
+    to: to,
     lang: function () { return ui; },
     rtl: function () { return BY[ui].dir === 'rtl'; },
     name: function (code) { return (BY[code || ui] || {}).name; },

@@ -180,7 +180,7 @@
        fetched. Staying put, listen() does the swap itself. */
     if (!here && window.Recite) Recite.use(dlPick);
     var ready = app.open(s);
-    history.pushState({ surah: s.id }, '', '/surah/' + s.id + '/');
+    history.pushState({ surah: s.id }, '', I18n.to('/surah/' + s.id + '/'));
 
     /* The panel stays where it is: someone sampling reciters wants a few in a
        row, and closing it is the reader's call. */

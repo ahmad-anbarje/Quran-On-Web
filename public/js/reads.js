@@ -104,7 +104,7 @@
       var id = +this.dataset.s, s = app.quran().find(function (x) { return x.id === id; });
       if (!s) return;
       app.open(s, +this.dataset.p || null);
-      history.pushState({ surah: s.id }, '', '/surah/' + s.id + '/');
+      history.pushState({ surah: s.id }, '', I18n.to('/surah/' + s.id + '/'));
       app.setSidebar(false);
     });
 

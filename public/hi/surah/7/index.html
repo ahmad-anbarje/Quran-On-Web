@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="hi" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>सूरह अल-आराफ़: हिंदी अनुवाद और तिलावत | Read Quran Today</title>
+  <meta name="description" content="सूरह अल-आराफ़ पढ़ें और सुनें, 206 आयतें, क़ारी: Maher al-Muaiqly, मदीना मुसहफ़ में हिंदी अनुवाद के साथ; तिलावत के समय हर शब्द उभरता है।" />
+  <!-- The browser paints its own bar around the page with this. Paper, so a
+       phone shows one continuous sheet rather than a page in a blue frame.
+       Kept in step with the theme by applyTheme(). -->
+  <meta name="theme-color" content="#fffdf7" />
+  <!-- Where the recitations are served from. A surah runs to tens of megabytes
+       and has no business on the app's own box, so this names the bucket that
+       holds them; the timing files are small and ship with the app.
+
+       A meta tag rather than a script: the site's Content-Security-Policy is
+       script-src 'self' with no 'unsafe-inline', so an inline script here is
+       not executed — it is silently dropped, the base falls back to the local
+       path, and every recitation 404s against our own server. A hash in the
+       CSP would work too but would have to be reissued every time this url
+       changed. Nothing has to be allowed for a meta tag.
+
+       Leave the content empty and the reader serves audio from /surah, which
+       is what a fresh checkout needs to work with no bucket set up. -->
+  <meta name="quran-audio-base" content="https://audio.readqurantoday.com" />
+
+  <link rel="canonical" href="https://readqurantoday.com/hi/surah/7/" />
+  <!-- Filled in by scripts/build-pages.js: each page and its twin in the other language -->
+  <link rel="alternate" hreflang="ar" href="https://readqurantoday.com/surah/7/" />
+  <link rel="alternate" hreflang="en" href="https://readqurantoday.com/en/surah/7/" />
+  <link rel="alternate" hreflang="ur" href="https://readqurantoday.com/ur/surah/7/" />
+  <link rel="alternate" hreflang="id" href="https://readqurantoday.com/id/surah/7/" />
+  <link rel="alternate" hreflang="bn" href="https://readqurantoday.com/bn/surah/7/" />
+  <link rel="alternate" hreflang="tr" href="https://readqurantoday.com/tr/surah/7/" />
+  <link rel="alternate" hreflang="fr" href="https://readqurantoday.com/fr/surah/7/" />
+  <link rel="alternate" hreflang="fa" href="https://readqurantoday.com/fa/surah/7/" />
+  <link rel="alternate" hreflang="hi" href="https://readqurantoday.com/hi/surah/7/" />
+  <link rel="alternate" hreflang="ms" href="https://readqurantoday.com/ms/surah/7/" />
+  <link rel="alternate" hreflang="es" href="https://readqurantoday.com/es/surah/7/" />
+  <link rel="alternate" hreflang="ru" href="https://readqurantoday.com/ru/surah/7/" />
+  <link rel="alternate" hreflang="de" href="https://readqurantoday.com/de/surah/7/" />
+  <link rel="alternate" hreflang="zh" href="https://readqurantoday.com/zh/surah/7/" />
+  <link rel="alternate" hreflang="x-default" href="https://readqurantoday.com/en/surah/7/" />
+
+  <!-- ?v= as above: the icon changed and Cloudflare was holding the old one -->
+  <link rel="icon" href="/favicon.svg?v=2026-09-22" type="image/svg+xml" />
+  <!-- PNG sizes for whatever cannot draw the svg small: link previews, connector lists -->
+  <link rel="icon" href="/icon-48.png" type="image/png" sizes="48x48" />
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+  <!-- iOS ignores svg icons on the home screen -->
+  <link rel="apple-touch-icon" href="/icon-512.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- The site's own name, which Google shows beside its results and a shared link carries -->
+  <meta property="og:site_name" content="Read Quran Today" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://readqurantoday.com/hi/surah/7/" />
+  <meta property="og:title" content="सूरह अल-आराफ़: हिंदी अनुवाद और तिलावत | Read Quran Today" />
+  <meta property="og:description" content="सूरह अल-आराफ़ पढ़ें और सुनें, 206 आयतें, क़ारी: Maher al-Muaiqly, मदीना मुसहफ़ में हिंदी अनुवाद के साथ; तिलावत के समय हर शब्द उभरता है।" />
+  <meta property="og:image" content="https://readqurantoday.com/icon-512.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta property="og:image:alt" content="القرآن العظيم" />
+  <meta name="twitter:card" content="summary" />
+
+  <!-- The ?v= is a one-off flush, not a versioning scheme. Cloudflare was
+       rewriting our max-age=0 to four hours, so readers held stale css and js;
+       changing the url is the only way to reach a browser that is not asking.
+       With Browser Cache TTL set to "Respect Existing Headers" the
+       must-revalidate does the job and this never needs bumping again. -->
+  <!-- UI fonts, self-hosted; the QCF mushaf faces live in public/fonts/v4/ -->
+  <link rel="stylesheet" href="/css/fonts.min.css?v=4a6c44cfe5" />
+  <link rel="stylesheet" href="/css/style.min.css?v=d0af7e56b8" />
+  <link rel="stylesheet" href="/css/recite.min.css?v=3038dadcd9" />
+  <!-- Boot waits on these; fetched alongside the scripts instead of after them -->
+  <link rel="preload" href="/data/surahs.json" as="fetch" crossorigin />
+  <!-- The only thing on screen until the page is built, so it is what counts as the first paint -->
+  <link rel="preload" href="/favicon.svg?v=2026-09-22" as="image" fetchpriority="high" />
+
+  <!-- Analytics. Cookieless, so no consent banner is owed; `defer` keeps it
+       off the render path. Served from this domain, not a subdomain: blockers
+       drop anything called "analytics" by name, and same-origin lets the CSP
+       stay at 'self'. See DEPLOY.md. -->
+  <script defer src="/stats.js"
+          data-website-id="7e05c827-e99f-4c2f-ae50-a49b7c187efe"></script>
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "Chapter",
+      "name": "सूरह अल-आराफ़",
+      "url": "https://readqurantoday.com/hi/surah/7/",
+      "position": 7,
+      "inLanguage": "ar",
+      "isPartOf": {
+        "@type": "Book",
+        "name": "क़ुरआन मजीद",
+        "alternateName": "القرآن الكريم",
+        "bookEdition": "Madinah Mushaf",
+        "numberOfPages": 604,
+        "url": "https://readqurantoday.com/hi/"
+      },
+      "associatedMedia": {
+        "@type": "AudioObject",
+        "name": "تلاوة سورة الأعراف · Surah Al-A'raf recited",
+        "contentUrl": "https://audio.readqurantoday.com/maher-al-muaiqly-qul/007.mp3",
+        "encodingFormat": "audio/mpeg",
+        "duration": "PT58M28S",
+        "inLanguage": "ar",
+        "creator": {
+          "@type": "Person",
+          "name": "Maher al-Muaiqly"
+        }
+      },
+      "alternateName": "سورة الأعراف"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "क़ुरआन मजीद",
+          "item": "https://readqurantoday.com/hi/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "सूरह अल-आराफ़",
+          "item": "https://readqurantoday.com/hi/surah/7/"
+        }
+      ]
+    }
+  ]
+  </script>
+  <link rel="preload" as="fetch" crossorigin href="/i18n/hi.json?v=2026-10-26a">
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="/fonts/v4/p151.woff2" />
+</head>
+<body data-lang="en">
+
+  <!-- Sets the theme class before anything is painted; see js/theme.js. -->
+  <script src="/js/theme.min.js?v=3f3ddd7cf0"></script>
+
+  <!-- icon sprite -->
+  <svg id="icon-sprite" width="0" height="0" aria-hidden="true">
+    <!-- A dark page's ayah medallion: its four light colours taken to the dark ones by one linear map, so blended edges stay clean -->
+    <filter id="medal-dark" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="-5.2060 14.5816 -10.2292 0.0000 1.0000 -5.0900 12.1604 -7.9539 0.0000 1.0000 -5.0612 10.9592 -6.7755 0.0000 1.0000 0.0000 0.0000 0.0000 1.0000 0.0000"/></filter>
+    <defs>
+      <g id="i-code"><path d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5M13.5 5l-3 14"/></g>
+      <g id="i-box"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M4 7l8 4 8-4M12 11v10"/></g>
+      <g id="i-phone"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v6.5M9.3 11 12 13.7l2.7-2.7M10.5 18.5h3"/></g>
+      <g id="i-shield"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.6-7 8.5-4.1-.9-7-4.2-7-8.5V6z"/><path d="M9.2 12.2l2 2 3.6-3.9"/></g>
+      <g id="i-book"><path d="M12 6.5C10.6 5.2 8.8 4.5 6.5 4.5c-1 0-2 .1-3 .4v13c1-.3 2-.4 3-.4 2.3 0 4.1.7 5.5 2 1.4-1.3 3.2-2 5.5-2 1 0 2 .1 3 .4v-13c-1-.3-2-.4-3-.4-2.3 0-4.1.7-5.5 2z"/><path d="M12 6.5v13"/></g>
+      <g id="i-listen"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M4 14h2.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M20 14h-2.5a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1H19a1 1 0 0 0 1-1z"/></g>
+      <g id="i-sliders"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></g>
+      <g id="i-trash"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></g>
+      <g id="i-history"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></g>
+      <g id="i-video"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10.5l5-3v9l-5-3"/></g>
+      <g id="i-bookmark"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.6L5 21V4a1 1 0 0 1 1-1z"/></g>
+      <g id="i-moon"><path d="M11.7 4A8 8 0 1 0 20 12.3 6 6 0 0 1 11.7 4z"/></g>
+      <g id="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.75 5.75l2.13 2.13M16.12 16.12l2.13 2.13M5.75 18.25l2.13-2.13M16.12 7.88l2.13-2.13"/></g>
+      <g id="i-expand"><path d="M9 4.5H4.5V9M15 4.5h4.5V9M9 19.5H4.5V15M15 19.5h4.5V15"/></g>
+      <g id="i-mouse"><rect x="7" y="3.5" width="10" height="17" rx="5"/><path d="M12 7.2v3"/></g>
+      <g id="i-pinch"><circle cx="8.5" cy="15.5" r="1.8"/><circle cx="15.5" cy="8.5" r="1.8"/><path d="M6 18 3.5 20.5M3.5 17v3.5H7M18 6l2.5-2.5M20.5 7V3.5H17"/></g>
+      <g id="i-collapse"><path d="M4.5 9H9V4.5M19.5 9H15V4.5M4.5 15H9v4.5M19.5 15H15v4.5"/></g>
+      <g id="i-plus"><path d="M12 5v14M5 12h14"/></g>
+      <g id="i-offline"><path d="M12 4v9.5M8.2 10.2l3.8 3.8 3.8-3.8M4.5 18.5h15"/></g>
+      <g id="i-play"><path d="M8.5 5.8v12.4L19 12z"/></g>
+      <g id="i-pause"><path d="M9.2 5.5v13M14.8 5.5v13"/></g>
+      <g id="i-back"><path d="M15 5.5 8 12l7 6.5"/></g>
+      <g id="i-minus"><path d="M5 12h14"/></g>
+      <g id="i-close"><path d="M6 6l12 12M18 6L6 18"/></g>
+      <g id="i-search"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></g>
+      <g id="i-chev"><path d="M14 6l-6 6 6 6"/></g>
+      <g id="i-arrow"><path d="M19 12H5M5 12l6-6M5 12l6 6"/></g>
+      <g id="i-mode-pages"><rect x="5" y="3.5" width="14" height="17" rx="1.6"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></g>
+      <g id="i-mode-spread"><rect x="2.5" y="4.5" width="8.5" height="15" rx="1.4"/><rect x="13" y="4.5" width="8.5" height="15" rx="1.4"/></g>
+      <g id="i-turners"><path d="M10 7l-4 5 4 5M14 7l4 5-4 5"/></g>
+      <g id="i-weight"><path d="M7 18V6h5.2a3 3 0 0 1 0 6H7m0 0h5.8a3 3 0 0 1 0 6H7"/></g>
+      <g id="i-theme"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></g>
+      <g id="i-tajweed"><path d="M12 3.2C6.9 3.2 3 6.8 3 11.6c0 4.3 3.3 8 7.4 8 1.2 0 1.9-.8 1.9-1.8s-.8-1.5-.8-2.5.8-1.8 1.8-1.8h2.3c3.1 0 5.4-2.3 5.4-5.1C21 5.5 17.1 3.2 12 3.2z"/><circle cx="7.4" cy="11.4" r="1.1"/><circle cx="9.8" cy="7.4" r="1.1"/><circle cx="14.6" cy="7.2" r="1.1"/></g>
+      <g id="i-globe"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></g>
+      <g id="i-spark"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></g>
+      <g id="i-message"><path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H9.5L5.5 20v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8 9.5h8M8 12.5h5"/></g>
+      <g id="i-help"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.4 3.2c-.6.3-.8.8-.8 1.4v.5"/><path d="M12 17.4v.1"/></g>
+
+    </defs>
+  </svg>
+
+  <div id="app">
+
+    <!-- One drawer: the index and every setting, each with its name on it.
+         There is no permanent rail — tooltips do not exist on a touch screen,
+         so an icon-only strip is unexplained on exactly the devices that have
+         least room to spare. -->
+    <aside id="sidebar" class="quiet">
+      <!-- Its inner edge, dragged to make the list wider or narrower -->
+      <div id="sidebar-resize" aria-hidden="true"></div>
+
+      <div class="drawer-tabs">
+        <button class="drawer-tab on" data-pane="index">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-book"/></svg>
+          <span class="lang-ar">السور</span><span class="lang-en">Surahs</span>
+        </button>
+        <button class="drawer-tab" data-pane="listen">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-listen"/></svg>
+          <span class="lang-ar">الاستماع والتحميل</span><span class="lang-en">Listen</span>
+        </button>
+        <button class="drawer-tab" data-pane="history">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-history"/></svg>
+          <span class="lang-ar">قراءاتي</span><span class="lang-en">History</span>
+        </button>
+        <button class="drawer-tab" data-pane="settings">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-sliders"/></svg>
+          <span class="lang-ar">الإعدادات</span><span class="lang-en">Settings</span>
+        </button>
+      </div>
+
+      <div class="drawer-pane on" data-pane="index">
+        <div id="sidebar-header">
+          <div class="search-wrap">
+            <svg class="ic search-ic" viewBox="0 0 24 24"><use href="#i-search"/></svg>
+            <input id="surah-search" type="text" placeholder="بحث | Search" autocomplete="off" />
+          </div>
+        </div>
+        <!-- Which list the index is showing: the surahs, or the thirty juz. -->
+        <div class="list-switch">
+          <button class="list-tab on" data-list="surahs">
+            <span class="lang-ar">السور</span><span class="lang-en">Surahs</span>
+          </button>
+          <button class="list-tab" data-list="juz">
+            <span class="lang-ar">الأجزاء</span><span class="lang-en">Juz</span>
+          </button>
+        </div>
+        <!-- What was typed, answered in one list: where a number goes, the
+             surahs that carry the word, then the ayahs that do. -->
+        <nav id="search-results" hidden></nav>
+        <nav id="juz-list" hidden><a class="surah-item juz-item" href="/hi/juz/1/" data-juz="1" data-page="1"><span class="surah-num">1</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١</span><span class="lang-en">Juz 1</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ١</span><span class="lang-en">Page 1</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/2/" data-juz="2" data-page="22"><span class="surah-num">2</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢</span><span class="lang-en">Juz 2</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٢٢</span><span class="lang-en">Page 22</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/3/" data-juz="3" data-page="42"><span class="surah-num">3</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٣</span><span class="lang-en">Juz 3</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٤٢</span><span class="lang-en">Page 42</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/4/" data-juz="4" data-page="62"><span class="surah-num">4</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٤</span><span class="lang-en">Juz 4</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٦٢</span><span class="lang-en">Page 62</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/5/" data-juz="5" data-page="82"><span class="surah-num">5</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٥</span><span class="lang-en">Juz 5</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٨٢</span><span class="lang-en">Page 82</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/6/" data-juz="6" data-page="102"><span class="surah-num">6</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٦</span><span class="lang-en">Juz 6</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ١٠٢</span><span class="lang-en">Page 102</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/7/" data-juz="7" data-page="121"><span class="surah-num">7</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٧</span><span class="lang-en">Juz 7</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ١٢١</span><span class="lang-en">Page 121</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/8/" data-juz="8" data-page="142"><span class="surah-num">8</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٨</span><span class="lang-en">Juz 8</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ١٤٢</span><span class="lang-en">Page 142</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/9/" data-juz="9" data-page="162"><span class="surah-num">9</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٩</span><span class="lang-en">Juz 9</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ١٦٢</span><span class="lang-en">Page 162</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/10/" data-juz="10" data-page="182"><span class="surah-num">10</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١٠</span><span class="lang-en">Juz 10</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ١٨٢</span><span class="lang-en">Page 182</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/11/" data-juz="11" data-page="201"><span class="surah-num">11</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١١</span><span class="lang-en">Juz 11</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٢٠١</span><span class="lang-en">Page 201</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/12/" data-juz="12" data-page="222"><span class="surah-num">12</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١٢</span><span class="lang-en">Juz 12</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٢٢٢</span><span class="lang-en">Page 222</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/13/" data-juz="13" data-page="242"><span class="surah-num">13</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١٣</span><span class="lang-en">Juz 13</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٢٤٢</span><span class="lang-en">Page 242</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/14/" data-juz="14" data-page="262"><span class="surah-num">14</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١٤</span><span class="lang-en">Juz 14</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٢٦٢</span><span class="lang-en">Page 262</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/15/" data-juz="15" data-page="282"><span class="surah-num">15</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١٥</span><span class="lang-en">Juz 15</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٢٨٢</span><span class="lang-en">Page 282</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/16/" data-juz="16" data-page="302"><span class="surah-num">16</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١٦</span><span class="lang-en">Juz 16</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٣٠٢</span><span class="lang-en">Page 302</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/17/" data-juz="17" data-page="322"><span class="surah-num">17</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١٧</span><span class="lang-en">Juz 17</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٣٢٢</span><span class="lang-en">Page 322</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/18/" data-juz="18" data-page="342"><span class="surah-num">18</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١٨</span><span class="lang-en">Juz 18</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٣٤٢</span><span class="lang-en">Page 342</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/19/" data-juz="19" data-page="362"><span class="surah-num">19</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ١٩</span><span class="lang-en">Juz 19</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٣٦٢</span><span class="lang-en">Page 362</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/20/" data-juz="20" data-page="382"><span class="surah-num">20</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢٠</span><span class="lang-en">Juz 20</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٣٨٢</span><span class="lang-en">Page 382</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/21/" data-juz="21" data-page="402"><span class="surah-num">21</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢١</span><span class="lang-en">Juz 21</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٤٠٢</span><span class="lang-en">Page 402</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/22/" data-juz="22" data-page="422"><span class="surah-num">22</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢٢</span><span class="lang-en">Juz 22</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٤٢٢</span><span class="lang-en">Page 422</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/23/" data-juz="23" data-page="442"><span class="surah-num">23</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢٣</span><span class="lang-en">Juz 23</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٤٤٢</span><span class="lang-en">Page 442</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/24/" data-juz="24" data-page="462"><span class="surah-num">24</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢٤</span><span class="lang-en">Juz 24</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٤٦٢</span><span class="lang-en">Page 462</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/25/" data-juz="25" data-page="482"><span class="surah-num">25</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢٥</span><span class="lang-en">Juz 25</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٤٨٢</span><span class="lang-en">Page 482</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/26/" data-juz="26" data-page="502"><span class="surah-num">26</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢٦</span><span class="lang-en">Juz 26</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٥٠٢</span><span class="lang-en">Page 502</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/27/" data-juz="27" data-page="522"><span class="surah-num">27</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢٧</span><span class="lang-en">Juz 27</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٥٢٢</span><span class="lang-en">Page 522</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/28/" data-juz="28" data-page="542"><span class="surah-num">28</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢٨</span><span class="lang-en">Juz 28</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٥٤٢</span><span class="lang-en">Page 542</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/29/" data-juz="29" data-page="562"><span class="surah-num">29</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٢٩</span><span class="lang-en">Juz 29</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٥٦٢</span><span class="lang-en">Page 562</span></span></span></a><a class="surah-item juz-item" href="/hi/juz/30/" data-juz="30" data-page="582"><span class="surah-num">30</span><span class="surah-names"><span class="juz-head"><span class="juz-title"><span class="lang-ar">الجزء ٣٠</span><span class="lang-en">Juz 30</span></span></span><span class="juz-where"><span class="lang-ar">صفحة ٥٨٢</span><span class="lang-en">Page 582</span></span></span></a></nav>
+        <nav id="surah-list"><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 1</span><span class="lang-en">Juz 1</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/1/" data-id="1"><span class="surah-num">1</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ ٱلْفَاتِحَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Fatihah</span></span><span class="surah-ayahs-count">7</span></a><a class="surah-item" href="/hi/surah/2/" data-id="2"><span class="surah-num">2</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ البَقَرَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Baqarah</span></span><span class="surah-ayahs-count">286</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 3</span><span class="lang-en">Juz 3</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/3/" data-id="3"><span class="surah-num">3</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ آلِ عِمۡرَانَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ali 'Imran</span></span><span class="surah-ayahs-count">200</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 4</span><span class="lang-en">Juz 4</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/4/" data-id="4"><span class="surah-num">4</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ النِّسَاءِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">An-Nisa</span></span><span class="surah-ayahs-count">176</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 6</span><span class="lang-en">Juz 6</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/5/" data-id="5"><span class="surah-num">5</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المَائـِدَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Ma'idah</span></span><span class="surah-ayahs-count">120</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 7</span><span class="lang-en">Juz 7</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/6/" data-id="6"><span class="surah-num">6</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الأَنۡعَامِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-An'am</span></span><span class="surah-ayahs-count">165</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 8</span><span class="lang-en">Juz 8</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/7/" data-id="7"><span class="surah-num">7</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الأَعۡرَافِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-A'raf</span></span><span class="surah-ayahs-count">206</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 9</span><span class="lang-en">Juz 9</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/8/" data-id="8"><span class="surah-num">8</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الأَنفَالِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Anfal</span></span><span class="surah-ayahs-count">75</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 10</span><span class="lang-en">Juz 10</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/9/" data-id="9"><span class="surah-num">9</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ التَّوۡبَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">At-Tawbah</span></span><span class="surah-ayahs-count">129</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 11</span><span class="lang-en">Juz 11</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/10/" data-id="10"><span class="surah-num">10</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ يُونُسَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Yunus</span></span><span class="surah-ayahs-count">109</span></a><a class="surah-item" href="/hi/surah/11/" data-id="11"><span class="surah-num">11</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ هُودٍ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Hud</span></span><span class="surah-ayahs-count">123</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 12</span><span class="lang-en">Juz 12</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/12/" data-id="12"><span class="surah-num">12</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ يُوسُفَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Yusuf</span></span><span class="surah-ayahs-count">111</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 13</span><span class="lang-en">Juz 13</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/13/" data-id="13"><span class="surah-num">13</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الرَّعۡدِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ar-Ra'd</span></span><span class="surah-ayahs-count">43</span></a><a class="surah-item" href="/hi/surah/14/" data-id="14"><span class="surah-num">14</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ إِبۡرَاهِيمَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ibrahim</span></span><span class="surah-ayahs-count">52</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 14</span><span class="lang-en">Juz 14</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/15/" data-id="15"><span class="surah-num">15</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الحِجۡرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Hijr</span></span><span class="surah-ayahs-count">99</span></a><a class="surah-item" href="/hi/surah/16/" data-id="16"><span class="surah-num">16</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ النَّحۡلِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">An-Nahl</span></span><span class="surah-ayahs-count">128</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 15</span><span class="lang-en">Juz 15</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/17/" data-id="17"><span class="surah-num">17</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الإِسۡرَاءِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Isra</span></span><span class="surah-ayahs-count">111</span></a><a class="surah-item" href="/hi/surah/18/" data-id="18"><span class="surah-num">18</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الكَهۡفِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Kahf</span></span><span class="surah-ayahs-count">110</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 16</span><span class="lang-en">Juz 16</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/19/" data-id="19"><span class="surah-num">19</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ مَرۡيَمَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Maryam</span></span><span class="surah-ayahs-count">98</span></a><a class="surah-item" href="/hi/surah/20/" data-id="20"><span class="surah-num">20</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ طه"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Taha</span></span><span class="surah-ayahs-count">135</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 17</span><span class="lang-en">Juz 17</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/21/" data-id="21"><span class="surah-num">21</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الأَنبِيَاءِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Anbya</span></span><span class="surah-ayahs-count">112</span></a><a class="surah-item" href="/hi/surah/22/" data-id="22"><span class="surah-num">22</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الحَجِّ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Hajj</span></span><span class="surah-ayahs-count">78</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 18</span><span class="lang-en">Juz 18</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/23/" data-id="23"><span class="surah-num">23</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المُؤۡمِنُونَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Mu'minun</span></span><span class="surah-ayahs-count">118</span></a><a class="surah-item" href="/hi/surah/24/" data-id="24"><span class="surah-num">24</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ النُّورِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">An-Nur</span></span><span class="surah-ayahs-count">64</span></a><a class="surah-item" href="/hi/surah/25/" data-id="25"><span class="surah-num">25</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الفُرۡقَانِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Furqan</span></span><span class="surah-ayahs-count">77</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 19</span><span class="lang-en">Juz 19</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/26/" data-id="26"><span class="surah-num">26</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الشُّعَرَاءِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ash-Shu'ara</span></span><span class="surah-ayahs-count">227</span></a><a class="surah-item" href="/hi/surah/27/" data-id="27"><span class="surah-num">27</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ النَّمۡلِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">An-Naml</span></span><span class="surah-ayahs-count">93</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 20</span><span class="lang-en">Juz 20</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/28/" data-id="28"><span class="surah-num">28</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ القَصَصِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Qasas</span></span><span class="surah-ayahs-count">88</span></a><a class="surah-item" href="/hi/surah/29/" data-id="29"><span class="surah-num">29</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ العَنكَبُوتِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-'Ankabut</span></span><span class="surah-ayahs-count">69</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 21</span><span class="lang-en">Juz 21</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/30/" data-id="30"><span class="surah-num">30</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الرُّومِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ar-Rum</span></span><span class="surah-ayahs-count">60</span></a><a class="surah-item" href="/hi/surah/31/" data-id="31"><span class="surah-num">31</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ لُقۡمَانَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Luqman</span></span><span class="surah-ayahs-count">34</span></a><a class="surah-item" href="/hi/surah/32/" data-id="32"><span class="surah-num">32</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ السَّجۡدَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">As-Sajdah</span></span><span class="surah-ayahs-count">30</span></a><a class="surah-item" href="/hi/surah/33/" data-id="33"><span class="surah-num">33</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الأَحۡزَابِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Ahzab</span></span><span class="surah-ayahs-count">73</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 22</span><span class="lang-en">Juz 22</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/34/" data-id="34"><span class="surah-num">34</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ سَبَإٍ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Saba</span></span><span class="surah-ayahs-count">54</span></a><a class="surah-item" href="/hi/surah/35/" data-id="35"><span class="surah-num">35</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ فَاطِرٍ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Fatir</span></span><span class="surah-ayahs-count">45</span></a><a class="surah-item" href="/hi/surah/36/" data-id="36"><span class="surah-num">36</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ يسٓ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ya-Sin</span></span><span class="surah-ayahs-count">83</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 23</span><span class="lang-en">Juz 23</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/37/" data-id="37"><span class="surah-num">37</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الصَّافَّاتِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">As-Saffat</span></span><span class="surah-ayahs-count">182</span></a><a class="surah-item" href="/hi/surah/38/" data-id="38"><span class="surah-num">38</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ صٓ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Sad</span></span><span class="surah-ayahs-count">88</span></a><a class="surah-item" href="/hi/surah/39/" data-id="39"><span class="surah-num">39</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الزُّمَرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Az-Zumar</span></span><span class="surah-ayahs-count">75</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 24</span><span class="lang-en">Juz 24</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/40/" data-id="40"><span class="surah-num">40</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ غَافِرٍ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ghafir</span></span><span class="surah-ayahs-count">85</span></a><a class="surah-item" href="/hi/surah/41/" data-id="41"><span class="surah-num">41</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ فُصِّلَتۡ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Fussilat</span></span><span class="surah-ayahs-count">54</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 25</span><span class="lang-en">Juz 25</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/42/" data-id="42"><span class="surah-num">42</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الشُّورَىٰ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ash-Shuraa</span></span><span class="surah-ayahs-count">53</span></a><a class="surah-item" href="/hi/surah/43/" data-id="43"><span class="surah-num">43</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الزُّخۡرُفِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Az-Zukhruf</span></span><span class="surah-ayahs-count">89</span></a><a class="surah-item" href="/hi/surah/44/" data-id="44"><span class="surah-num">44</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الدُّخَانِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ad-Dukhan</span></span><span class="surah-ayahs-count">59</span></a><a class="surah-item" href="/hi/surah/45/" data-id="45"><span class="surah-num">45</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الجَاثِيَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Jathiyah</span></span><span class="surah-ayahs-count">37</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 26</span><span class="lang-en">Juz 26</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/46/" data-id="46"><span class="surah-num">46</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الأَحۡقَافِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Ahqaf</span></span><span class="surah-ayahs-count">35</span></a><a class="surah-item" href="/hi/surah/47/" data-id="47"><span class="surah-num">47</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ مُحَمَّدٍ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Muhammad</span></span><span class="surah-ayahs-count">38</span></a><a class="surah-item" href="/hi/surah/48/" data-id="48"><span class="surah-num">48</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الفَتۡحِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Fath</span></span><span class="surah-ayahs-count">29</span></a><a class="surah-item" href="/hi/surah/49/" data-id="49"><span class="surah-num">49</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الحُجُرَاتِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Hujurat</span></span><span class="surah-ayahs-count">18</span></a><a class="surah-item" href="/hi/surah/50/" data-id="50"><span class="surah-num">50</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ قٓ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Qaf</span></span><span class="surah-ayahs-count">45</span></a><a class="surah-item" href="/hi/surah/51/" data-id="51"><span class="surah-num">51</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الذَّارِيَاتِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Adh-Dhariyat</span></span><span class="surah-ayahs-count">60</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 27</span><span class="lang-en">Juz 27</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/52/" data-id="52"><span class="surah-num">52</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الطُّورِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">At-Tur</span></span><span class="surah-ayahs-count">49</span></a><a class="surah-item" href="/hi/surah/53/" data-id="53"><span class="surah-num">53</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ النَّجۡمِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">An-Najm</span></span><span class="surah-ayahs-count">62</span></a><a class="surah-item" href="/hi/surah/54/" data-id="54"><span class="surah-num">54</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ القَمَرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Qamar</span></span><span class="surah-ayahs-count">55</span></a><a class="surah-item" href="/hi/surah/55/" data-id="55"><span class="surah-num">55</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الرَّحۡمَٰن"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ar-Rahman</span></span><span class="surah-ayahs-count">78</span></a><a class="surah-item" href="/hi/surah/56/" data-id="56"><span class="surah-num">56</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الوَاقِعَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Waqi'ah</span></span><span class="surah-ayahs-count">96</span></a><a class="surah-item" href="/hi/surah/57/" data-id="57"><span class="surah-num">57</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الحَدِيدِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Hadid</span></span><span class="surah-ayahs-count">29</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 28</span><span class="lang-en">Juz 28</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/58/" data-id="58"><span class="surah-num">58</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المُجَادلَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Mujadila</span></span><span class="surah-ayahs-count">22</span></a><a class="surah-item" href="/hi/surah/59/" data-id="59"><span class="surah-num">59</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الحَشۡرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Hashr</span></span><span class="surah-ayahs-count">24</span></a><a class="surah-item" href="/hi/surah/60/" data-id="60"><span class="surah-num">60</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المُمۡتَحنَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Mumtahanah</span></span><span class="surah-ayahs-count">13</span></a><a class="surah-item" href="/hi/surah/61/" data-id="61"><span class="surah-num">61</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الصَّفِّ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">As-Saf</span></span><span class="surah-ayahs-count">14</span></a><a class="surah-item" href="/hi/surah/62/" data-id="62"><span class="surah-num">62</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الجُمُعَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Jumu'ah</span></span><span class="surah-ayahs-count">11</span></a><a class="surah-item" href="/hi/surah/63/" data-id="63"><span class="surah-num">63</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المُنَافِقُونَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Munafiqun</span></span><span class="surah-ayahs-count">11</span></a><a class="surah-item" href="/hi/surah/64/" data-id="64"><span class="surah-num">64</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ التَّغَابُنِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">At-Taghabun</span></span><span class="surah-ayahs-count">18</span></a><a class="surah-item" href="/hi/surah/65/" data-id="65"><span class="surah-num">65</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الطَّلَاقِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">At-Talaq</span></span><span class="surah-ayahs-count">12</span></a><a class="surah-item" href="/hi/surah/66/" data-id="66"><span class="surah-num">66</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ التَّحۡرِيمِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">At-Tahrim</span></span><span class="surah-ayahs-count">12</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 29</span><span class="lang-en">Juz 29</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/67/" data-id="67"><span class="surah-num">67</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المُلۡكِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Mulk</span></span><span class="surah-ayahs-count">30</span></a><a class="surah-item" href="/hi/surah/68/" data-id="68"><span class="surah-num">68</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ القَلَمِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Qalam</span></span><span class="surah-ayahs-count">52</span></a><a class="surah-item" href="/hi/surah/69/" data-id="69"><span class="surah-num">69</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الحَاقَّةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Haqqah</span></span><span class="surah-ayahs-count">52</span></a><a class="surah-item" href="/hi/surah/70/" data-id="70"><span class="surah-num">70</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المَعَارِجِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Ma'arij</span></span><span class="surah-ayahs-count">44</span></a><a class="surah-item" href="/hi/surah/71/" data-id="71"><span class="surah-num">71</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ نُوحٍ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Nuh</span></span><span class="surah-ayahs-count">28</span></a><a class="surah-item" href="/hi/surah/72/" data-id="72"><span class="surah-num">72</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الجِنِّ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Jinn</span></span><span class="surah-ayahs-count">28</span></a><a class="surah-item" href="/hi/surah/73/" data-id="73"><span class="surah-num">73</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المُزَّمِّلِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Muzzammil</span></span><span class="surah-ayahs-count">20</span></a><a class="surah-item" href="/hi/surah/74/" data-id="74"><span class="surah-num">74</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المُدَّثِّرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Muddaththir</span></span><span class="surah-ayahs-count">56</span></a><a class="surah-item" href="/hi/surah/75/" data-id="75"><span class="surah-num">75</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ القِيَامَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Qiyamah</span></span><span class="surah-ayahs-count">40</span></a><a class="surah-item" href="/hi/surah/76/" data-id="76"><span class="surah-num">76</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الإِنسَانِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Insan</span></span><span class="surah-ayahs-count">31</span></a><a class="surah-item" href="/hi/surah/77/" data-id="77"><span class="surah-num">77</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المُرۡسَلَاتِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Mursalat</span></span><span class="surah-ayahs-count">50</span></a></div></div><div class="juz-group"><div class="juz-label"><span class="lang-ar">الجزء 30</span><span class="lang-en">Juz 30</span></div><div class="juz-surahs"><a class="surah-item" href="/hi/surah/78/" data-id="78"><span class="surah-num">78</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ النَّبَإِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">An-Naba</span></span><span class="surah-ayahs-count">40</span></a><a class="surah-item" href="/hi/surah/79/" data-id="79"><span class="surah-num">79</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ النَّازِعَاتِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">An-Nazi'at</span></span><span class="surah-ayahs-count">46</span></a><a class="surah-item" href="/hi/surah/80/" data-id="80"><span class="surah-num">80</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ عَبَسَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">'Abasa</span></span><span class="surah-ayahs-count">42</span></a><a class="surah-item" href="/hi/surah/81/" data-id="81"><span class="surah-num">81</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ التَّكۡوِيرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">At-Takwir</span></span><span class="surah-ayahs-count">29</span></a><a class="surah-item" href="/hi/surah/82/" data-id="82"><span class="surah-num">82</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الانفِطَارِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Infitar</span></span><span class="surah-ayahs-count">19</span></a><a class="surah-item" href="/hi/surah/83/" data-id="83"><span class="surah-num">83</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المُطَفِّفِينَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Mutaffifin</span></span><span class="surah-ayahs-count">36</span></a><a class="surah-item" href="/hi/surah/84/" data-id="84"><span class="surah-num">84</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الانشِقَاقِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Inshiqaq</span></span><span class="surah-ayahs-count">25</span></a><a class="surah-item" href="/hi/surah/85/" data-id="85"><span class="surah-num">85</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ البُرُوجِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Buruj</span></span><span class="surah-ayahs-count">22</span></a><a class="surah-item" href="/hi/surah/86/" data-id="86"><span class="surah-num">86</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الطَّارِقِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">At-Tariq</span></span><span class="surah-ayahs-count">17</span></a><a class="surah-item" href="/hi/surah/87/" data-id="87"><span class="surah-num">87</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الأَعۡلَىٰ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-A'la</span></span><span class="surah-ayahs-count">19</span></a><a class="surah-item" href="/hi/surah/88/" data-id="88"><span class="surah-num">88</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الغَاشِيَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Ghashiyah</span></span><span class="surah-ayahs-count">26</span></a><a class="surah-item" href="/hi/surah/89/" data-id="89"><span class="surah-num">89</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الفَجۡرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Fajr</span></span><span class="surah-ayahs-count">30</span></a><a class="surah-item" href="/hi/surah/90/" data-id="90"><span class="surah-num">90</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ البَلَدِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Balad</span></span><span class="surah-ayahs-count">20</span></a><a class="surah-item" href="/hi/surah/91/" data-id="91"><span class="surah-num">91</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الشَّمۡسِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ash-Shams</span></span><span class="surah-ayahs-count">15</span></a><a class="surah-item" href="/hi/surah/92/" data-id="92"><span class="surah-num">92</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ اللَّيۡلِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Layl</span></span><span class="surah-ayahs-count">21</span></a><a class="surah-item" href="/hi/surah/93/" data-id="93"><span class="surah-num">93</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الضُّحَىٰ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ad-Duhaa</span></span><span class="surah-ayahs-count">11</span></a><a class="surah-item" href="/hi/surah/94/" data-id="94"><span class="surah-num">94</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الشَّرۡحِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Ash-Sharh</span></span><span class="surah-ayahs-count">8</span></a><a class="surah-item" href="/hi/surah/95/" data-id="95"><span class="surah-num">95</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ التِّينِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">At-Tin</span></span><span class="surah-ayahs-count">8</span></a><a class="surah-item" href="/hi/surah/96/" data-id="96"><span class="surah-num">96</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ العَلَقِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-'Alaq</span></span><span class="surah-ayahs-count">19</span></a><a class="surah-item" href="/hi/surah/97/" data-id="97"><span class="surah-num">97</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ القَدۡرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Qadr</span></span><span class="surah-ayahs-count">5</span></a><a class="surah-item" href="/hi/surah/98/" data-id="98"><span class="surah-num">98</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ البَيِّنَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Bayyinah</span></span><span class="surah-ayahs-count">8</span></a><a class="surah-item" href="/hi/surah/99/" data-id="99"><span class="surah-num">99</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الزَّلۡزَلَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Az-Zalzalah</span></span><span class="surah-ayahs-count">8</span></a><a class="surah-item" href="/hi/surah/100/" data-id="100"><span class="surah-num">100</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ العَادِيَاتِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-'Adiyat</span></span><span class="surah-ayahs-count">11</span></a><a class="surah-item" href="/hi/surah/101/" data-id="101"><span class="surah-num">101</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ القَارِعَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Qari'ah</span></span><span class="surah-ayahs-count">11</span></a><a class="surah-item" href="/hi/surah/102/" data-id="102"><span class="surah-num">102</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ التَّكَاثُرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">At-Takathur</span></span><span class="surah-ayahs-count">8</span></a><a class="surah-item" href="/hi/surah/103/" data-id="103"><span class="surah-num">103</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ العَصۡرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-'Asr</span></span><span class="surah-ayahs-count">3</span></a><a class="surah-item" href="/hi/surah/104/" data-id="104"><span class="surah-num">104</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الهُمَزَةِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Humazah</span></span><span class="surah-ayahs-count">9</span></a><a class="surah-item" href="/hi/surah/105/" data-id="105"><span class="surah-num">105</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الفِيلِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Fil</span></span><span class="surah-ayahs-count">5</span></a><a class="surah-item" href="/hi/surah/106/" data-id="106"><span class="surah-num">106</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ قُرَيۡشٍ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Quraysh</span></span><span class="surah-ayahs-count">4</span></a><a class="surah-item" href="/hi/surah/107/" data-id="107"><span class="surah-num">107</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المَاعُونِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Ma'un</span></span><span class="surah-ayahs-count">7</span></a><a class="surah-item" href="/hi/surah/108/" data-id="108"><span class="surah-num">108</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الكَوۡثَرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Kawthar</span></span><span class="surah-ayahs-count">3</span></a><a class="surah-item" href="/hi/surah/109/" data-id="109"><span class="surah-num">109</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الكَافِرُونَ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Kafirun</span></span><span class="surah-ayahs-count">6</span></a><a class="surah-item" href="/hi/surah/110/" data-id="110"><span class="surah-num">110</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ النَّصۡرِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">An-Nasr</span></span><span class="surah-ayahs-count">3</span></a><a class="surah-item" href="/hi/surah/111/" data-id="111"><span class="surah-num">111</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ المَسَدِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Masad</span></span><span class="surah-ayahs-count">5</span></a><a class="surah-item" href="/hi/surah/112/" data-id="112"><span class="surah-num">112</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الإِخۡلَاصِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Ikhlas</span></span><span class="surah-ayahs-count">4</span></a><a class="surah-item" href="/hi/surah/113/" data-id="113"><span class="surah-num">113</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ الفَلَقِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">Al-Falaq</span></span><span class="surah-ayahs-count">5</span></a><a class="surah-item" href="/hi/surah/114/" data-id="114"><span class="surah-num">114</span><span class="surah-names"><span class="surah-name-ar" role="img" aria-label="سُورَةُ النَّاسِ"><span class="sw"></span><span class="sn"></span></span><span class="surah-name-en">An-Nas</span></span><span class="surah-ayahs-count">6</span></a></div></div></nav>
+      </div>
+
+      <div class="drawer-pane" data-pane="listen" hidden>
+        <div class="dl-head">
+          <div id="dl-voices" class="dl-voices"></div>
+          <p class="dl-note">
+            <span class="lang-ar">اختر قارئًا، ثم استمع إلى سورة أو نزّلها. ويمكن تحديد عدة سور وتنزيلها معًا.</span>
+            <span class="lang-en">Pick a reciter, then listen to a surah or save it. Tick several to download them together.</span>
+          </p>
+        </div>
+        <label class="dl-allrow">
+          <input type="checkbox" id="dl-all" />
+          <span class="lang-ar">تحديد الكل</span><span class="lang-en">Select all</span>
+        </label>
+        <div id="dl-list"></div>
+        <div class="dl-foot">
+          <button id="btn-dl-selected" class="dl-go" disabled>
+            <span class="lang-ar">تنزيل المحدد</span><span class="lang-en">Download selected</span>
+            <span id="v-dl-count"></span><span class="dl-progress"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- What was read, a day at a time: kept in this browser only -->
+      <div class="drawer-pane" data-pane="history" hidden>
+        <div class="hist-head">
+          <span class="hist-title"><span class="lang-ar">قراءاتي</span><span class="lang-en">History</span></span>
+          <button id="btn-clear-history" class="ghost-btn" aria-label="مسح السجل | Clear history" hidden>
+            <svg class="ic" viewBox="0 0 24 24"><use href="#i-trash"/></svg>
+          </button>
+        </div>
+        <div id="history-list"></div>
+      </div>
+
+      <div class="drawer-pane" data-pane="settings" hidden>
+
+        <!-- First, so the rows it brings back when the buttons go never move it -->
+        <button id="btn-turners" class="set-row">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-turners"/></svg>
+          <span class="set-label"><span class="lang-ar">أزرار الشاشة</span><span class="lang-en">On-screen buttons</span></span>
+          <span class="set-value" id="v-turners"></span>
+        </button>
+
+        <button id="btn-mode" class="set-row">
+          <svg class="ic set-ico ic-mode-pages" viewBox="0 0 24 24"><use href="#i-mode-pages"/></svg>
+          <svg class="ic set-ico ic-mode-spread" viewBox="0 0 24 24"><use href="#i-mode-spread"/></svg>
+          <span class="set-label"><span class="lang-ar">طريقة العرض</span><span class="lang-en">Reading mode</span></span>
+          <span class="set-value" id="v-mode"></span>
+        </button>
+
+        <div class="set-row">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-plus"/></svg>
+          <span class="set-label"><span class="lang-ar">حجم الخط</span><span class="lang-en">Text size</span></span>
+          <span class="set-stepper">
+            <button id="btn-font-dec" class="step-btn" aria-label="Smaller">
+              <svg class="ic" viewBox="0 0 24 24"><use href="#i-minus"/></svg>
+            </button>
+            <span id="font-level">100%</span>
+            <button id="btn-font-inc" class="step-btn" aria-label="Larger">
+              <svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg>
+            </button>
+          </span>
+        </div>
+
+        <button id="btn-weight" class="set-row">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-weight"/></svg>
+          <span class="set-label"><span class="lang-ar">سماكة الخط</span><span class="lang-en">Text weight</span></span>
+          <span class="set-value" id="v-weight"></span>
+        </button>
+
+        <button id="btn-tajweed" class="set-row">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-tajweed"/></svg>
+          <span class="set-label"><span class="lang-ar">ألوان التجويد</span><span class="lang-en">Tajweed colours</span></span>
+          <span class="set-value" id="v-tajweed"></span>
+        </button>
+
+        <button id="btn-theme" class="set-row">
+          <svg class="ic set-ico ic-moon" viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+          <svg class="ic set-ico ic-sun" viewBox="0 0 24 24"><use href="#i-sun"/></svg>
+          <span class="set-label"><span class="lang-ar">المظهر</span><span class="lang-en">Theme</span></span>
+          <span class="set-value" id="v-theme"></span>
+        </button>
+
+        <div class="set-row" id="brightness-wrap">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-theme"/></svg>
+          <span class="set-label"><span class="lang-ar">سطوع الصفحة</span><span class="lang-en">Page brightness</span></span>
+          <input id="brightness" type="range" min="55" max="100" step="1" value="100"
+                 aria-label="Page brightness" />
+        </div>
+
+        <!-- The row where the corner button has no room: phones and narrow windows -->
+        <button id="btn-fullscreen-row" class="set-row fs-toggle">
+          <svg class="ic set-ico ic-fs-enter" viewBox="0 0 24 24"><use href="#i-expand"/></svg>
+          <svg class="ic set-ico ic-fs-exit" viewBox="0 0 24 24"><use href="#i-collapse"/></svg>
+          <span class="set-label"><span class="lang-ar">ملء الشاشة</span><span class="lang-en">Full screen</span></span>
+          <span class="set-value" id="v-fullscreen"></span>
+        </button>
+
+        <div class="set-sep"></div>
+
+        <button id="btn-offline" class="set-row">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-offline"/></svg>
+          <span class="set-label"><span class="lang-ar">القراءة دون اتصال</span><span class="lang-en">Offline reading</span></span>
+          <span class="set-value" id="v-offline"></span>
+        </button>
+
+        <button id="btn-bookmarks" class="set-row">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg>
+          <span class="set-label"><span class="lang-ar">الصفحات المحفوظة</span><span class="lang-en">Saved pages</span></span>
+        </button>
+
+        <button id="btn-help" class="set-row">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-help"/></svg>
+          <span class="set-label"><span class="lang-ar">المفاتيح والإيماءات</span><span class="lang-en">Keys &amp; gestures</span></span>
+        </button>
+
+        <!-- About the app rather than the reading: held at the foot of the pane -->
+        <div class="set-sep set-foot"></div>
+
+        <button id="btn-lang" class="set-row">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-globe"/></svg>
+          <span class="set-label"><span class="lang-ar">اللغة</span><span class="lang-en">Language</span></span>
+          <span class="set-value" id="v-lang"></span>
+        </button>
+
+        <button id="btn-feedback" class="set-row">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-message"/></svg>
+          <span class="set-label"><span class="lang-ar">الإبلاغ عن مشكلة أو اقتراح</span><span class="lang-en">Report an issue or suggest</span></span>
+        </button>
+
+        <button id="btn-ai" class="set-row">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-spark"/></svg>
+          <span class="set-label"><span class="lang-ar">استخدمه مع الذكاء الاصطناعي</span><span class="lang-en">Use with AI</span></span>
+        </button>
+
+        <a id="btn-privacy" class="set-row" href="/privacy/">
+          <svg class="ic set-ico" viewBox="0 0 24 24"><use href="#i-shield"/></svg>
+          <span class="set-label"><span class="lang-ar">سياسة الخصوصية</span><span class="lang-en">Privacy policy</span></span>
+        </a>
+
+        <!-- Last of all: the app, beside it where the code and the image live, and under them the accounts -->
+        <div class="set-links">
+          <div class="set-links-row">
+            <a id="btn-app" href="https://play.google.com/store/apps/details?id=com.readqurantoday.quran&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dsettings" target="_blank" rel="noopener" data-umami-event="settings-app"><img class="lang-ar" src="/badges/google-play-ar.png" alt="احصل عليه من Google Play" width="646" height="250" loading="lazy" /><img class="lang-en" src="/badges/google-play-en.png" alt="Get it on Google Play" width="646" height="250" loading="lazy" /></a>
+            <a id="btn-source" class="icon-badge" href="https://github.com/ahmad-anbarje/Quran-On-Web" target="_blank" rel="noopener" title="Source code on GitHub" aria-label="Source code on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="ib-text">GitHub</span></a>
+            <a id="btn-docker" class="icon-badge" href="https://hub.docker.com/r/ahmadanbarje/quran" target="_blank" rel="noopener" title="Docker image on Docker Hub" aria-label="Docker image on Docker Hub"><svg class="mb-docker" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"/></svg><span class="ib-text">Docker</span></a>
+          </div>
+          <div class="set-links-row set-social">
+            <a class="social-link" href="https://www.instagram.com/readqurantoday/" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram" data-umami-event="settings-instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+            <a class="social-link" href="https://www.facebook.com/profile.php?id=61597210487799" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook" data-umami-event="settings-facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
+            <a class="social-link" href="https://www.threads.com/@readqurantoday" target="_blank" rel="noopener" title="Threads" aria-label="Threads" data-umami-event="settings-threads"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.263 11.097c-.03-3.486-1.92-5.586-5.111-5.586-2.13 0-3.922.963-4.863 2.499l2.062 1.438c.535-.843 1.272-1.543 2.628-1.543 1.528 0 2.318.85 2.544 2.431a15 15 0 0 0-2.236-.173c-4.125 0-6.068 1.867-6.068 4.336s1.943 3.99 4.804 3.99c3.139 0 5.013-2.115 5.781-4.735.798.361 1.348 1.204 1.348 2.47 0 3.387-3.907 5.232-7.22 5.232-4.885 0-8.077-3.207-8.077-8.424 0-6.392 4.223-10.487 9.9-10.487 3.808 0 5.69 1.671 6.97 3.914l2.108-1.475C21.44 2.078 18.331 0 13.663 0 6.227 0 1.168 5.277 1.168 12.934c0 7 4.953 11.066 10.856 11.066 4.878 0 9.809-2.846 9.809-7.716 0-2.545-1.46-4.231-3.569-5.187m-6.33 4.855c-1.077 0-2.026-.512-2.026-1.453 0-1.483 1.822-1.934 3.606-1.934.678 0 1.34.045 1.927.173-.422 1.927-1.671 3.215-3.508 3.214Z"/></svg></a>
+            <a class="social-link" href="https://www.tiktok.com/@the_great_quran_offical" target="_blank" rel="noopener" title="TikTok" aria-label="TikTok" data-umami-event="settings-tiktok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+            <a class="social-link" href="https://t.me/readqurantoday" target="_blank" rel="noopener" title="Telegram" aria-label="Telegram" data-umami-event="settings-telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg></a>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- rides the sidebar's outer edge; follows it in and out -->
+    <button id="sidebar-handle" aria-label="فهرس السور | Surah index">
+      <svg class="ic sh-book" viewBox="0 0 24 24"><use href="#i-book"/></svg>
+      <span class="cb-label"><span class="lang-ar">قائمة السور</span><span class="lang-en">Surah list</span></span>
+    </button>
+    <!-- The corner free of the index and the turners; shown only where there is room -->
+    <button id="btn-fullscreen" class="fs-toggle" aria-label="ملء الشاشة | Full screen">
+      <svg class="ic ic-fs-enter" viewBox="0 0 24 24"><use href="#i-expand"/></svg>
+      <svg class="ic ic-fs-exit" viewBox="0 0 24 24"><use href="#i-collapse"/></svg>
+      <span class="cb-label"><span class="lang-ar">ملء الشاشة</span><span class="lang-en">Full screen</span></span>
+    </button>
+    <!-- Tajweed by the page: one click turns the colours on, the next back to the plain mushaf -->
+    <button id="btn-legend" aria-label="ألوان التجويد | Tajweed colours" aria-pressed="false">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-tajweed"/></svg><span class="cb-label"><span class="lang-ar">تجويد</span><span class="lang-en">Tajweed</span></span>
+    </button>
+    <!-- Light and dark, by the page as well as in Settings -->
+    <button id="btn-theme-corner" aria-label="المظهر | Theme">
+      <svg class="ic ic-moon" viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+      <svg class="ic ic-sun" viewBox="0 0 24 24"><use href="#i-sun"/></svg><span class="cb-label cb-light"><span class="lang-ar">نهاري</span><span class="lang-en">Light</span></span><span class="cb-label cb-dark"><span class="lang-ar">ليلي</span><span class="lang-en">Dark</span></span>
+    </button>
+    <!-- The site's language by the page too, opening the languages' own menu -->
+    <button id="btn-lang-corner" aria-label="اللغة | Language" aria-haspopup="dialog">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span class="cb-label"><span class="lang-ar">اللغة</span><span class="lang-en">Language</span></span>
+    </button>
+    <!-- Bold text and the reading mode by the page too, as in Settings -->
+    <button id="btn-weight-corner" aria-label="سماكة الخط | Text weight">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-weight"/></svg><span class="cb-label cb-w400"><span class="lang-ar">عادي</span><span class="lang-en">Regular</span></span><span class="cb-label cb-w500"><span class="lang-ar">متوسط</span><span class="lang-en">Medium</span></span><span class="cb-label cb-w700"><span class="lang-ar">عريض</span><span class="lang-en">Bold</span></span>
+    </button>
+    <button id="btn-mode-corner" aria-label="طريقة العرض | Reading mode">
+      <svg class="ic ic-mode-pages" viewBox="0 0 24 24"><use href="#i-mode-pages"/></svg>
+      <svg class="ic ic-mode-spread" viewBox="0 0 24 24"><use href="#i-mode-spread"/></svg><span class="cb-label cb-pages"><span class="lang-ar">صفحة واحدة</span><span class="lang-en">One page</span></span><span class="cb-label cb-spread"><span class="lang-ar">صفحتان</span><span class="lang-en">Two pages</span></span>
+    </button>
+    <!-- The saved pages, by the page as in Settings -->
+    <button id="btn-saved-corner" aria-label="الصفحات المحفوظة | Saved pages">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg><span class="cb-label"><span class="lang-ar">المحفوظة</span><span class="lang-en">Saved</span></span>
+    </button>
+    <!-- The page's ayahs made into a recitation video, on its own page -->
+    <button id="btn-video-corner" aria-label="فيديو التلاوة | Recitation video">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-video"/></svg><span class="cb-label"><span class="lang-ar">فيديو</span><span class="lang-en">Video</span></span>
+    </button>
+    <!-- One page at a time has its own zoom, the text size, under the mode -->
+    <div id="size-corner" role="group" aria-label="حجم الخط | Text size">
+      <button class="sz-inc" aria-label="أكبر | Larger"><svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg></button>
+      <span class="sz-level">100%</span>
+      <button class="sz-dec" aria-label="أصغر | Smaller"><svg class="ic" viewBox="0 0 24 24"><use href="#i-minus"/></svg></button>
+    </div>
+    <!-- The languages, a menu of their own: each in its own script, its name in the site's language under it -->
+    <div id="lang-menu" role="dialog" aria-labelledby="lang-menu-title" hidden>
+      <div class="lm-head">
+        <h2 id="lang-menu-title"><span class="lang-ar">اللغة</span><span class="lang-en">Language</span></h2>
+        <button id="btn-close-lang" class="ghost-btn" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+      </div>
+      <div id="lang-list" class="lang-list" role="listbox"></div>
+    </div>
+    <!-- The rules and their colours, never shown whole: the word clicked takes its own rows from here -->
+    <div id="tajweed-legend" role="dialog" aria-labelledby="tj-legend-title" hidden>
+      <div class="tj-head">
+        <h2 id="tj-legend-title"><span class="lang-ar">ألوان التجويد</span><span class="lang-en">Tajweed colours</span></h2>
+        <button id="btn-close-legend" class="ghost-btn" aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+      </div>
+      <ul>
+        <li><span class="tj-sw" style="--c: #b50000; --cd: #e30000"></span><span class="lang-ar">المد اللازم (٦ حركات)</span><span class="lang-en">Necessary madd (6 counts)</span></li>
+        <li><span class="tj-sw" style="--c: #f40000; --cd: #ff5e8e"></span><span class="lang-ar">المد المتصل (٤ أو ٥ حركات)</span><span class="lang-en">Connected madd (4 or 5 counts)</span></li>
+        <li><span class="tj-sw" style="--c: #ff7b00; --cd: #ff8e3b"></span><span class="lang-ar">المد المنفصل (٢ / ٤ / ٦ حركات)</span><span class="lang-en">Separated madd (2 / 4 / 6 counts)</span></li>
+        <li><span class="tj-sw" style="--c: #ce9e00; --cd: #ffc1e0"></span><span class="lang-ar">مدّ حركتان</span><span class="lang-en">Madd of 2 counts</span></li>
+        <li><span class="tj-sw" style="--c: #09b000; --cd: #26b55d"></span><span class="lang-ar">غنة / إخفاء</span><span class="lang-en">Ghunnah / ikhfa</span></li>
+        <li><span class="tj-sw" style="--c: #2fadff; --cd: #00deff"></span><span class="lang-ar">قلقلة</span><span class="lang-en">Qalqalah</span></li>
+        <li><span class="tj-sw" style="--c: #3f48e6; --cd: #3c84d5"></span><span class="lang-ar">تفخيم الصوت</span><span class="lang-en">Heavy sound (tafkhim)</span></li>
+        <li><span class="tj-sw" style="--c: #a5a5a5; --cd: #9d9999"></span><span class="lang-ar">حرف لا يُلفظ</span><span class="lang-en">Silent letter</span></li>
+      </ul>
+    </div>
+    <!-- The magnifier's slider: drag up to come closer; the level below goes back to 100%.
+         The steps and the level are for the pointer, so they are not buttons:
+         a control inside a slider is one a screen reader cannot reach. -->
+    <div id="zoom-rail" role="slider" tabindex="0" aria-orientation="vertical"
+         aria-valuemin="100" aria-valuemax="400" aria-valuenow="100" aria-label="التكبير | Magnify">
+      <span class="zr-step" data-step="1" aria-hidden="true">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-plus"/></svg>
+      </span>
+      <div class="zr-track"><div class="zr-fill"></div><div class="zr-thumb"></div></div>
+      <span class="zr-step" data-step="-1" aria-hidden="true">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-minus"/></svg>
+      </span>
+      <span class="zr-level" aria-hidden="true">100%</span>
+      <span class="tip" aria-hidden="true"><svg class="ic tip-ic" viewBox="0 0 24 24"><use href="#i-mouse"/></svg><svg class="ic tip-ic" viewBox="0 0 24 24"><use href="#i-pinch"/></svg><span class="lang-ar">كبّر بالعجلة أو بإصبعين</span><span class="lang-en">Zoom with the wheel or two fingers</span></span>
+    </div>
+
+    <!-- The phone's only chrome while reading, and it is not there until it is
+         asked for: a tap on the page brings it in, a tap takes it away again.
+         The way back to the index, and the name of what is being read. -->
+    <div id="page-bar" aria-hidden="true">
+      <button id="btn-to-index" class="ghost-btn" aria-label="السور">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-back"/></svg>
+      </button>
+      <span id="page-bar-name"></span>
+      <!-- At the bar's other end, as the app's top bar has it: light and dark -->
+      <span class="bar-tools">
+        <button id="btn-bar-meaning" class="ghost-btn" aria-label="الترجمة والتفسير | Translation &amp; tafsir">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M12 6.5C10.3 5.2 7.9 4.6 4 4.6v13.2c3.9 0 6.3.6 8 1.9 1.7-1.3 4.1-1.9 8-1.9V4.6c-3.9 0-6.3.6-8 1.9zM12 6.5v13.2"/></svg>
+          <span class="cb-label"><span class="lang-ar">التفسير</span><span class="lang-en">Meaning</span></span>
+        </button>
+        <button id="btn-bar-video" class="ghost-btn" aria-label="فيديو التلاوة | Recitation video">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-video"/></svg><span class="cb-label"><span class="lang-ar">فيديو</span><span class="lang-en">Video</span></span>
+        </button>
+        <button id="btn-bar-lang" class="ghost-btn" aria-label="اللغة | Language" aria-haspopup="dialog">
+          <svg class="ic" viewBox="0 0 24 24"><use href="#i-globe"/></svg><span class="cb-label"><span class="lang-ar">اللغة</span><span class="lang-en">Language</span></span>
+        </button>
+        <button id="btn-bar-theme" class="ghost-btn" aria-label="المظهر | Theme">
+          <svg class="ic ic-moon" viewBox="0 0 24 24"><use href="#i-moon"/></svg>
+          <svg class="ic ic-sun" viewBox="0 0 24 24"><use href="#i-sun"/></svg><span class="cb-label cb-light"><span class="lang-ar">نهاري</span><span class="lang-en">Light</span></span><span class="cb-label cb-dark"><span class="lang-ar">ليلي</span><span class="lang-en">Dark</span></span>
+        </button>
+      </span>
+    </div>
+
+    <main id="content-area">
+
+      <!-- Shown while the index and page layout load; a surah opens over it. -->
+      <div id="welcome-screen">
+        <div class="welcome-card">
+          <!-- The icon's own tile, inline: painted with the css, so the page never waits on the image to count as drawn -->
+          <span class="welcome-mark"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="24" fill="#1a6fa3"/></svg><img class="welcome-logo" src="/favicon.svg?v=2026-09-22" alt="" width="180" height="180" fetchpriority="high" /></span>
+          <!-- One h1, not one per language. Both were in the DOM and only one
+               was ever painted, so every page shipped two top-level headings
+               to anything that reads the markup rather than the screen. -->
+          <p class="brand-title"><span class="lang-ar">القرآن العظيم</span><span class="lang-en">The Great Quran</span></p>
+          <!-- Empty until the reader has something to say: a first visit, or a failed load -->
+          <p class="welcome-note"></p>
+          <div class="welcome-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+
+      <div id="reading-area" hidden>
+        <div id="ayahs-container"></div>
+        <div id="reading-nav">
+          <button id="btn-prev-surah" class="nav-btn">
+            <span class="lang-ar">السورة السابقة</span>
+            <span class="lang-en">Previous surah</span>
+          </button>
+          <button id="btn-next-surah" class="nav-btn">
+            <span class="lang-ar">السورة التالية</span>
+            <span class="lang-en">Next surah</span>
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- page turning, where the hand rests rather than tucked in a menu -->
+  <div id="page-nav">
+    <button id="btn-page-prev" data-tip-ar="الصفحة السابقة" data-tip-en="Previous page">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+      <span class="cb-label"><span class="lang-ar">الصفحة السابقة</span><span class="lang-en">Previous page</span></span>
+    </button>
+    <button id="btn-page-next" data-tip-ar="الصفحة التالية" data-tip-en="Next page">
+      <svg class="ic" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>
+      <span class="cb-label"><span class="lang-ar">الصفحة التالية</span><span class="lang-en">Next page</span></span>
+    </button>
+  </div>
+
+  <div id="bookmarks-panel" class="panel" hidden>
+    <div class="panel-header">
+      <h2 class="lang-ar">الصفحات المحفوظة</h2>
+      <h2 class="lang-en">Saved pages</h2>
+      <button id="btn-close-bookmarks" class="ghost-btn">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div id="bookmarks-list"></div>
+    <div class="panel-footer">
+      <button id="btn-clear-bookmarks" class="danger-btn">
+        <span class="lang-ar">حذف كل الصفحات المحفوظة</span>
+        <span class="lang-en">Delete all saved pages</span>
+      </button>
+    </div>
+  </div>
+
+
+  <div id="feedback-panel" class="panel" hidden>
+    <div class="panel-header">
+      <h2 class="lang-ar">الإبلاغ عن مشكلة أو اقتراح</h2>
+      <h2 class="lang-en">Report an issue or suggest</h2>
+      <button id="btn-close-feedback" class="ghost-btn">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-close"/></svg>
+      </button>
+    </div>
+
+    <form id="feedback-form" class="panel-body fb-form" novalidate>
+      <div class="panel-section">
+        <span class="lang-ar">النوع</span>
+        <span class="lang-en">Type</span>
+      </div>
+      <div class="fb-chips" role="group" aria-label="Type">
+        <button type="button" class="fb-chip" data-kind="bug"><span class="lang-ar">مشكلة</span><span class="lang-en">Problem</span></button>
+        <button type="button" class="fb-chip" data-kind="suggestion"><span class="lang-ar">اقتراح</span><span class="lang-en">Suggestion</span></button>
+        <button type="button" class="fb-chip" data-kind="feature"><span class="lang-ar">طلب ميزة جديدة</span><span class="lang-en">New feature request</span></button>
+        <button type="button" class="fb-chip" data-kind="other"><span class="lang-ar">أخرى</span><span class="lang-en">Other</span></button>
+      </div>
+
+      <div id="fb-severity">
+        <div class="panel-section">
+          <span class="lang-ar">مدى تأثير المشكلة (اختياري)</span>
+          <span class="lang-en">How much does it affect you? (optional)</span>
+        </div>
+        <div class="fb-chips" role="group" aria-label="Severity">
+          <button type="button" class="fb-chip" data-severity=""><span class="lang-ar">غير متأكد</span><span class="lang-en">Not sure</span></button>
+          <button type="button" class="fb-chip" data-severity="low"><span class="lang-ar">بسيطة</span><span class="lang-en">Low</span></button>
+          <button type="button" class="fb-chip" data-severity="medium"><span class="lang-ar">متوسطة</span><span class="lang-en">Medium</span></button>
+          <button type="button" class="fb-chip" data-severity="high"><span class="lang-ar">كبيرة</span><span class="lang-en">High</span></button>
+        </div>
+      </div>
+
+      <label class="panel-section" for="fb-message">
+        <span class="lang-ar">الرسالة</span>
+        <span class="lang-en">Message</span>
+      </label>
+      <textarea id="fb-message" class="fb-field" rows="6" maxlength="4000" dir="auto"
+                data-ph-ar="اكتب ما حدث أو ما تقترحه…" data-ph-en="Describe what happened or what you suggest…"></textarea>
+
+      <label class="panel-section" for="fb-email">
+        <span class="lang-ar">بريدك للرد (اختياري)</span>
+        <span class="lang-en">Your email for a reply (optional)</span>
+      </label>
+      <input id="fb-email" class="fb-field" type="email" maxlength="254" dir="ltr" autocomplete="email"
+             placeholder="name@example.com" />
+
+      <p class="hints fb-note">
+        <span class="lang-ar">يُرسل مع رسالتك: اللغة، والمظهر، والقارئ، وحجم الشاشة، ونوع المتصفح، وآخر صفحة قرأتها.</span>
+        <span class="lang-en">Sent with your message: language, theme, reciter, screen size, browser, and the last page you read.</span>
+      </p>
+      <p id="fb-status" class="fb-status" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="panel-footer">
+      <button id="fb-send" class="primary-btn" type="submit" form="feedback-form">
+        <span class="lang-ar">إرسال</span>
+        <span class="lang-en">Send</span>
+      </button>
+    </div>
+  </div>
+
+
+  <!-- The site's MCP server, for AI assistants: its address, and how each adds it -->
+  <div id="ai-panel" class="panel" hidden>
+    <div class="panel-header">
+      <h2 class="lang-ar">استخدمه مع الذكاء الاصطناعي</h2>
+      <h2 class="lang-en">Use with AI</h2>
+      <button id="btn-close-ai" class="ghost-btn" aria-label="Close">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-close"/></svg>
+      </button>
+    </div>
+
+    <div class="panel-body">
+      <p class="hints ai-intro">
+        <span class="lang-ar">اسأل Claude وChatGPT وغيرهما من المساعدين عن القرآن، فيجيبون من هذا الموقع: نص المصحف والترجمات والتفسير والتلاوات، مع روابط إليه.</span>
+        <span class="lang-en">Ask Claude, ChatGPT and other AI assistants about the Quran, and they answer from this site: the mushaf text, translations, tafsir and recitations, with links back here.</span>
+      </p>
+
+      <div class="panel-section">
+        <span class="lang-ar">عنوان الخادم</span>
+        <span class="lang-en">Server address</span>
+      </div>
+      <div class="ai-copy">
+        <input id="ai-url" class="fb-field" type="text" value="https://readqurantoday.com/mcp" dir="ltr" readonly aria-label="MCP server address" />
+        <button id="btn-ai-copy" class="primary-btn" type="button"><span class="lang-ar">نسخ</span><span class="lang-en">Copy</span></button>
+      </div>
+
+      <div class="panel-section">
+        <span class="lang-ar">طريقة الإضافة</span>
+        <span class="lang-en">How to add it</span>
+      </div>
+      <ul class="hints ai-steps">
+        <li><span class="lang-ar"><b>Claude</b>: الإعدادات ← الموصلات ← إضافة موصل مخصص، ثم الصق العنوان</span><span class="lang-en"><b>Claude</b>: Settings → Connectors → Add custom connector, then paste the address</span></li>
+        <li><span class="lang-ar"><b>ChatGPT</b>: الإعدادات ← التطبيقات، فعّل وضع المطوّر، ثم أنشئ تطبيقًا بهذا العنوان</span><span class="lang-en"><b>ChatGPT</b>: Settings → Apps, turn on developer mode, then create an app with the address</span></li>
+        <li><span class="lang-ar"><b>Grok</b>: ‏grok.com/connectors ← New connector ← Custom، ثم الصق العنوان</span><span class="lang-en"><b>Grok</b>: grok.com/connectors → New connector → Custom, then paste the address</span></li>
+        <li><span class="lang-ar"><b>VS Code</b> و<b>Cursor</b>: بنقرة واحدة</span><span class="lang-en"><b>VS Code</b> and <b>Cursor</b>: in one click</span>
+          <span class="ai-apps">
+            <a class="icon-badge" href="vscode:mcp/install?%7B%22name%22%3A%22read-quran-today%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Freadqurantoday.com%2Fmcp%22%7D" data-umami-event="ai-vscode"><span class="ib-text">VS Code</span></a>
+            <a class="icon-badge" href="cursor://anysphere.cursor-deeplink/mcp/install?name=read-quran-today&amp;config=eyJ1cmwiOiJodHRwczovL3JlYWRxdXJhbnRvZGF5LmNvbS9tY3AifQ==" data-umami-event="ai-cursor"><span class="ib-text">Cursor</span></a>
+          </span>
+        </li>
+        <li><span class="lang-ar"><b>Claude Code</b> أو <b>Gemini CLI</b>، في الطرفية:</span><span class="lang-en"><b>Claude Code</b> or <b>Gemini CLI</b>, in a terminal:</span>
+          <code class="ai-cmd" dir="ltr">claude mcp add --transport http read-quran-today https://readqurantoday.com/mcp</code>
+          <code class="ai-cmd" dir="ltr">gemini extensions install https://github.com/ahmad-anbarje/read-quran-today-gemini</code>
+        </li>
+      </ul>
+
+      <p class="hints fb-note">
+        <span class="lang-ar">مجاني، دون تسجيل دخول. التفاصيل على <a href="https://github.com/ahmad-anbarje/Quran-On-Web#for-developers-and-ai-assistants" rel="noopener" target="_blank">GitHub</a>.</span>
+        <span class="lang-en">Free, with no sign-in. The details are on <a href="https://github.com/ahmad-anbarje/Quran-On-Web#for-developers-and-ai-assistants" rel="noopener" target="_blank">GitHub</a>.</span>
+      </p>
+    </div>
+  </div>
+
+  <div id="help-panel" class="panel" hidden>
+    <div class="panel-header">
+      <h2 class="lang-ar">المفاتيح والإيماءات</h2>
+      <h2 class="lang-en">Keys &amp; gestures</h2>
+      <button id="btn-close-help" class="ghost-btn">
+        <svg class="ic" viewBox="0 0 24 24"><use href="#i-close"/></svg>
+      </button>
+    </div>
+
+    <div class="panel-body">
+      <div class="panel-section">
+        <span class="lang-ar">لوحة المفاتيح</span>
+        <span class="lang-en">Keyboard</span>
+      </div>
+      <dl class="keys">
+        <dt><kbd class="k-pages">↓</kbd><kbd class="k-spread">←</kbd><kbd>Page Down</kbd></dt>
+        <dd><span class="lang-ar">الصفحة التالية</span><span class="lang-en">Next page</span></dd>
+        <dt><kbd class="k-pages">↑</kbd><kbd class="k-spread">→</kbd><kbd>Page Up</kbd></dt>
+        <dd><span class="lang-ar">الصفحة السابقة</span><span class="lang-en">Previous page</span></dd>
+        <dt><kbd>+</kbd><kbd>−</kbd></dt>
+        <dd><span class="lang-ar">خط أكبر وأصغر، بخطوة ١٠٪ (في وضع الصفحة الواحدة)</span><span class="lang-en">Larger and smaller text, 10% a step (one-page mode)</span></dd>
+        <dt><kbd>0</kbd></dt>
+        <dd><span class="lang-ar">العودة إلى الحجم الطبيعي (١٠٠٪)</span><span class="lang-en">Back to normal size (100%)</span></dd>
+        <dt><kbd>Space</kbd></dt>
+        <dd><span class="lang-ar">تشغيل التلاوة وإيقافها، بعد فتح المشغّل</span><span class="lang-en">Play or pause the recitation, once the player is open</span></dd>
+        <dt class="fs-key"><kbd>F</kbd></dt>
+        <dd class="fs-key"><span class="lang-ar">ملء الشاشة والخروج منه</span><span class="lang-en">Full screen, on and off</span></dd>
+        <dt><kbd>Esc</kbd></dt>
+        <dd><span class="lang-ar">إغلاق اللوحات، والخروج من التكبير</span><span class="lang-en">Close panels, and leave the magnifier</span></dd>
+      </dl>
+
+      <div class="panel-section">
+        <span class="lang-ar">بالفأرة</span>
+        <span class="lang-en">With the mouse</span>
+      </div>
+      <ul class="hints">
+        <li><span class="lang-ar">في وضع الصفحة الواحدة: اسحب الهامش بجانب الصفحة لتمريرها، ويستمر بالانزلاق عند الإفلات</span>
+            <span class="lang-en">In one-page mode: drag the margin beside the page to scroll — it glides on when you let go</span></li>
+        <li><span class="lang-ar">في وضع الصفحتين: أدر عجلة الفأرة للتكبير عند المؤشر، أو اسحب شريط التكبير في الزاوية، واسحب الصفحة للتنقل، و<kbd>0</kbd> للعودة</span>
+            <span class="lang-en">In two-page mode: roll the wheel to magnify where the pointer is, or drag the zoom slider in the corner; drag the page to look around, <kbd>0</kbd> to go back</span></li>
+        <li><span class="lang-ar">انقر الصفحة لإغلاق فهرس السور</span>
+            <span class="lang-en">Click the page to close the surah index</span></li>
+        <li><span class="lang-ar">انقر الشريط في زاوية الصفحة لحفظها</span>
+            <span class="lang-en">Click the ribbon in a page's corner to bookmark it</span></li>
+      </ul>
+
+      <div class="panel-section">
+        <span class="lang-ar">طرق العرض</span>
+        <span class="lang-en">Reading modes</span>
+      </div>
+      <ul class="hints">
+        <li><span class="lang-ar"><b>صفحة واحدة</b> — صفحة تلو الأخرى، كما هي مطبوعة</span>
+            <span class="lang-en"><b>One page</b> — one sheet after another, as printed</span></li>
+        <li><span class="lang-ar"><b>صفحتان</b> — صفحتان متجاورتان كالمصحف المفتوح</span>
+            <span class="lang-en"><b>Two pages</b> — facing pages, as the mushaf falls open</span></li>
+      </ul>
+
+      <div class="panel-section">
+        <span class="lang-ar">ما هو محفوظ في متصفحك</span>
+        <span class="lang-en">What this browser stores</span>
+      </div>
+      <ul class="hints">
+        <li><span class="lang-ar">الصفحات المحفوظة، وآخر موضع قراءة</span>
+            <span class="lang-en">Your saved pages, and where you left off</span></li>
+        <li><span class="lang-ar">حجم الخط وسماكته، والسطوع، وطريقة العرض واللغة</span>
+            <span class="lang-en">Text size and weight, brightness, reading mode and language</span></li>
+      </ul>
+
+      <div class="panel-section">
+        <span class="lang-ar">ما يُحصى عن الزيارة</span>
+        <span class="lang-en">What is counted</span>
+      </div>
+      <ul class="hints">
+        <li><span class="lang-ar">إحصاء بسيط يعمل على خادم هذا الموقع نفسه: الصفحة المفتوحة، والسورة، وطريقة العرض، والبلد، ومقاس الشاشة</span>
+            <span class="lang-en">A simple count, on this site's own server: the page opened, the surah, the reading mode, the country and the screen size</span></li>
+        <li><span class="lang-ar">بلا كوكيز، وبلا بصمة للمتصفح، ولا شيء يغادر خادم هذا الموقع</span>
+            <span class="lang-en">No cookies, no browser fingerprinting, and nothing leaves this site's own server</span></li>
+      </ul>
+      <button id="btn-tajweed-off" class="tj-off"><span class="lang-ar">إيقاف الألوان</span><span class="lang-en">Turn the colours off</span></button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-clear-data" class="danger-btn">
+        <span class="lang-ar">حذف كل ما سبق</span>
+        <span class="lang-en">Delete all of the above</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="overlay" hidden></div>
+
+  <!-- Offered to Android browsers only (appcard.js): over the foot of the page, never in front of it -->
+  <div id="app-card" role="dialog" aria-labelledby="ac-title" hidden>
+    <span class="ac-grip" aria-hidden="true"></span>
+    <div class="ac-head">
+      <img class="ac-icon" src="/favicon.svg?v=2026-09-22" alt="" width="60" height="60" loading="lazy" />
+      <div>
+        <p class="ac-title" id="ac-title"><span class="lang-ar">تطبيق القرآن العظيم</span><span class="lang-en">The Great Quran app</span></p>
+        <p class="ac-note"><span class="lang-ar">مصحف المدينة على هاتفك</span><span class="lang-en">The Madinah Mushaf on your phone</span></p>
+      </div>
+    </div>
+    <ul class="ac-perks">
+      <li><svg class="ic" viewBox="0 0 24 24"><use href="#i-offline"/></svg><span class="lang-ar">بلا إنترنت</span><span class="lang-en">Offline</span></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><use href="#i-listen"/></svg><span class="lang-ar">مع التلاوة</span><span class="lang-en">Recitation</span></li>
+      <li><svg class="ic" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg><span class="lang-ar">حفظ الصفحات</span><span class="lang-en">Saved pages</span></li>
+    </ul>
+    <a class="ac-get" href="https://play.google.com/store/apps/details?id=com.readqurantoday.quran&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dapp_card" rel="noopener"><img class="lang-ar" src="/badges/google-play-ar.png" alt="احصل عليه من Google Play" width="646" height="250" /><img class="lang-en" src="/badges/google-play-en.png" alt="Get it on Google Play" width="646" height="250" /></a>
+    <button class="ac-skip" type="button"><span class="lang-ar">المتابعة على الموقع</span><span class="lang-en">Continue on the website</span></button>
+  </div>
+
+  <script defer src="/js/dom.min.js?v=1c501dfb04"></script>
+  <script defer src="/js/i18n.min.js?v=529e2cbaf1"></script>
+  <script defer src="/js/mushaf.min.js?v=c6f26b763e"></script>
+  <script defer src="/js/timing.min.js?v=4c8ac3dcc3"></script>
+  <script defer src="/js/wordtip.min.js?v=859795c314"></script>
+  <script defer src="/js/player-markup.min.js?v=46453453db"></script>
+  <script defer src="/js/recite.min.js?v=5303483a8e"></script>
+  <!-- The meaning window, fetched by recite.js the first time it is opened -->
+  <!-- Copying and sharing ayahs, fetched by the meaning window the first time it is asked for -->
+  <template id="meaning-script" data-src="/js/tafsir.min.js?v=41477efddf"></template>
+  <script defer src="/js/ayahs.min.js?v=3b7e12dcaa"></script>
+  <script defer src="/js/listen.min.js?v=f7a433cbb4"></script>
+  <script defer src="/js/pager.min.js?v=73fed4459e"></script>
+  <script defer src="/js/offline.min.js?v=946ef23f48"></script>
+  <script defer src="/js/leaves.min.js?v=ed29c02f2b"></script>
+  <script defer src="/js/zoom.min.js?v=781eb67b81"></script>
+  <script defer src="/js/report.min.js?v=7ebe6108f6"></script>
+  <script defer src="/js/search.min.js?v=3b23d0b112"></script>
+  <script defer src="/js/reads.min.js?v=3f610673a8"></script>
+  <script defer src="/js/app.min.js?v=4f7fa9f2a1"></script>
+  <script defer src="/js/appcard.min.js?v=0795da197f"></script>
+  <article class="sr-only" lang="hi" dir="ltr">
+    <h1>सूरह अल-आराफ़</h1>
+    <p>206 आयतें · मदीना मुसहफ़ के पृष्ठ 151–176</p>
+    <p><a href="/surah/7/" hreflang="ar" lang="ar">سورة الأعراف</a></p>
+    <p>सूरह अल-आराफ़ का हिंदी अनुवाद, अनुवादक: अज़ीज़ुल हक़ उमरी।</p>
+    <p>1. अलिफ़, लाम, मीम, साद।</p>
+    <p>2. यह एक पुस्तक है, जो आपकी ओर उतारी गई है। अतः (ऐ नबी!) आपके सीने में इससे कोई तंगी न हो। ताकि आप इसके द्वारा (लोगों को) सावधान करें और (यह) ईमान वालों के लिए उपदेश है।</p>
+    <p>3. (ऐ लोगो!) जो कुछ तुम्हारे पालनहार की ओर से तुम्हारी ओर उतारा गया है, उसका अनुसरण करो और उसके सिवा दूसरे सहायकों के पीछे न चलो। तुम बहुत ही कम उपदेश ग्रहण करते हो।</p>
+    <p>4. कितनी ही बस्तियाँ हैं, जिन्हें हमने विनष्ट कर दिया। तो उनपर हमारा प्रकोप रातों-रात आया या जब वे दोपहर में विश्राम करने वाले थे।</p>
+    <p>5. फिर जब उनपर हमारा प्रकोप आ पड़ा, तो उनकी पुकार यह कहने के सिवा कुछ नहीं थी : निश्चय हम ही अत्याचारी थे।</p>
+    <p>6. तो निश्चय हम उन लोगों से अवश्य पूछेंगे, जिनके पास रसूल भेजे गए तथा निश्चय हम रसूलों से (भी) ज़रूर पूछेंगे।</p>
+    <p>7. फिर निश्चय हम पूरी जानकारी के साथ उनके सामने सब कुछ बयान कर देंगे और हम कहीं अनुपस्थित नहीं थे।</p>
+    <p>8. तथा उस दिन (कर्मों का) वज़न न्याय के साथ होगा। फिर जिसके पलड़े भारी हो गए, तो वही लोग सफल होने वाले हैं।</p>
+    <p>9. और जिसके पलड़े हल्के हो गए, तो यही वे लोग हैं जिन्होंने अपने आपको घाटे में डाला, क्योंकि वे हमारी आयतों के साथ अन्याय करते थे।</p>
+    <p>10. तथा निःसंदेह हमने तुम्हें धरती में बसा दिया और उसमें तुम्हारे लिए जीवन के संसाधन बनाए। तुम बहुत कम शुक्र करते हो।</p>
+    <p>11. और निःसंदेह हमने तुम्हें पैदा किया, फिर तुम्हारा रूप बनाया, फिर फ़रिश्तों से कहा कि आदम को सजदा करो। तो उन्होंने सजदा किया, सिवाय इबलीस के। वह सदजा करने वालों में से न हुआ।</p>
+    <p>12. (अल्लाह ने) कहा : जब मैंने तुझे आदेश दिया था तो तुझे किस बात ने सजदा करने से रोका? उसने कहा : मैं उससे अच्छा हूँ। तूने मुझे आग से पैदा किया है और तूने उसे मिट्टी से बनाया है।</p>
+    <p>13. (अल्लाह ने) कहा : फिर इस (जन्नत) से उतर जा। क्योंकि तेरे लिए यह न होगा कि तू इसमें घमंड करे। सो निकल जा। निश्चय ही तू अपमानित होने वालों में से है।</p>
+    <p>14. (इबलीस ने) कहा : मुझे उस दिन तक मोहलत दे, जब वे उठाए जाएँगे।</p>
+    <p>15. (अल्लाह ने) कहा : निःसंदेह तू मोहलत दिए जाने वालों में से है।</p>
+    <p>16. उसने कहा : फिर इस कारण कि तूने मुझे गुमराह किया है, मैं निश्चय उनके लिए तेरे सीधे मार्ग पर अवश्य बैठूँगा।</p>
+    <p>17. फिर मैं उनके पास उनके आगे से, उनके पीछे से, उनके दाएँ से और उनके बाएँ से आऊँगा। और तू उनमें से अधिकतर लोगों को शुक्र करने वाला नहीं पाएगा।</p>
+    <p>18. (अल्लाह ने) कहा : यहाँ से निंदित धिक्कारा हुआ निकल जा। निःसंदेह उनमें से जो तेरे पीछे चलेगा, मैं निश्चय ही तुम सब से नरक को अवश्य भर दूँगा।</p>
+    <p>19. और ऐ आदम! तुम और तुम्हारी पत्नी इस जन्नत में रहो। अतः दोनों जहाँ से चाहो, खाओ और इस पेड़ के पास मत जाना कि दोनों अत्याचारियों में से हो जाओगे।</p>
+    <p>20. फिर शैतान ने उन दोनों के हृदय में वसवसा डाला। ताकि उनके लिए प्रकट कर दे जो कुछ उनके गुप्तांगों में से उनसे छिपाया गया था, और उसने कहा : तुम दोनों के पालनहार ने तुम्हें इस पेड़ से केवल इसलिए मना किया है कि कहीं तुम दोनों फ़रिश्ते न बन जाओ, अथवा हमेशा रहने वालों में से न हो जाओ।</p>
+    <p>21. तथा उसने उन दोनों से क़सम खाकर कहा : निःसंदेह मैं तुम दोनों का निश्चित रूप से हितैषी हूँ।</p>
+    <p>22. चुनाँचे उसने उन दोनों को धोखे से नीचे उतार लिया। फिर जब उन दोनों ने उस वृक्ष को चखा, तो उनके लिए उनके गुप्तांग प्रकट हो गए और दोनों अपने आपपर जन्नत के पत्ते चिपकाने लगे। और उन दोनों को उनके पालनहार ने आवाज़ दी : क्या मैंने तुम दोनों को इस वृक्ष से रोका नहीं था और तुम दोनों से नहीं कहा था कि निःसंदेह शैतान तुम दोनों का खुला शत्रु है?</p>
+    <p>23. दोनों ने कहा : ऐ हमारे पालनहार! हमने अपने आपपर अत्याचार किया है। और यदि तूने हमें क्षमा न किया तथा हमपर दया न की, तो निश्चय हम अवश्य घाटा उठाने वालों में से हो जाएँगे।</p>
+    <p>24. (अल्लाह ने) कहा : उतर जाओ। तुम एक-दूसरे के शत्रु हो और तुम्हारे लिए धरती में एक अवधि तक रहने का स्थान और कुछ जीवन-सामग्री है।</p>
+    <p>25. उसने कहा : तुम उसी में जीवित रहोगे और उसी में मरोगे और उसी से निकाले जाओगे।</p>
+    <p>26. ऐ आदम की संतान! निश्चय हमने तुमपर वस्त्र उतारा है, जो तुम्हारे गुप्तांगों को छिपाता है और शोभा भी है। और तक़वा (अल्लाह की आज्ञाकारिता) का वस्त्र सबसे अच्छा है। यह अल्लाह की निशानियों में से है, ताकि वे उपदेश ग्रहण करें।</p>
+    <p>27. ऐ आदम की संतान! ऐसा न हो कि शैतान तुम्हें लुभाए, जैसे उसने तुम्हारे माता-पिता को जन्नत से निकाल दिया; वह दोनों के वस्त्र उतारता था, ताकि दोनों को उनके गुप्तांग दिखाए। निःसंदेह वह तथा उसकी जाति, तुम्हें वहाँ से देखते हैं, जहाँ से तुम उन्हें नहीं देखते। निःसंदेह हमने शैतानों को उन लोगों का मित्र बनाया है, जो ईमान नहीं रखते।</p>
+    <p>28. तथा जब वे कोई निर्लज्जता का काम करते हैं, तो कहते हैं कि हमने अपने पूर्वजों को कि इसी (रीति) पर पाया तथा अल्लाह ने हमें इसका आदेश दिया है। (ऐ नबी!) आप उनसे कह दें : निःसंदेह अल्लाह निर्लज्जता का आदेश नहीं देता। क्या तुम अल्लाह पर ऐसी बात का आरोप धरते हो, जो तुम नहीं जानते?</p>
+    <p>29. आप कह दें : मेरे पालनहार ने न्याय का आदेश दिया है। तथा प्रत्येक नमाज़ के समय अपने चेहरे को सीधा रखो, और उसके लिए धर्म को विशुद्ध करते हुए उसे पुकारो। जिस तरह उसने तुम्हें पहली बार पैदा किया, उसी तरह वह तुम्हें दोबारा पैदा करेगा।</p>
+    <p>30. एक समूह का उसने मार्गदर्शन किया और एक समूह पर गुमराही सिद्ध हो गई। निःसंदेह उन्होंने अल्लाह को छोड़कर शैतानों को दोस्त बना लिया और समझते हैं कि निश्चय वे सीधे मार्ग पर हैं।</p>
+    <p>31. ऐ आदम की संतान! प्रत्येक नमाज़ के समय अपनी शोभा धारण करो। तथा खाओ और पियो और हद से आगे न बढ़ो। निःसंदेह वह हद से आगे बढ़ने वालों से प्रेम नहीं करता।</p>
+    <p>32. (ऐ नबी!) कह दें : किसने अल्लाह की उस शोभा को, जिसे उसने अपने बंदों के लिए पैदा किया है तथा खाने-पीने की पवित्र चीज़ों को हराम किया है? आप कह दें : ये चीज़ें सांसारिक जीवन में (भी) ईमान वालों के लिए हैं, जबकि क़ियामत के दिन केवल उन्हीं के लिए विशिष्ट होंगी। इसी तरह, हम निशानियों को उन लोगों के लिए खोल-खोलकर बयान करते हैं, जो जानते हैं।</p>
+    <p>33. (ऐ नबी!) आप कह दें कि मेरे पालनहार ने तो केवल खुले एवं छिपे अश्लील कर्मों को तथा पाप एवं नाहक़ अत्याचार को हराम किया है, तथा इस बात को कि तुम उसे अल्लाह का साझी बनाओ, जिस (के साझी होने) का कोई प्रमाण उसने नहीं उतारा है तथा यह कि तुम अल्लाह पर ऐसी बात कहो, जो तुम नहीं जानते।</p>
+    <p>34. प्रत्येक समुदाय का एक निर्धारित समय है। फिर जब उनका नियत समय आ जाता है, तो वे एक घड़ी न पीछे होते हैं और न आगे होते हैं।</p>
+    <p>35. ऐ आदम की संतान! जब तुम्हारे पास तुम्हीं में से रसूल आएँ, जो तुम्हें मेरी आयतें सुनाएँ, तो जो कोई डरा और अपना सुधार कर लिया, तो उनके लिए न तो कोई भय होगा और न वे शोक करेंगे।</p>
+    <p>36. तथा जिन लोगों ने हमारी आयतों को झुठलाया और उन्हें मानने से अभिमान किया, वही लोग आग (जहन्नम) वाले हैं, वे उसमें हमेशा रहने वाले हैं।</p>
+    <p>37. फिर उससे बड़ा अत्याचारी कौन है, जो अल्लाह पर झूठा आरोप लगाए या उसकी आयतों को झुठलाए? ये वही लोग हैं, जिन्हें लिखे हुए में से उनका हिस्सा मिलता रहेगा। यहाँ तक कि जब उनके पास हमारे भेजे हुए (फ़रिश्ते) उनका प्राण निकालने के लिए आएँगे, तो कहेंगे : कहाँ हैं वे जिन्हें तुम अल्लाह को छोड़कर पुकारते थे? वे कहेंगे : वे हमसे गुम हो गए। तथा वे अपने ख़िलाफ़ गवाही देंगे कि वे वास्तव में काफ़िर थे।</p>
+    <p>38. वह कहेगा : उन समूहों के साथ जो जिन्नों और इनसानों में से तुमसे पहले गुज़र चुके हैं, आग में प्रवेश कर जाओ। जब भी कोई समूह प्रवेश करेगा, तो अपने साथ वाले समूह को लानत करेगा। यहाँ तक कि जब उसमें सभी एकत्र हो जाएँगे, तो उनमें से बाद में आने वाले लोग पहले आने वाले लोगों के बारे में कहेंगे : ऐ हमारे पालनहार! इन लोगों ने हमें गुमराह किया था। अतः इन्हें आग की दुगनी यातना दे! अल्लाह कहेगा : सभी के लिए दुगनी यातना है, परंतु तुम नहीं जानते।</p>
+    <p>39. तथा उनमें से पहला समूह अपने बाद के समूह से कहेगा : फिर तुम्हें हमपर कोई श्रेष्ठता नहीं है। अतः जो कुछ तुम कमाया करते थे उसके बदले में यातना का स्वाद चखो।</p>
+    <p>40. निःसंदेह जिन लोगों ने हमारी आयतों को झुठलाया और उन्हें स्वीकार करने से अहंकार किया, उनके लिए न आकाश के द्वार खोले जाएँगे और न वे जन्नत में प्रवेश करेंगे, यहाँ तक कि ऊँट सुई के नाके में प्रवेश कर जाए और हम अपराधियों को इसी प्रकार बदला देते हैं।</p>
+    <p>41. उनके लिए जहन्नम ही का बिछौना और उनके ऊपर का ओढ़ना होगा और हम अत्याचारियों को इसी तरह बदला देते हैं।</p>
+    <p>42. और जो लोग ईमान लाए और उन्होंने नेक काम किए, हम किसी पर उसके सामर्थ्य से बढ़कर भार नहीं डालते, वही लोग जन्नत वाले हैं, वे उसमें हमेशा रहने वाले हैं।</p>
+    <p>43. तथा उनके सीनों में जो भी द्वेष होगा, हम उसे निकाल देंगे। उनके नीचे से नहरें बहती होंगी। तथा वे कहेंगे : सब प्रशंसा उस अल्लाह के लिए है, जिसने इसके लिए हमारा मार्गदर्शन किया। और यदि अल्लाह हमारा मार्गदर्शन न किया होता, तो हम कभी भी मार्ग न पाते। निश्चय ही हमारे पालनहार के रसूल सत्य लेकर आए। तथा उन्हें पुकार कर कहा जाएगा : यही वह जन्नत है, जिसके वारिस तुम उसके कारण बनाए गए हो, जो तुम किया करते थे।</p>
+    <p>44. तथा स्वर्गवासी नरकवासियों को पुकारकर कहेंगे कि हमें, हमारे पालनहार ने जो वचन दिया था, उसे हमने सच पाया, तो क्या तुम्हारे पानलहार ने तुम्हें जो वचन दिया था, उसे तुमने सच पाया? वे कहेंगे कि हाँ! फिर उनके बीच एक पुकारने वाला पुकारेगा कि अत्याचारियों पर अल्लाह की लानत है।</p>
+    <p>45. जो अल्लाह के मार्ग से रोकते हैं और उसमें टेढ़ापन ढूँढ़ते हैं तथा वे आख़िरत का इनकार करने वाले हैं।</p>
+    <p>46. और दोनों के बीच एक परदा होगा। और उसकी ऊँचाइयों (आराफ़) पर कुछ आदमी होंगे, जो सभी को उनके लक्षणों से पहचानें गे। और वे जन्नत वालों को पुकारकर कहेंगे : तुमपर सलाम हो। वे उसमें दाखिल न हुए होंगे, जबकि उसकी आशा रखते होंगे।</p>
+    <p>47. और जब उनकी आँखें जहन्नम वालों की ओर फेरी जाएँगी, तो कहेंगे : ऐ हमारे पालनहार! हमें अत्याचारी लोगों में सम्मिलित न करना।</p>
+    <p>48. तथा आराफ़ (ऊँचाइयों) वाले कुछ लोगों को पुकारेंगे, जिन्हें वे उनके लक्षणों से पहचानते होंगे, कहेंगे : तुम्हारे काम न तुम्हारे जत्थे आए और न जो तुम बड़े बनते थे।</p>
+    <p>49. (और अल्लाह काफ़िरों को फटकारते हुए कहेगा :) क्या ये वही लोग हैं, जिनके बारे में तुमने क़सम खाई थी कि अल्लाह उन्हें कोई दया प्रदान नहीं करेगा? (तथा अल्लाह मोमिनों से कहेगा :) जन्नत में प्रवेश कर जाओ। न तुम्हें कोई डर है और न तुम्हें शोक होगा।</p>
+    <p>50. तथा जहन्नम वाले जन्नत वालों को पुकारेंगे कि हमपर कुछ पानी डाल दो, या उसमें से कुछ जो अल्लाह ने तुम्हें प्रदान किया है। वे कहेंगे : निःसंदेह अल्लाह ने ये दोनों चीज़ें काफ़िरों पर हराम कर दी हैं।</p>
+    <p>51. जिन्होंने अपने धर्म को तमाशा और खेल बना लिया तथा उन्हें सांसारिक जीवन ने धोखे में डाल रखा था। अतः आज हम उन्हें वैसे ही भुला देंगे, जैसे वे आज के दिन की मुलाकात को भूल गए और जैसे वे हमारे प्रमाणों का इनकार किया करते थे।</p>
+    <p>52. निःसंदेह हम उनके पास एक ऐसी पुस्तक लाए हैं, जिसे हमने ज्ञान के आधार पर सविस्तार बयान कर दिया है, उन लोगों के लिए मार्गदर्शन और दया बनाकर, जो ईमान रखते हैं।</p>
+    <p>53. वे इसके परिणाम के सिवा किस चीज़ की प्रतीक्षा कर रहे हैं? जिस दिन इसका परिणाम आ पहुँचेगा, तो वे लोग, जिन्होंने इससे पहले इसे भुला दिया था, कहेंगे कि निश्चय हमारे पालनहार के रसूल सच लेकर आए। तो क्या हमारे लिए कोई सिफ़ारिशी हैं कि वे हमारे लिए सिफ़ारिश करें? या हमें वापस भेज दिया जाए, तो जो कुछ हम करते थे उसके विपरीत कार्य करें? निःसंदेह उन्होंने स्वयं को घाटे में डाल दिया और उनसे वह गुम हो गया, जो वे झूठ गढ़ा करते थे।</p>
+    <p>54. निःसंदेह तुम्हारा पालनहार वह अल्लाह है, जिसने आकाशों तथा धरती को छह दिनों में बनाया। फिर अर्श (सिंहासन) पर बुलंद हुआ। वह रात से दिन को ढाँप देता है, जो उसके पीछे दौड़ता हुआ चला आता है। तथा सूर्य और चाँद और तारे (बनाए), इस हाल में कि वे उसके आदेश के अधीन किए हुए हैं। सुन लो! सृष्टि करना और आदेश देना उसी का काम है। बहुत बरकत वाला है अल्लाह, जो सारे संसारों का पालनहार है।</p>
+    <p>55. तुम अपने पालनहर को गिड़गिड़ाकर और चुपके-चुपके पुकारो। निःसंदेह वह हद से बढ़ने वालों से प्रेम नहीं करता।</p>
+    <p>56. तथा धरती में उसके सुधार के पश्चात् बिगाड़ न पैदा करो, और उसे भय और लोभ के साथ पुकारो। निःसंदेह अल्लाह की दया अच्छे कर्म करने वालों के क़रीब है।</p>
+    <p>57. और वही है, जो अपनी दया (वर्षा) से पहले हवाओं को (वर्षा) की शुभ सूचना देने के लिए भेजता है। यहाँ तक कि जब वे भारी बादल उठाती हैं, तो हम उसे एक मृत शहर की ओर ले जाते हैं। फिर हम उससे पानी उतारते हैं, फिर उसके साथ सभी प्रकार के कुछ फल पैदा करते हैं। इसी तरह हम मरे हुए लोगों को निकालेंगे। ताकि तुम उपदेश ग्रहण करो।</p>
+    <p>58. और अच्छी भूमि के पौधे उसके रब के आदेश से (भरपूर) निकलते हैं, और जो (भूमि) ख़राब है उससे आधी-अधूरी पैदावार के सिवा कुछ नहीं निकलता। इसी प्रकार हम निशानियों को उन लोगों के लिए फेर-फेरकर बयान करते हैं, जो शुक्र अदा करते हैं।</p>
+    <p>59. निःसंदेह हमने नूह़ को उसकी जाति की ओर भेजा, तो उसने कहा : ऐ मेरी जाति के लोगो! अल्लाह की इबादत करो। उसके सिवा तुम्हारा कोई पूज्य नहीं। निःसंदेह मैं तुमपर एक बड़े दिन की यातना से डरता हूँ।</p>
+    <p>60. उसकी जाति के प्रमुखों ने कहा : निःसंदेह हम निश्चय तुझे खुली गुमराही में देख रहे हैं।</p>
+    <p>61. उसने कहा : ऐ मेरी जाति के लोगो! मुझमें कोई गुमराही नहीं है, बल्कि मैं सारे संसारों के पालनहार की ओर से एक रसूल हूँ।</p>
+    <p>62. मैं तुम्हें अपने पालनहार के संदेश पहुँचाता हूँ और तुम्हारी भलाई चाहता हूँ और अल्लाह की ओर से वे बातें जानता हूँ, जो तुम नहीं जानते।</p>
+    <p>63. क्या तुम्हें इस पार आश्चर्य हुआ कि तुम्हारे पास तुम्हारे पालनहार की ओर से तुम्हीं में से एक आदमी पर नसीहत आई, ताकि वह तुम्हें डराए और ताकि तुम बच जाओ और ताकि तुमपर दया की जाए?</p>
+    <p>64. फिर उन्होंने उसे झुठला दिया, तो हमने उसे और उन लोगों को, जो नाव में उसके साथ थे, बचा लिया और उन लोगों को डुबो दिया, जिन्होंने हमारी आयतों को झुठलाया। निश्चय ही वे अंधे लोग थे।</p>
+    <p>65. और 'आद' (जाति) की ओर उनके भाई हूद को (भेजा)। उसने कहा : ऐ मेरी जाति के लोगो! अल्लाह की इबादत करो। उसके सिवा तुम्हारा कोई पूज्य नहीं। तो क्या तुम नहीं डरते?</p>
+    <p>66. उसकी जाति में से उन सरदारों ने, जिन्होंने कुफ़्र किया, कहा : निःसंदेह हम निश्चय तुझे एक प्रकार की मूर्खता में (पीड़ित) देख रहे हैं और निःसंदेह हम निश्चय तुझे झूठे लोगों में से समझते हैं।</p>
+    <p>67. उसने कहा : ऐ मेरी जाति के लोगो! मुझमें कोई मूर्खता नहीं है, बल्कि मैं सारे संसारों के पालनहार की ओर से एक रसूल हूँ।</p>
+    <p>68. मैं तुम्हें अपने पालनहार के संदेश पहुँचाता हूँ और मैं तुम्हारे लिए एक अमानतदार हितैषी हूँ।</p>
+    <p>69. क्या तुम्हें इस पार आश्चर्य हुआ कि तुम्हारे पास तुम्हारे पालनहार की ओर से तुम्हीं में से एक आदमी पर नसीहत आई, ताकि वह तुम्हें डराए तथा याद करो, जब उसने तुम्हें नूह़ की जाति के बाद उत्तराधिकारी बनाया और तुम्हें डील-डौल में भारी-भरकम बनाया। अतः अल्लाह की नेमतों को याद करो, ताकि तुम्हें सफलता प्राप्त हो।</p>
+    <p>70. उन्होंने कहा : क्या तू हमारे पास इसलिए आया है कि हम अकेले अल्लाह की इबादत करें और उन्हें छोड़ दें जिनकी पूजा हमारे बाप-दादा करते थे? तो जिसकी तू हमें धमकी देता है, वह हमारे ऊपर ले आ, यदि तू सच्चों में से है।</p>
+    <p>71. उसने कहा : निश्चय तुमपर तुम्हारे पालनहार की ओर से यातना और प्रकोप आ पड़ा है। क्या तुम मुझसे उन नामों के विषय में झगड़ते हो, जो तुमने तथा तुम्हारे बाप-दादा ने रख लिए हैं, जिनका अल्लाह ने कोई प्रमाण नहीं उतारा है? तो तुम प्रतीक्षा करो, निःसंदेह मैं भी तुम्हारे साथ प्रतीक्षा करने वालों में से हूँ।</p>
+    <p>72. अंततः हमने उसे और उन लोगों को जो उसके साथ थे, अपनी रहमत से बचा लिया तथा उन लोगों की जड़ काट दी, जिन्होंने हमारी आयतों को झुठलाया और वे ईमान लाने वाले न थे।</p>
+    <p>73. और समूद की ओर उनके भाई सालेह़ को (भेजा)। उसने कहा : ऐ मेरी जाति के लोगो! अल्लाह की इबादत करो। उसके सिवा तुम्हारा कोई पूज्य नहीं। निःसंदेह तुम्हारे पास तुम्हारे पालनहार की ओर से एक स्पष्ट प्रमाण आ चुका है। यह अल्लाह की ऊँटनी तुम्हारे लिए एक निशानी के रूप में है। अतः इसे छोड़ दो कि अल्लाह की धरती में खाती फिरे और इसे बुरे इरादे से हाथ न लगाना, अन्यथा तुम्हें एक दुःखदायी यातना घेर लेगी।</p>
+    <p>74. तथा याद करो जब उसने तुम्हें आद जाति के पश्चात् उत्तराधिकारी बनाया और तुम्हें धरती में बसाया, तुम उसके समतल भागों में भवन बनाते हो और पहाड़ों को घरों के रूप में तराशते हो। अतः अल्लाह की नेमतों को याद करो और धरती में बिगाड़ पैदा करते न फिरो।</p>
+    <p>75. उसकी जाति के उन सरदारों ने जो बड़े बने हुए थे, उन लोगों से जो निर्बल समझे जाते थे, जो उनमें से ईमान लाए थे, कहा : क्या तुम जानते हो कि सचमुच सालेह़ अपने रब की ओर से भेजा हुआ है? उन्होंने कहा : निःसंदेह हम जो कुछ उसे देकर भेजा गया है उसपर ईमान लाने वाले हैं।</p>
+    <p>76. जो लोग बड़े बने हुए थे, उन्होंने कहा : निःसंदेह हम उसका इनकार करने वाले हैं, जिसपर तुम ईमान लाए हो।</p>
+    <p>77. फिर उन्होंने ऊँटनी की हत्या कर दी और अपने पालनहार की आज्ञा का उल्लंघन किया, और उन्होंने कहा : ऐ सालेह! तू हमें जिसकी धमकी देता है, वह हमपर ले आ, यदि तू रसूलों में से है।</p>
+    <p>78. तो उन्हें भूकंप ने पकड़ लिया, तो वे अपने घरों में औंधे पड़े रह गए।</p>
+    <p>79. तो सालेह़ ने उनसे मुँह मोड़ लिया और कहा : ऐ मेरी जाति के लोगो! मैंने तुम्हें अपने पालनहार का संदेश पहुँचा दिया और मैंने तुम्हारे लिए मंगलकामना की, लेकिन तुम शुभचिंतकों को पसंद नहीं करते।</p>
+    <p>80. तथा लूत को (भेजा), जब उसने अपनी जाति से कहा : क्या तुम ऐसी निर्लज्जता का कार्य करते हो, जिसे तुमसे पहले दुनिया में किसी ने नहीं किया?</p>
+    <p>81. निःसंदेह तुम स्त्रियों को छोड़कर काम-वासना की पूर्ति के लिए पुरुषों के पास आते हो। बल्कि तुम सीमा का उल्लंघन करने वाले हो।</p>
+    <p>82. और उसकी जाति का उत्तर इसके सिवा कुछ न था कि उन्होंने कहा : इन्हें अपनी बस्ती से बाहर निकालो। निःसंदेह ये ऐसे लोग हैं जो बड़े पाक बनते हैं।</p>
+    <p>83. तो हमने उसे तथा उसके घर वालों को बचा लिया, उसकी पत्नी को छोड़कर, वह पीछे रहने वालों में से थी।</p>
+    <p>84. और हमने उनपर (पत्थरों की) भारी बारिश बरसाई। तो देखो अपराधियों का परिणाम कैसा हुआ?</p>
+    <p>85. तथा मद्यन की ओर उनके भाई शुऐब को (भेजा)। उसने कहा : ऐ मेरी जाति के लोगो! अल्लाह की इबादत करो, उसके सिवा तुम्हारा कोई पूज्य नहीं। निःसंदेह तुम्हारे पास तुम्हारे पालनहार की ओर से एक स्पष्ट प्रमाण आ चुका है। अतः पूरा-पूरा नाप और तौलकर दो और लोगों की चीज़ों में कमी न करो। तथा धरती में उसके सुधार के पश्चात बिगाड़ न फैलाओ। यही तुम्हारे लिए बेहतर है, यदि तुम ईमानवाले हो।</p>
+    <p>86. तथा प्रत्येक मार्ग पर न बैठो कि (लोगों को) धमकाते हो और उसको अल्लाह के रास्ते रोकते हो, जो उसपर ईमान लाए, और उसमें टेढ़ापन खोजते हो। तथा याद करो जब तुम थोड़े थे, तो उसने तुम्हें अधिक कर दिया। तथा देखो बिगाड़ पैदा करने वालों का परिणाम कैसा हुआ?</p>
+    <p>87. और यदि तुममें से एक समूह उसपर ईमान लाया है, जिसके साथ मैं भेजा गया हूँ और दूसरा समूह ईमान नहीं लाया, तो तुम धैर्य रखो, यहाँ तक कि अल्लाह हमारे बीच निर्णय कर दे और वह सब निर्णय करने वालों से बेहतर है।</p>
+    <p>88. उसकी जाति के उन प्रमुखों ने कहा जो बड़े बने हुए थे कि ऐ शुऐब! हम तुझे तथा उन लोगों को जो तेरे साथ ईमान लाए हैं, अपने नगर से अवश्य ही निकाल देंगे, या हर हाल में तुम हमारे धर्म में वापस आओगे। (शुऐब ने) कहा : क्या अगरचे हम नापसंद करने वाले हों?</p>
+    <p>89. निश्चय हमने अल्लाह पर झूठ गढ़ा यदि हम तुम्हारे धर्म में फिर आ जाएँ, इसके बाद कि अल्लाह ने हमें उससे बचा लिया। और हमारे लिए संभव नहीं कि हम उसमें फिर आ जाएँ, परंतु यह कि हमारा पालनहार अल्लाह ही ऐसा चाहे। हमारा पालनहार प्रत्येक वस्तु को अपने ज्ञान के घेरे में लिए हुए है। हमने अल्लाह ही पर भरोसा किया। ऐ हमारे पालनहार! हमारे और हमारी जाति के बीच न्याय के साथ निर्णय कर दे। और तू सब निर्णय करने वालों से बेहतर है।</p>
+    <p>90. तथा उसकी जाति के काफ़िर प्रमुखों ने कहा कि यदि तुम शुऐब के पीछे चले, तो निःसंदेह तुम उस समय अवश्य घाटा उठाने वाले हो।</p>
+    <p>91. तो उन्हें भूकंप ने पकड़ लिया, तो वे अपने घरों में औंधे पड़े रह गए।</p>
+    <p>92. जिन लोगों ने शुऐब को झुठलाया (वे ऐसे हो गए कि) मानो कभी वे उन (घरों) में बसे ही न थे। जिन लोगों ने शुऐब को झुठलाया, वही लोग घाटा उठाने वाले थे।</p>
+    <p>93. तो शुऐब उनसे विमुख हो गए और कहा : ऐ मेरी जाति के लोगो! मैंने तुम्हें अपने पालनहार के संदेश पहुँचा दिए, तथा मैं तुम्हारा हितकारी रहा। तो फिर मैं काफ़िर जाति (के विनाश) पर कैसे शोक करूँ?</p>
+    <p>94. तथा हमने जिस बस्ती में भी कोई नबी भेजा, तो उसके वासियों को तंगी और कष्ट से ग्रस्त कर दिया ताकि वे गिड़गिड़ाएँ।</p>
+    <p>95. फिर हमने उस खराब स्थिति को अच्छी स्थिति में बदल दिया, यहाँ तक कि वे (संख्या और धन में) बहुत बढ़ गए और उन्होंने कहा यह दुख और सुख हमारे बाप-दादा को भी पहुँचा था। तो हमने उन्हें अचानक इस हाल में पकड़ लिया कि वे सोचते न थे।</p>
+    <p>96. और यदि इन बस्तियों के वासी ईमान ले आते और डरते, तो हम अवश्य ही उनपर आकाश और धरती की बरकतों के द्वार खोल देते, परन्तु उन्होंने झुठला दिया। अतः हमने उनकी करतूतों के कारण उन्हें पकड़ लिया।</p>
+    <p>97. क्या फिर इन बस्तियों के वासी इस बात से निश्चिंत हो गए हैं कि उनपर हमारी यातना रात के समय आ जाए, जबकि वे सोए हुए हों?</p>
+    <p>98. और क्या नगर वासी इस बात से निश्चिंत हो गए हैं कि उनपर हमारी यातना दिन चढ़े आ जाए और वे खेल रहे हों?</p>
+    <p>99. तो क्या वे अल्लाह के गुप्त उपाय से निश्चिंत हो गए हैं? तो (याद रखो!) अल्लाह के गुप्त उपाय से वही लोग निश्चिंत होते हैं, जो घाटा उठाने वाले हैं।</p>
+    <p>100. तो क्या उन लोगों के लिए यह तथ्य स्पष्ट नहीं हुआ, जो धरती के अगले वासियों के बाद उसके वारिस हुए कि यदि हम चाहें, तो उन्हें उनके पापों के कारण पकड़ लें और उनके दिलों पर मुहर लगा दें, फिर वे कोई बात न सुन सकें?</p>
+    <p>101. ये बस्तियाँ हैं, हम (ऐ नबी!) आपसे उनके कुछ वृत्तान्त सुना रहे हैं। निःसंदेह उनके पास उनके रसूल खुले प्रमाण लेकर आए, तो वे ऐसे न थे कि उस चीज़ पर ईमान ले आते, जिसे वे इससे पहले झुठला चुके थे। इसी प्रकार अल्लाह काफ़िरों के दिलों पर मुहर लगा देता है।</p>
+    <p>102. और हमने उनमें से अधिकतर लोगों में प्रतिज्ञा पालन नहीं पाया तथा निःसंदेह हमने उनमें अधिकतर लोगों को अवज्ञाकारी ही पाया।</p>
+    <p>103. फिर उन (रसूलों) के बाद, हमने मूसा को अपनी आयतों (चमत्कारों) के साथ फ़िरऔन और उसके प्रमुखों के पास भेजा। तो उन्होंने उन (आयतों) के साथ अन्याय किया। तो देख लो कि बिगाड़ पैदा करने वालों का परिणाम कैसा हुआ?</p>
+    <p>104. तथा मूसा ने कहा : ऐ फ़िरऔन! निःसंदेह मैं सर्व संसार के पालनहार की ओर से भेजा हुआ (रसूल) हूँ।</p>
+    <p>105. मेरे लिए यही योग्य है कि अल्लाह पर सत्य के अतिरिक्त कोई बात न कहूँ। मैं तुम्हारे पास तुम्हारे पालनहार की ओर से एक खुला प्रमाण लाया हूँ। इसलिए बनी इसराई को मेरे साथ भेज दे।</p>
+    <p>106. उसने कहा : यदि तुम कोई प्रमाण (चमत्कार) लाए हो, तो प्रस्तुत करो, यदि तुम सच्चों में से हो।</p>
+    <p>107. फिर उसने अपनी लाठी फेंकी, तो अचानक वह एक प्रत्यक्ष अजगर बन गई।</p>
+    <p>108. तथा अपना हाथ निकाला, तो अचानक वह देखने वालों के लिए चमक रहा था।</p>
+    <p>109. फ़िरऔन की जाति के प्रमुखों ने कहा : निश्चय यह तो एक दक्ष जादूगर है।</p>
+    <p>110. वह चाहता है कि तुम्हें तुम्हारी धरती से निकाल दे, तो तुम क्या आदेश देते हो?</p>
+    <p>111. उन्होंने कहा : इसे और इसके भाई के मामले को स्थगित कर दो और नगरों में जमा करने वाले भेज दो।</p>
+    <p>112. वे तेरे पास हर कुशल जादूगर ले आएँ।</p>
+    <p>113. और जादूगर फ़िरऔन के पास आए। उन्होंने कहा : यदि हम ही विजयी हुए, तो निश्चय हमें अवश्य कुछ पुरस्कार मिलेगा?</p>
+    <p>114. उसने कहा : हाँ! और निश्चय तुम अवश्य निकटवर्तियों में से हो जाओगे ।</p>
+    <p>115. उन्होंने कहा : ऐ मूसा! या तो तुम (पहले) फेंको, या हम ही फेंकने वाले हों?</p>
+    <p>116. मूसा ने कहा : तुम्हीं फेंको। चुनाँचे जब उन्होंने (रस्सियाँ) फेंकीं, तो लोंगों की आँखों पर जादू कर दिया, और उन्हें सख़्त भयभीत कर दिया, और वे बहुत बड़ा जादू लेकर आए।</p>
+    <p>117. और हमने मूसा को वह़्य की कि अपनी लाठी फेंको, तो अचानक वह उन चीज़ों को निगलने लगी, जो वे झूठ-मूठ बना रहे थे।</p>
+    <p>118. अतः सत्य सामने आ गया और जो कुछ वे कर रहे थे, असत्य होकर रह गया।</p>
+    <p>119. अंततः वे उस जगह पराजित हो गए और अपमानित होकर लौटे।</p>
+    <p>120. और जादूगर सजदे में गिर गए।</p>
+    <p>121. उन्होंने कहा : हम सर्व संसार के पालनहार पर ईमान लाए।</p>
+    <p>122. मूसा तथा हारून के पालनहार पर।</p>
+    <p>123. फ़िरऔन ने कहा : इससे पहले कि मैं तुम्हें अनुमति दूँ, तुम उसपर ईमान ले आए? निःसंदेह यह एक चाल है, जो तुमने इस नगर में चली है, ताकि उसके निवासियों को उससे निकाल दो! तो शीघ्र ही तुम (इसका परिणाम) जान लोगे।</p>
+    <p>124. निश्चय मैं अवश्य तुम्हारे हाथ और तुम्हारे पाँव विपरीत दिशाओं से बुरी तरह काटूँगा, फिर तुम सभी को अवश्य सूली चढ़ा दूँगा।</p>
+    <p>125. उन्होंने कहा : निश्चय हम अपने पालनहार ही की ओर लौटने वाले हैं।</p>
+    <p>126. और तू हमसे केवल इस बात का बदला ले रहा है कि हम अपने पालनहार की निशानियों पर ईमान ले आए, जब वे हमारे पास आईं? ऐ हमारे पालनहार! हमपर धैर्य उड़ेल दे और हमें इस दशा में (संसार से) उठा कि तेरे आज्ञाकारी हों।</p>
+    <p>127. और फ़िरऔन की जाति के प्रमुखों ने (उससे) कहा : क्या तुम मूसा और उसकी जाति को छोड़े रखोगे कि वे देश में बिगाड़ फैलाएँ तथा तुम्हें और तुम्हारे पूज्यों को छोड़ दें? उसने कहा : हम उनके बेटों को बुरी तरह क़त्ल करेंगे और उनकी स्त्रियों को जीवित रखेंगे। निश्चय हम उनपर पूर्ण नियंत्रण रखने वाले हैं।</p>
+    <p>128. मूसा ने अपनी जाति से कहा : अल्लाह से सहायता माँगो और धैर्य से काम लो। निःसंदेह धरती अल्लाह की है। वह अपने बंदों में जिसे चाहता है, उसका वारिस (उत्तराधिकारी) बनाता है। और अच्छा परिणाम परहेज़गारों के लिए है।</p>
+    <p>129. उन्होंने कहा : हम तुम्हारे आने से पहले भी सताए गए और तुम्हारे आने के बाद भी (सताए जा रहे हैं)! (मूसा ने) कहा : निकट है कि तुम्हारा पालनहार तुम्हारे शत्रु को विनष्ट कर दे और तुम्हें देश में ख़लीफ़ा बना दे। फिर देखे कि तुम कैसे कर्म करते हो?</p>
+    <p>130. और निःसंदेह हमने फ़िरऔन की जाति को अकालों तथा फलों की कमी से ग्रस्त कर दिया, ताकि वे शिक्षा ग्रहण करें।</p>
+    <p>131. फिर जब उन्हें संपन्नता प्राप्त होती, तो कहते कि यह तो हमारा हक़ है और यदि उन्हें कोई विपत्ति पहुँचती, तो मूसा और उसके साथियों से अपशकुन लेते। सुन लो! उनका अपशकुन तो अल्लाह ही के पास है, परंतु उनमें से अधिकतर लोग नहीं जानते।</p>
+    <p>132. और उन्होंने कहा : तू हमपर जादू करने के लिए हमारे पास जो निशानी भी ले आए, हम तेरा विश्वास करने वाले नहीं हैं।</p>
+    <p>133. फिर हमने उनपर तूफ़ान भेजा और टिड्डियाँ और जुएँ और मेंढक और रक्त, जो अलग-अलग निशानियाँ थीं। फिर भी उन्होंने अभिमान किया और वे अपराधी लोग थे।</p>
+    <p>134. और जब उनपर यातना आती, तो कहते : ऐ मूसा! तुम अपने पालनहार से हमारे लिए उस प्रतिज्ञा के आधार पर दुआ करो, जो उसने तुमसे कर रखी है। यदि तुम (अपनी दुआ से) हमसे यह यातना दूर कर दो, तो हम अवश्य ही तुमपर ईमान ले आएँगे और तुम्हारे साथ बनी इसराईल को अवश्य भेज देंगे।</p>
+    <p>135. फिर जब हम उनसे यातना को उस समय तक दूर कर देते, जिसे वे पहुँचने वाले होते, तो अचानक वे वचन भंग कर देते थे।</p>
+    <p>136. अंततः हमने उनसे बदला लिया और उन्हें सागर में डुबो दिया, इस कारण कि उन्होंने हमारी आयतों (निशानियों) को झुठलाया और वे उनसे ग़ाफ़िल थे।</p>
+    <p>137. और हमने उन लोगों को जो कमज़ोर समझे जाते थे, उस धरती के पूर्व और पश्चिम के भूभागों का वारिस बना दिया, जिसमें हमने बरकत रखी है। और (इस प्रकार) बनी इसराईल के हक़ में (ऐ नबी!) आपके पालनहार का शुभ वचन पूरा हो गया, इस कारण कि उन्होंने धैर्य से काम लिया। तथा फ़िरऔन और उसकी जाति के लोग जो कुछ बनाते थे और वे जो इमारते ऊँची करते थे, हमने उन्हें नष्ट कर दिया।</p>
+    <p>138. और हमने बनी इसराईल को सागर के पार उतार दिया। तो वे एक ऐसी जाति पर आए, जो अपनी कुछ मूर्तियों पर जमी बैठी थी। उन्होंने कहा : ऐ मूसा! हमारे लिए कोई पूज्य बना दीजिए, जैसे इनके कुछ पूज्य हैं। (मूसा ने) कहा : निःसंदेह तुम ऐसे लोग हो जो नादानी करते हो।</p>
+    <p>139. ये लोग जिस काम में लगे हुए हैं, निश्चय ही वह नष्ट किया जाने वाला है और वे जो कुछ करते चले आ रहे हैं, बिलकुल असत्य है।</p>
+    <p>140. (मूसा ने) कहा : क्या मैं अल्लाह के सिवा तुम्हारे लिए कोई पूज्य तलाश करूँ? हालाँकि उसने तुम्हें सारे संसार वालों पर श्रेष्ठता प्रदान की है।</p>
+    <p>141. तथा (वह समय याद करो) जब हमने तुम्हें फ़िरऔनियों से मुक्ति दिलाई, जो तुम्हें बुरी यातना देते थे; तुम्हारे पुत्रों को बुरी तरह मार डालते थे तथा तुम्हारी नारियों को जीवित रहने देते थे। इसमें तुम्हारे पालनहार की ओर से बहुत बड़ी परीक्षा थी।</p>
+    <p>142. और हमने मूसा से तीस रातों का वादा किया और उसकी पूर्ति दस रातों से कर दी। तो तेरे पालनहार की निर्धारित अवधि चालीस रातें पूरी हो गई। तथा मूसा ने अपने भाई हारून से कहा : तुम मेरी जाति में मेरा उत्तराधिकारी बनकर रहना, और सुधार करते रहना तथा उपद्रवकारियों की नीति न अपनाना।</p>
+    <p>143. और जब मूसा हमारे निर्धारित समय पर आ गया और उसके पालनहार ने उससे बात की, तो उसने कहा : ऐ मेरे पालनहार! मुझे दिखा कि मैं तुझे देखूँ। (अल्लाह ने) फरमाया : तू मुझे कदापि नहीं देख सकेगा। लेकिन इस पर्वत की ओर देख! यदि वह अपने स्थान पर स्थिर रहा, तो तू मुझे देख लेगा। फिर जब उसका पालनहार पर्वत के समक्ष प्रकट हुआ, तो उसे चूर-चूर कर दिया और मूसा बेहोश होकर गिर गया। फिर जब उसे होश आया, तो उसने कहा : तू पवित्र है! मैंने तेरी ओर तौबा की और मैं ईमान लाने वालों में सबसे पहला हूँ।</p>
+    <p>144. अल्लाह ने कहा : ऐ मूसा! निःसंदेह मैंने तुम्हें अपने संदेशों तथा अपने वार्तालाप के साथ लोगों पर चुन लिया है। अतः जो कुछ मैंने तुम्हें प्रदान किया है, उसे ले लो और आभार प्रकट करने वालों में से हो जाओ।</p>
+    <p>145. और हमने उसके लिए तख़्तियों पर हर चीज़ से संबंधित निर्देश और हर चीज़ का विवरण लिख दिया। (तथा कह दिया कि) इसे मज़बूती से पकड़ लो और अपनी जाति को आदेश दो कि वे उसके उत्तम निर्देशों का पालन करें। शीघ्र ही मैं तुम्हें अवज्ञाकारियों का घर दिखाऊँगा।</p>
+    <p>146. मैं अपनी आयतों (निशानियों) से उन लोगों को फेर दूँगा, जो धरती में नाहक़ बड़े बनते हैं। और यदि वे प्रत्येक निशानी देख लें, तब भी उसपर ईमान नहीं लाते। और यदि वे भलाई का मार्ग देख लें, तो उसे मार्ग नहीं बनाते और यदि गुमराही का मार्ग देखें, तो उसे मार्ग बना लेते हैं। यह इस कारण कि उन्होंने हमारी आयतों (निशानियों) को झुठलाया और वे उनसे ग़ाफ़िल थे।</p>
+    <p>147. और जिन लोगों ने हमारी आयतों तथा परलोक (में हमसे) मिलने को झुठलाया, उनके कर्म व्यर्थ हो गए और उन्हें उसी का बदला मिलेगा, जो वे किया करते थे।</p>
+    <p>148. और मूसा की जाति ने उसके (पर्वत पर जाने के) पश्चात् अपने ज़ेवरों से एक बछड़ा बना लिया, जो एक शरीर था, जिसकी गाय जैसी आवाज़ थी। क्या उन्होंने यह नहीं देखा कि वह न तो उनसे बात करता है और न उन्हें कोई राह दिखाता है? उन्होंने उसे (पूज्य) बना लिया तथा वे अत्याचारी थे।</p>
+    <p>149. और जब वे (अपने किए पर) लज्जित हुए और उन्होंने देखा कि निःसंदेह वे तो पथभ्रष्ट हो गए हैं। तो कहने लगे : यदि हमारे पालनहार ने हमपर दया नहीं की और हमें क्षमा नहीं किया, तो हम अवश्य घाटा उठाने वालों में से हो जाएँगे।</p>
+    <p>150. और जब मूसा अपनी जाति की ओर क्रोध तथा दुःख से भरा हुआ वापस आया, तो उसने कहा : तुमने मेरे बाद मेरा बहुत बुरा प्रतिनिधित्व किया। क्या तुम अपने पालनहार की आज्ञा से पहले ही जल्दी कर गए? तथा उसने तख़्तियाँ डाल दीं और अपने भाई (हारून) का सिर पकड़कर अपनी ओर खींचने लगा। उसने कहा : ऐ मेरे माँ जाये भाई! लोगों ने मुझे कमज़ोर समझ लिया और निकट था कि वे मुझे मार डालें। अतः तू शत्रुओं को मुझपर हँसने का अवसर न दे और मुझे अत्याचारियों का साथी न बना।</p>
+    <p>151. उसने कहा : ऐ मेरे पालनहार! मुझे तथा मेरे भाई को क्षमा कर दे और हमें अपनी दया में प्रवेश प्रदान कर दे और तू सब दया करने वालों से अधिक दयावान् है।</p>
+    <p>152. निःसंदेह जिन लोगों ने बछड़े को पूज्य बनाया, उन्हें उनके पालनहार की ओर से बड़ा प्रकोप और सांसारिक जीवन में अपमान पहुँचेगा और हम झूठ गढ़ने वालों को इसी प्रकार दंड देते हैं।</p>
+    <p>153. और जिन लोगों ने बुरे कर्म किए, फिर उसके पश्चात् क्षमा माँग ली और ईमान ले आए, तो निःसंदेह तेरा पालनहार इसके बाद अवश्य अति क्षमाशील, अत्यंत दयावान् है।</p>
+    <p>154. फिर जब मूसा का क्रोध शांत हो गया, तो उसने तख़्तियाँ उठा लीं, और उनके लेख में उन लोगों के लिए मार्गदर्शन तथा दया थी, जो केवल अपने पालनहार से डरते हों।</p>
+    <p>155. और मूसा ने हमारे निर्धारित समय के लिए अपनी जाति के सत्तर व्यक्तियों को चुन लिया। फिर जब उन्हें भूकंप ने पकड़ लिया, तो उसने कहा : ऐ मेरे पालनहार! यदि तू चाहता तो इससे पहले ही इन सबका और मेरा विनाश कर देता। क्या तू उसके कारण हमारा विनाश करता है, जो हममें से मूर्खों ने किया है? यह तो केवल तेरी ओर से एक परीक्षा है। जिसके द्वारा तू जिसे चाहता है, गुमराह करता है और जिसे चाहता है, सीधा मार्ग दिखाता है। तू ही हमारा संरक्षक है। अतः हमारे पापों को क्षमा कर दे और हमपर दया कर। तू क्षमा करने वालों में सबसे बेहतर है।</p>
+    <p>156. और हमारे लिए इस संसार में भलाई लिख दे तथा परलोक (आख़िरत) में भी। निःसंदेह हम तेरी ओर लौट आए। अल्लाह ने कहा : मैं अपनी यातना से जिसे चाहता हूँ, ग्रस्त करता हूँ। और मेरी दया प्रत्येक चीज़ को घेरे हुए है। अतः मैं उसे उन लोगों के लिए अवश्य लिख दूँगा, जो डरते हैं और ज़कात देते है और जो हमारी आयतों पर ईमान लाते हैं।</p>
+    <p>157. जो लोग उस रसूल का अनुसरण करते हैं, जो उम्मी नबी है, जिसे वे अपने पास तौरात तथा इंजील में लिखा हुआ पाते हैं, जो उन्हें नेकी का आदेश देता है और बुराई से रोकता है, तथा उनके लिए पाकीज़ा चीज़ों को हलाल (वैध) करता और उनपर अपवित्र चीज़ों को हराम (अवैध) ठहराता है और उनसे उनका बोझ और वह तौक़ उतारता है, जो उनपर पड़े हुए थे। अतः जो लोग उसपर ईमान लाए, उसका समर्थन किया, उसकी सहायता की और उस प्रकाश (क़ुरआन) का अनुसरण किया, जो उसके साथ उतारा गया, वही लोग सफलता प्राप्त करने वाले हैं।</p>
+    <p>158. (ऐ नबी!) आप कह दें कि ऐ मानव जाति के लोगो! निःसंदेह मैं तुम सब की ओर उस अल्लाह का रसूल हूँ, जिसके लिए आकाशों तथा धरती का राज्य है। उसके सिवा कोई पूज्य नहीं। वही जीवन देता और मारता है। अतः तुम अल्लाह पर और उसके रसूल उम्मी नबी पर ईमान लाओ, जो अल्लाह पर और उसकी सभी वाणियों (पुस्तकों) पर ईमान रखता है और उसका अनुसरण करो, ताकि तुम सीधा मार्ग पाओ।</p>
+    <p>159. और मूसा की जाति के अंदर एक गिरोह ऐसा है, जो सत्य के साथ मार्गदर्शन करता है और उसी के अनुसार न्याय करता है।</p>
+    <p>160. और हमने उन्हें बारह गोत्रों में विभाजित करके अलग-अलग समूह बना दिया। और जब मूसा की जाति ने उनसे पानी माँगा, तो हमने उनकी ओर वह़्य भेजी कि अपनी लाठी पत्थर पर मारो। तो उससे बारह स्रोत फूट निकले। निःसंदेह सब लोगों ने अपने पानी पीने का स्थान जान लिया। तथा हमने उनपर बादल की छाया की और उनपर मन्न और सलवा उतारा। (हमने कहा :) इन पाकीज़ा चीज़ों में से, जो हमने तुम्हें प्रदान की हैं, खाओ। और उन्होंने हमपर अत्याचार नहीं किया, परंतु वे अपने आप ही पर अत्याचार करते थे।</p>
+    <p>161. और जब उनसे कहा गया कि इस नगर (बैतुल मक़्दिस) में बस जाओ और उसमें से जहाँ से इच्छा हो खाओ और कहो कि हमें क्षमा कर दे तथा द्वार में सज्दा करते हुए प्रवेश करो, हम तुम्हारे लिए तुम्हारे पाप क्षमा कर देंगे। हम सत्कर्मियों को और अधिक देंगे।</p>
+    <p>162. तो उनमें से जो अत्याचारी थे, उन्होंने उस बात को जो उनसे कही गई थी, दूसरी बात से बदल दिया। तो हमने उनपर, उनके अत्याचार के कारण, आकाश से अज़ाब भेजा।</p>
+    <p>163. तथा (ऐ नबी!) उनसे उस बस्ती के संबंध में पूछें, जो समुद्र (लाल सागर) के किनारे पर थी, जब वे शनिवार के दिन के विषय में सीमा का उल्लंघन करते थे, जब उनके पास उनकी मछलियाँ उनके शनिवार के दिन पानी की सतह पर प्रत्यक्ष होकर आती थीं और जिस दिन उनका शनिवार न होता, वे उनके पास नहीं आती थीं। इस प्रकार हम उनका परीक्षण करते थे, इस कारण कि वे अवज्ञा करते थे।</p>
+    <p>164. तथा जब उनमें से एक समूह ने कहा कि तुम ऐसे लोगों को क्यों समझा रहे हो, जिन्हें अल्लाह (उनकी अवज्ञा के कारण) विनष्ट करने वाला है, या उन्हें बहुत सख़्त यातना देने वाला है? उन्होंने कहा : तुम्हारे पालनहार के समक्ष उज़्र करने के लिए और इसलिए कि शायद वे डर जाएँ।</p>
+    <p>165. फिर जब वे उस बात को भूल गए, जिसकी उन्हें नसीहत की गई थी, तो हमने उन लोगों को बचा लिया, जो बुराई से रोक रहे थे, और उन लोगों को जिन्होंने अत्याचार किया, उनकी अवज्ञा के कारण कठोर यातना में पकड़ लिया।</p>
+    <p>166. फिर जब वे उस काम में सीमा से आगे बढ़ गए, जिससे वे रोके गए थे, तो हमने उनसे कहा कि अपमानित बंदर बन जाओ।</p>
+    <p>167. और याद करो, जब आपके पालनहार ने घोषणा कर दी कि वह क़ियामत के दिन तक, उन (यहूदियों) पर, ऐसा व्यक्ति अवश्य भेजता रहेगा, जो उन्हें घोर यातना दे। निःसंदेह आपका पालनहार शीघ्र दंड देने वाला है और निःसंदेह वह अति क्षमाशील, अत्यंत दयावान है।</p>
+    <p>168. और हमने उन्हें धरती में कई समूहों में टुकड़े-टुकड़े कर दिया। उनमें से कुछ लोग सदाचारी थे और उनमें से कुछ इसके अलावा थे। तथा हमने अच्छी परिस्थितियों और बुरी परिस्थितियों के साथ उनका परीक्षण किया, ताकि वे बाज़ आ जाएँ।</p>
+    <p>169. फिर उनके बाद उनकी जगह नालायक़ उत्तराधिकारी आए, जो पुस्तक के वारिस बने, वे इस तुच्छ संसार का सामान लेते हैं और कहते हैं कि हमें क्षमा कर दिया जाएगा। और यदि उनके पास इस जैसा और सामान भी आ जाए, तो उसे भी ले लेते हैं। क्या उनसे पुस्तक का दृढ़ वचन नहीं लिया गया था कि अल्लाह पर सत्य के सिवा कुछ नहीं कहेंगे, और उन्होंने जो कुछ उसमें था, पढ़ भी लिया था। और आख़िरत का घर (जन्नत) उन लोगों के लिए उत्तम है, जो अल्लाह से डरते हैं। तो क्या तुम नहीं समझते?</p>
+    <p>170. और जो लोग पुस्तक को दृढ़ता से पकड़ते हैं और उन्होंने नमाज़ क़ायम की, निश्चय हम सुधार करने वालों का प्रतिफल अकारथ नहीं करते।</p>
+    <p>171. और जब हमने उनके ऊपर पर्वत को इस तरह उठा लिया, जैसे वह एक छतरी हो, और उन्हें विश्वास हो गया कि वह उनपर गिरने वाला है। (तथा यह आदेश दिया कि) जो (पुस्तक) हमने तुम्हें प्रदान की है, उसे मज़बूती से थाम लो तथा उसमें जो कुछ है, उसे याद रखो, ताकि तुम परहेज़गार हो जाओ।</p>
+    <p>172. तथा (वह समय याद करें) जब आपके पालनहार ने आदम के बेटों की पीठों से उनकी संतति को निकाला और उन्हें स्वयं उनपर गवाह बनाते हुए कहा : क्या मैं तुम्हारा पालनहार नहीं हूँ? उन्होंने कहा : क्यों नहीं, हम (इसके) गवाह हैं। (ऐसा न हो) कि तुम क़ियामत के दिन कहो निःसंदेह हम इससे ग़ाफ़िल थे।</p>
+    <p>173. अथवा यह कहो कि शिर्क तो हमसे पहले हमारे बाप-दादा ही ने किया था और हम तो उनके बाद उनकी संतान थे। तो क्या तू गुमराहों के कर्म के कारण हमें विनष्ट करता है?</p>
+    <p>174. और इसी प्रकार, हम आयतों को खोल-खोल कर बयान करते हैं, और ताकि वे (सत्य की ओर) पलट आएँ।</p>
+    <p>175. और उन्हें उस व्यक्ति का हाल पढ़कर सुनाएँ, जिसे हमने अपनी आयतें प्रदान कीं, तो वह उनसे निकल गया। फिर शैतान उसके पीछे लग गया, तो वह गुमराहों में से हो गया।</p>
+    <p>176. और यदि हम चाहते, तो उन (आयतों) के द्वारा उसका पद ऊँचा कर देते, परंतु वह धरती से चिमट गया और अपनी इच्छा के पीछे लग गया। अतः उसकी दशा उस कुत्ते के समान हो गई, जिसे हाँको, तब भी जीभ निकाले हाँफता रहे और छोड़ दो, तब भी जीभ निकाले हाँफता है। यह उन लोगों की मिसाल है, जिन्होंने हमारी आयतों को झुठलाया। तो आप ये कथाएँ (उन्हें) सुना दें, ताकि वे सोच-विचार करें।</p>
+    <p>177. उन लोगों की मिसाल बहुत बुरी है, जिन्होंने हमारी आयतों को झुठलाया और वे अपने ही ऊपर अत्याचार करते रहे।</p>
+    <p>178. जिसे अल्लाह मार्गदर्शन प्रदान कर दे, तो वही मार्गदर्शन पाने वाला है और जिसे वह गुमराह कर दे, तो वही घाटा उठाने वाले हैं।</p>
+    <p>179. और निःसंदेह हमने बहुत-से जिन्न और इनसान जहन्नम ही के लिए पैदा किए हैं। उनके दिल हैं, जिनसे वे समझते नहीं, उनकी आँखें हैं, जिनसे वे देखते नहीं और उनके कान हैं, जिनसे वे सुनते नहीं। ये लोग पशुओं के समान हैं; बल्कि ये उनसे भी अधिक गुमराह हैं। यही लोग हैं जो ग़फ़लत में पड़े हुए हैं।</p>
+    <p>180. और सबसे अच्छे नाम अल्लाह ही के हैं। अतः उसे उन्हीं के द्वारा पुकारो और उन लोगों को छोड़ दो, जो उसके नामों के बारे में सीधे रास्ते से हटते हैं। उन्हें शीघ्र ही उसका बदला दिया जाएगा, जो वे किया करते थे।</p>
+    <p>181. और उन लोगों में से जिन्हें हमने पैदा किया कुछ लोग ऐसे हैं, जो सत्य के साथ मार्गदर्शन करते और उसी के अनुसार न्याय करते हैं।</p>
+    <p>182. और जिन लोगों ने हमारी आयतों को झुठलाया, हम उन्हें धीरे-धीरे (विनाश तक) ऐसे खींच कर ले जाएँगे कि उन्हें इसका ज्ञान नहीं होगा।</p>
+    <p>183. और मैं उन्हें मोहलत दूँगा। निःसंदेह मेरा गुप्त उपाय बहुत मज़बूत है।</p>
+    <p>184. और क्या उन्होंने विचार नहीं किया कि उनके साथी में कोई पागलपन नहीं है? वह तो केवल खुले रूप से सचेत करने वाला है।</p>
+    <p>185. क्या उन्होंने आकाशों तथा धरती के विशाल राज्य पर और जो चीज़ भी अल्लाह ने पैदा की है, उसपर दृष्टि नहीं डाली, और इस बात पर कि हो सकता है कि उनका (निर्धारित) समय बहुत निकट आ गया हो? तो फिर इस (क़ुरआन) के बाद वे किस बात पर ईमान लाएँगे?</p>
+    <p>186. जिसे अल्लाह पथभ्रष्ट कर दे, उसे कोई मार्गदर्शन करने वाला नहीं और वह उन्हें उनकी सरकशी में भटकते हुए छोड़ देता है।</p>
+    <p>187. (ऐ नबी!) वे आपसे क़ियामत के विषय में पूछते हैं कि वह कब घटित होगी? कह दें कि उसका ज्ञान तो मेरे पालनहार ही के पास है। उसे उसके समय पर वही प्रकट करेगा। वह आकाशों तथा धरती में बहुत भारी है। तुमपर अचानक ही आएगी। वे आपसे ऐसे पूछ रहे हैं, जैसे कि आप उसी की खोज में लगे हुए हों। आप कह दें कि उसका ज्ञान तो अल्लाह ही के पास है। परंतु अधिकांश लोग (इस तथ्य को) नहीं जानते।</p>
+    <p>188. आप कह दें कि मैं अपने लिए किसी लाभ और हानि का मालिक नहीं हूँ, परंतु जो अल्लाह चाहे। और यदि मैं ग़ैब (परोक्ष) का ज्ञान रखता होता, तो अवश्य बहुत अधिक भलाइयाँ प्राप्त कर लेता और मुझे कोई कष्ट नहीं पहुँचता। मैं तो केवल उन लोगों को सावधान करने वाला तथा शुभ सूचना देने वाला हूँ, जो ईमान (विश्वास) रखते हैं।</p>
+    <p>189. वही (अल्लाह) है, जिसने तुम्हें एक जान से पैदा किया और उसी से उसका जोड़ा बनाया, ताकि वह उसके पास सुकून हासिल करे। फिर जब उस (पति) ने उस (पत्नी) से सहवास किया, तो उसको हल्का सा गर्भ रह गया। तो वह उसे लेकर चलती फिरती रही, फिर जब वह बोझल हो गई, तो दोनों (पति-पत्नी) ने अपने पालनहार अल्लाह से दुआ की : निःसंदेह यदि तूने हमें अच्छा स्वस्थ बच्चा प्रदान किया, तो हम अवश्य ही आभार प्रकट करने वालों में से होंगे।</p>
+    <p>190. फिर जब उस (अल्लाह) ने उन्हें एक स्वस्थ बच्चा प्रदान कर दिया, तो दोनों ने उस (अल्लाह) के लिए उसमें साझी बना लिए, जो उसने उन्हें प्रदान किया था। तो अल्लाह उससे बहुत ऊँचा है जो वे साझी बनाते हैं।</p>
+    <p>191. क्या वे उन्हें (अल्लाह का) साझी बनाते हैं, जो कोई चीज़ पैदा नहीं करते और वे स्वयं पैदा किए जाते हैं?</p>
+    <p>192. तथा वे न उनकी कोई सहायता कर सकते हैं और न स्वयं अपनी सहायता करते हैं?</p>
+    <p>193. और यदि तुम उन्हें सीधी राह की ओर बुलाओ, तो वे तुम्हारे पीछे नहीं आएँगे। तुम्हारे लिए बराबर है, चाहे उन्हें पुकारो अथवा तुम चुप रहो।</p>
+    <p>194. निःसंदेह जिन्हें तुम अल्लाह के सिवा पुकारते हो, वे तुम्हारे ही जैसे (अल्लाह के) बंदे हैं। अतः तुम उन्हें पुकारो, तो वे तुम्हारी दुआ क़बूल करें, यदि तुम सच्चे हो।</p>
+    <p>195. क्या इन (पत्थर की मूर्तियों) के पाँव हैं, जिनसे वे चलती हैं? या उनके हाथ हैं, जिनसे वे पकड़ती हैं? या उनकी आँखें हैं, जिनसे वे देखती हैं? या उनके कान हैं, जिनसे वे सुनती हैं? आप कह दें कि अपने साझियों को बुला लो, फिर मेरे विरुद्ध उपाय करो और मुझे कोई अवसर न दो!</p>
+    <p>196. निःसंदेह मेरा संरक्षक अल्लाह है, जिसने यह पुस्तक (क़ुरआन) उतारी है और वही सदाचारियों का संरक्षण करता है।</p>
+    <p>197. और जिन्हें तुम अल्लाह के सिवा पुकारते हो, वे न तुम्हारी सहायता कर सकते हैं और न स्वयं अपनी सहायता करते हैं।</p>
+    <p>198. और यदि तुम उन्हें सीधी राह की ओर बुलाओ, तो वे नहीं सुनेंगे और (ऐ नबी!) आप उन्हें देखेंगे कि वे आपकी ओर देख रहे हैं, हालाँकि वे कुछ नहीं देखते।</p>
+    <p>199. (ऐ नबी!) आप क्षमा से काम लें, भलाई का आदेश दें तथा अज्ञानियों की ओर ध्यान न दें।</p>
+    <p>200. और यदि शैतान आपको उकसाए, तो अल्लाह से शरण माँगिए। निःसंदेह वह सब कुछ सुनने वाला, सब कुछ जानने वाला है।</p>
+    <p>201. निश्चय जो लोग (अल्लाह का) डर रखते हैं, यदि शैतान की ओर से उन्हें कोई बुरा विचार आ भी जाए, तो तत्काल संभल जाते हैं, फिर अचानक वे साफ़ देखने लगते हैं।</p>
+    <p>202. और जो उन (शैतानों) के भाई हैं, वे उन्हें गुमराही में बढ़ाते रहते हैं, फिर वे (उन्हें गुमराह करने में) तनिक भी कमी नहीं करते।</p>
+    <p>203. और जब आप इन (बहुदेववादियों) के पास कोई आयत (निशानी) नहीं लाते, तो कहते हैं कि तुमने स्वयं कोई आयत क्यों न बना ली? आप कह दें कि मैं केवल उसी का अनुसरण करता हूँ, जो मेरे पालनहार के पास से मेरी ओर वह़्य की जाती है। यह (क़ुरआन) तुम्हारे पालनहार की ओर से सूझ की बातें (प्रमाण) है, तथा ईमान वालों के लिए मार्गदर्शन और दया है।</p>
+    <p>204. और जब क़ुरआन पढ़ा जाए, तो उसे ध्यानपूर्वक सुनो तथा मौन साध लो। ताकि तुमपर दया की जाए।</p>
+    <p>205. और (ऐ नबी!) अपने पालनहार का स्मरण अपने दिल में विनयपूर्वक तथा डरते हुए और धीमे स्वर में प्रातः तथा संध्या करते रहो और ग़ाफ़िलों में से न हो जाओ।</p>
+    <p>206. निःसंदेह जो (फ़रिश्ते) आपके पालनहार के पास हैं, वे उसकी इबादत से अभिमान नहीं करते और उसकी पवित्रता का वर्णन करते हैं और उसी को सजदा करते हैं।</p>
+  </article>
+</body>
+</html>

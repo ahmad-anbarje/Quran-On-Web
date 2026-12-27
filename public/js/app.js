@@ -180,12 +180,12 @@ $(function () {
      fetched when the reader is first laid out, so surahFromPath() answers null
      there whatever the address says. */
   function pathHasSurah() {
-    return /^\/(surah\/\d+(\/ayah\/\d+)?|juz\/\d+)\/?$/.test(location.pathname);
+    return /^\/(surah\/\d+(\/ayah\/\d+)?|juz\/\d+)\/?$/.test(I18n.here());
   }
 
   /** The first page of the juz a /juz/N/ url names, if it names one. */
   function juzPageFromPath() {
-    var m = /^\/juz\/(\d+)\/?$/.exec(location.pathname);
+    var m = /^\/juz\/(\d+)\/?$/.exec(I18n.here());
     return (m && mushaf && mushaf.juzPages[+m[1] - 1]) || null;
   }
 
@@ -195,7 +195,7 @@ $(function () {
   }
 
   function surahFromPath() {
-    var m = /^\/surah\/(\d+)(?:\/ayah\/\d+)?\/?$/.exec(location.pathname);
+    var m = /^\/surah\/(\d+)(?:\/ayah\/\d+)?\/?$/.exec(I18n.here());
     if (!m || !quran) return null;
     var id = +m[1];
     return quran.find(function (s) { return s.id === id; }) || null;
@@ -279,7 +279,7 @@ $(function () {
           var here = found.id === last && saved >= found.from && saved <= found.to;
           open(found, ayahAt || (here ? saved : null));
           if (ayahAt) flashAyah(found.id + ':' + asked);
-          if (asked) history.replaceState(history.state, '', '/surah/' + found.id + '/');
+          if (asked) history.replaceState(history.state, '', I18n.to('/surah/' + found.id + '/'));
         } else {
           $('.welcome-dots').remove();
           $('.welcome-note').html(
@@ -528,7 +528,7 @@ $(function () {
 
   /** A surah as the index writes it, wherever it is listed. */
   function surahRow(s) {
-    return '<a class="surah-item" href="/surah/' + s.id + '/" data-id="' + s.id + '">' +
+    return '<a class="surah-item" href="' + I18n.to('/surah/' + s.id + '/') + '" data-id="' + s.id + '">' +
       '<span class="surah-num">' + s.id + '</span>' +
       '<span class="surah-names">' +
         '<span class="surah-name-ar" role="img" aria-label="' +
@@ -565,7 +565,7 @@ $(function () {
     $('#juz-list').html(starts.map(function (page, i) {
       var j = i + 1;
       var s = surahOfPage(page);
-      return '<a class="surah-item juz-item" href="/juz/' + j + '/" data-juz="' + j + '" data-page="' + page + '">' +
+      return '<a class="surah-item juz-item" href="' + I18n.to('/juz/' + j + '/') + '" data-juz="' + j + '" data-page="' + page + '">' +
         '<span class="surah-num">' + j + '</span>' +
         '<span class="surah-names">' +
           '<span class="juz-head">' +
@@ -1206,7 +1206,7 @@ $(function () {
     e.preventDefault();
     var page = +$(this).data('page');
     open(surahOfJuz(page), page);
-    history.pushState({ juz: +$(this).data('juz') }, '', '/juz/' + $(this).data('juz') + '/');
+    history.pushState({ juz: +$(this).data('juz') }, '', I18n.to('/juz/' + $(this).data('juz') + '/'));
     setSidebar(false);
   });
 
@@ -1457,7 +1457,7 @@ $(function () {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.which === 2) return;
     e.preventDefault();
     open(s);
-    history.pushState({ surah: id }, '', '/surah/' + id + '/');
+    history.pushState({ surah: id }, '', I18n.to('/surah/' + id + '/'));
     setSidebar(false);      // the index has done its job — give the page the room
   });
 
@@ -1517,7 +1517,7 @@ $(function () {
 
     Pager.forget();
     open(s, d < 0 ? s.to : null);
-    history.pushState({ surah: s.id }, '', '/surah/' + s.id + '/');
+    history.pushState({ surah: s.id }, '', I18n.to('/surah/' + s.id + '/'));
   }
 
   /* Search over the index: search.js. Folding a name to its bare letters is its, and the ayah search's too */

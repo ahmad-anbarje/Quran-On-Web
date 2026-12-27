@@ -398,8 +398,49 @@ async function main() {
       const html = await (await fetch(base + '/surah/36/')).text();
       assert((html.match(/<h1[\s>]/g) || []).length === 1, 'not exactly one h1');
       assert(html.includes('<link rel="canonical" href="https://readqurantoday.com/surah/36/"'), 'canonical does not name the page');
-      assert(html.includes('Surah Ya-Sin in English'), 'no English text');
-      return 'one h1, its canonical, its Arabic and English';
+      assert(html.includes('hreflang="en" href="https://readqurantoday.com/en/surah/36/"'), 'its English twin is not named');
+      return 'one h1, its canonical, its English twin';
+    });
+
+    await check('an English address opens the reader in English and stays there', async () => {
+      const html = await (await fetch(base + '/en/surah/36/')).text();
+      assert((html.match(/<h1[\s>]/g) || []).length === 1, 'not exactly one h1');
+      assert(html.includes('<link rel="canonical" href="https://readqurantoday.com/en/surah/36/"'), 'canonical does not name the page');
+      assert(html.includes('hreflang="ar" href="https://readqurantoday.com/surah/36/"'), 'its Arabic twin is not named');
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const page = await ctx.newPage();
+      await open(page, '/en/surah/36/');
+      const lang = () => page.evaluate(() => `${document.documentElement.lang} ${location.pathname}`);
+      assert(await lang() === 'en /en/surah/36/', await lang());
+      assert((await drawn(page)).some((x) => x.page === 440), 'not opened at Ya-Sin');
+      await page.evaluate(() => window.I18n.set('tr'));
+      assert(await lang() === 'tr /tr/surah/36/', `after Turkish was picked: ${await lang()}`);
+      await page.evaluate(() => window.I18n.set('ar'));
+      assert(await lang() === 'ar /surah/36/', `after Arabic was picked: ${await lang()}`);
+      await ctx.close();
+      return '/en/surah/36/ in English; Turkish goes to /tr/surah/36/, Arabic to /surah/36/';
+    });
+
+    await check('every language opens at its own address, in its own words', async () => {
+      const own = LANGS.filter((code) => code !== 'ar');
+      await Promise.all(own.map(async (code) => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await open(page, `/${code}/surah/18/`);
+        const seen = await page.evaluate(() => ({
+          at: `${document.documentElement.lang} ${location.pathname}`, rtl: document.documentElement.dir === 'rtl',
+          h1: document.querySelectorAll('h1').length, says: window.T('', 'Settings'),
+        }));
+        assert(seen.at === `${code} /${code}/surah/18/`, `${code}: ${seen.at}`);
+        assert(seen.rtl === RTL.has(code), `${code}: wrong direction`);
+        assert(seen.h1 === 1, `${code}: ${seen.h1} h1`);
+        assert(code === 'en' || seen.says !== 'Settings', `${code}: the interface is in English`);
+        assert(!errors.length, `${code}: ${errors[0]}`);
+        await ctx.close();
+      }));
+      return own.join(', ');
     });
   } finally {
     await browser.close();

@@ -16,6 +16,7 @@ const { execFileSync } = require('child_process');
 const crypto = require('crypto');
 const fs     = require('fs');
 const path   = require('path');
+const { CODES } = require('../scripts/language-pages');
 
 const ROOT   = path.join(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
@@ -37,6 +38,12 @@ function generated() {
   const juz = path.join(PUBLIC, 'juz');
   if (fs.existsSync(juz)) {
     for (const dir of fs.readdirSync(juz)) out.push(path.join(juz, dir, 'index.html'));
+  }
+  for (const code of CODES) {
+    const own = path.join(PUBLIC, code);
+    for (const f of fs.readdirSync(own, { recursive: true })) {
+      if (path.basename(f) === 'index.html') out.push(path.join(own, f));
+    }
   }
   const words = path.join(PUBLIC, 'data', 'words');
   if (fs.existsSync(words)) {

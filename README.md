@@ -80,7 +80,8 @@ docker run -p 8080:80 ahmadanbarje/quran
 | Path | What it holds |
 |---|---|
 | `public/` | The site as served: `index.html` is the one page template, plus `css/`, `js/` and `fonts/` |
-| `public/surah/`, `public/juz/` | Generated pages, one per surah and juz, each with the surah's text, and its English (Hilali and Muhsin Khan), for search engines and screen readers |
+| `public/surah/`, `public/juz/` | Generated pages, one per surah and juz, each with the surah's text, for search engines and screen readers |
+| `public/en/`, `public/tr/` and so on | The same pages at each of the 13 other languages' own addresses, with its translation; written by `scripts/language-pages.js` from the words in `scripts/page-languages.json` |
 | `public/data/` | The reader's data (below) |
 | `scripts/` | Builders and importers: `build-pages.js`, the font and timing tools; the shared data's are in [Quran_Data](https://github.com/ahmad-anbarje/Quran_Data) |
 | `qul/` | The QUL word-timing exports every timing file is built from |
