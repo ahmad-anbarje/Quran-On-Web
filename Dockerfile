@@ -51,6 +51,7 @@ COPY --from=build /out/fonts /usr/share/nginx/html/fonts
 COPY --from=build /out/audio /usr/share/nginx/html/audio
 COPY --from=build /src/public /usr/share/nginx/html
 COPY --from=build /src/deploy/security-headers.conf /etc/nginx/snippets/readquran-security.conf
+COPY deploy/site-locations.conf /etc/nginx/snippets/readquran-site.conf
 COPY deploy/docker.conf /etc/nginx/conf.d/default.conf
 
 # The tools for whoever runs the site are not part of a copy someone else runs,

@@ -4,9 +4,8 @@
  * recitations.json, surahs.json), so a translation or a reciter added to the
  * site is offered here with no change to this file.
  *
- * Every ayah an answer gives carries two links to readqurantoday.com: its
- * own page (`link`: the Arabic, a translation, the tafsir, its words) and the
- * reader opened at it (`read`: the mushaf page, to read on and listen), so an
+ * Every ayah an answer gives carries a link to readqurantoday.com's reader
+ * opened at it (`read`: the mushaf page, to read on and listen), so an
  * assistant quoting it has a source to give and a reader a place to go.
  * Recordings are links, not the audio: they are tens of megabytes, and the
  * listener's player fetches them from the same bucket the site plays them
@@ -94,7 +93,6 @@ function registerTools(server, q) {
         ...(text ? { translation: text[a - 1] } : {}),
         page: q.page(s, a),
         ...(qcf ? { qcf: mushafGlyphs(q, s, a) } : {}),
-        link: q.ayahLink(s, a),
         read: q.readerLink(s, a),
       });
     }
@@ -141,7 +139,7 @@ function registerTools(server, q) {
           if (!fold(t).includes(want)) return;
           total++;
           if (found.length < most) {
-            found.push({ ref: `${info.id}:${i + 1}`, surah: info.en, text: t, link: q.ayahLink(info.id, i + 1), read: q.readerLink(info.id, i + 1) });
+            found.push({ ref: `${info.id}:${i + 1}`, surah: info.en, text: t, read: q.readerLink(info.id, i + 1) });
           }
         });
       }
@@ -153,7 +151,7 @@ function registerTools(server, q) {
         if (found.length < most) {
           found.push({
             ref: `${row.s}:${row.a}`, surah: q.surah(row.s).en,
-            arabic: q.ayahText(row.s, row.a), link: q.ayahLink(row.s, row.a), read: q.readerLink(row.s, row.a),
+            arabic: q.ayahText(row.s, row.a), read: q.readerLink(row.s, row.a),
           });
         }
       });
@@ -176,7 +174,7 @@ function registerTools(server, q) {
     if (bad) return fail(bad);
     const text = q.tafsir(s);
     const out = [];
-    for (let a = ayah; a <= last; a++) out.push({ ref: `${s}:${a}`, tafsir: text[a - 1], link: q.ayahLink(s, a), read: q.readerLink(s, a) });
+    for (let a = ayah; a <= last; a++) out.push({ ref: `${s}:${a}`, tafsir: text[a - 1], read: q.readerLink(s, a) });
     return reply({ tafsir: 'Al-Tafsir al-Muyassar, King Fahd Complex (Arabic)', ayahs: out, link: q.link(s) });
   });
 
@@ -206,7 +204,6 @@ function registerTools(server, q) {
       words: said.map((l, i) => (means[i]
         ? { position: i + 1, transliteration: l, meaning: means[i] }
         : { position: i + 1, transliteration: l, meaning: english[i], meaningLanguage: 'en' })),
-      link: q.ayahLink(s, ayah),
       read: q.readerLink(s, ayah),
     });
   });

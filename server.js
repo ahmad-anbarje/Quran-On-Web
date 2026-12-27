@@ -127,6 +127,9 @@ const toFeedback = (path) => (req, res) => {
 app.post('/api/feedback', (req, res) => toFeedback('/api/feedback')(req, res));
 app.use('/feedback', (req, res) => toFeedback('/feedback' + req.url)(req, res));
 
+// An ayah had a page of its own once; its links go on to the mushaf, opened at it
+app.get(/^\/surah\/(\d+)\/(\d+)\/?$/, (req, res) => res.redirect(301, `/surah/${req.params[0]}/ayah/${req.params[1]}`));
+
 // The mushaf opened at an ayah, as nginx serves it: /surah/2/ayah/255 is surah 2's reader
 app.get(/^\/surah\/(\d+)\/ayah\/\d+\/?$/, (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'surah', req.params[0], 'index.html'));

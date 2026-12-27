@@ -139,7 +139,7 @@ ${JSON.stringify(schema, null, 2)}
 ${opensWithBasmala(s, lines, basmala) ? `
   <p class="basmala">${esc(hafs(basmala))}</p>` : ''}
   <ol class="verses">
-${said(s, lines, basmala).map((t, i) => `    <li id="v${i + 1}"><a class="n" href="/surah/${s.id}/${i + 1}/" title="${s.id}:${i + 1}">${ar(i + 1)}</a>${esc(hafs(t))}</li>`).join('\n')}
+${said(s, lines, basmala).map((t, i) => `    <li id="v${i + 1}"><a class="n" rel="nofollow" href="/surah/${s.id}/ayah/${i + 1}" title="${s.id}:${i + 1}">${ar(i + 1)}</a>${esc(hafs(t))}</li>`).join('\n')}
   </ol>
 
   <p class="foot">

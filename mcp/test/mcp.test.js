@@ -68,7 +68,6 @@ test('get_ayah: Ayat al-Kursi, in the Complex English by default, with its page 
   assert.match(a.translation, /^All[âa]h! L[âa] il[âa]ha/);
   assert.strictEqual(a.page, 42);
   assert.strictEqual(value.link, 'https://readqurantoday.com/surah/2/');
-  assert.strictEqual(a.link, 'https://readqurantoday.com/surah/2/255/');
   assert.strictEqual(a.read, 'https://readqurantoday.com/surah/2/ayah/255');
 });
 
@@ -143,7 +142,7 @@ test('search: Arabic without diacritics, and a translation', async () => {
 test('get_tafsir and word_by_word', async () => {
   const t = await call('get_tafsir', { surah: 1, ayah: 2 });
   assert.match(t.value.ayahs[0].tafsir, /[؀-ۿ]/);
-  assert.strictEqual(t.value.ayahs[0].link, 'https://readqurantoday.com/surah/1/2/');
+  assert.strictEqual(t.value.ayahs[0].read, 'https://readqurantoday.com/surah/1/ayah/2');
   const w = await call('word_by_word', { surah: 1, ayah: 1 });
   assert.deepStrictEqual(w.value.words.map((x) => x.transliteration), ["bis'mi", 'l-lahi', 'l-raḥmāni', 'l-raḥīmi']);
   assert.strictEqual(w.value.words[0].meaning, 'In (the) name');

@@ -41,7 +41,6 @@ const EOL = String.fromCharCode(10);
 
 const rec = require('./recitations');
 const surahText = require('./surah-text');
-const ayahPages = require('./ayah-pages');
 const minify = require('./minify');
 const pageWords = require('./page-words');
 const DEFAULT_RECITATION = rec.defaultId();
@@ -163,7 +162,7 @@ function iso8601(sec) {
 /* The site's name after the page's, where it fits: Google shows about sixty
    characters of a title, and a name cut off in the middle reads worse than
    one without the site after it. */
-const SUFFIX = ' | القرآن الكريم';
+const SUFFIX = ' | Read Quran Today';
 function fit(title) {
   return title.length + SUFFIX.length <= 60 ? title + SUFFIX : title;
 }
@@ -235,7 +234,7 @@ function wordsOf(s) {
     (t.basmala ? `    <p>${esc(t.basmala)}</p>\n` : '') +
     // Each number opens its ayah's page: the surah page is how a crawler reaches them
     t.uthmani.map((u, i) =>
-      `    <p>${esc(u)} <a href="/surah/${s.id}/${i + 1}/" title="${s.id}:${i + 1}">${ar(i + 1)}</a></p>\n`).join('') +
+      `    <p>${esc(u)} ${ar(i + 1)}</p>\n`).join('') +
     english(s) +
     '  </article>\n';
 }
@@ -518,16 +517,11 @@ function main() {
   const textFiles = surahText.buildData(surahs);
   console.log('data/text/    %d surahs written', textFiles.length);
 
-  /* A page an ayah, for a search that names one */
-  const ayahUrls = ayahPages.build(surahs, SITE);
-  console.log('surah/*/*/    %d ayah pages written', ayahUrls.length);
-
   /* The privacy and terms pages are hand-written rather than generated, which is how
      they came to sit outside the sitemap: a page nothing lists is a page nothing finds. */
   const urls = [`${SITE}/`, `${SITE}/privacy/`, `${SITE}/terms/`]
     .concat(surahs.map((s) => `${SITE}/surah/${s.id}/`))
-    .concat(juz.map((j) => `${SITE}/juz/${j.id}/`))
-    .concat(ayahUrls);
+    .concat(juz.map((j) => `${SITE}/juz/${j.id}/`));
   fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

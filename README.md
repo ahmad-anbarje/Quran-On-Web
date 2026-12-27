@@ -81,7 +81,6 @@ docker run -p 8080:80 ahmadanbarje/quran
 |---|---|
 | `public/` | The site as served: `index.html` is the one page template, plus `css/`, `js/` and `fonts/` |
 | `public/surah/`, `public/juz/` | Generated pages, one per surah and juz, each with the surah's text, and its English (Hilali and Muhsin Khan), for search engines and screen readers |
-| `public/surah/<s>/<a>/` | A page an ayah, 6236: the Arabic, the King Fahd Complex English, the Tafsir al-Muyassar and the words; its link opens the reader at the ayah's page (`/surah/<s>/?ayah=<a>`) |
 | `public/data/` | The reader's data (below) |
 | `scripts/` | Builders and importers: `build-pages.js`, the font and timing tools; the shared data's are in [Quran_Data](https://github.com/ahmad-anbarje/Quran_Data) |
 | `qul/` | The QUL word-timing exports every timing file is built from |
@@ -139,8 +138,8 @@ No key; 60 requests a minute an address, 50 ayahs a call.
 | `send_feedback` | The reader's report of a problem or a suggestion, sent to the site's inbox when they ask; the one tool that is not read-only, so the assistant asks first |
 | `list_surahs`, `list_translations`, `list_reciters` | What there is to ask for, and the ids |
 
-Every ayah in an answer links to its own page on the site (`link`) and to the
-reader opened at it, to read in the mushaf and listen (`read`).
+Every ayah in an answer links to the reader opened at it, to read in the mushaf
+and listen (`read`).
 
 The same data by address, for clients that read resources:
 `quran://surah/{surah}`, `quran://translation/{id}/{surah}`,

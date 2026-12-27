@@ -63,7 +63,7 @@ Nine read-only (`readOnlyHint: true`): `get_ayah`, `search`, `get_tafsir`,
 
 1. **Prompt:** "Show me Ayat al-Kursi in Arabic with the Saheeh International translation."
    **tools_triggered:** `get_ayah`
-   **expected_behavior:** Quotes 2:255 in Arabic exactly as returned, with the Saheeh International English, mushaf page 42, and the link https://readqurantoday.com/surah/2/255/.
+   **expected_behavior:** Quotes 2:255 in Arabic exactly as returned, with the Saheeh International English, mushaf page 42, and the link https://readqurantoday.com/surah/2/ayah/255.
 2. **Prompt:** "Which ayahs of the Quran mention patience? Give me the first five with references."
    **tools_triggered:** `search`
    **expected_behavior:** Searches a translation for "patience" and lists five ayahs with their references (e.g. 2:45, 2:153) and links.

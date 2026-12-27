@@ -275,7 +275,7 @@ function renderSvg(q, fonts, s, from, to, opt) {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${r(x0)} ${r(y0)} ${W} ${H}" role="img">`,
     `<title>${q.surah(s).name} ${from === to ? from : `${from}-${to}`}</title>`,
     // The Arabic as text too, for whoever reads the picture rather than looks at it
-    `<desc>${escapeXml(range(from, to).map((a) => q.ayahText(s, a)).join(' '))} — ${EDITION}; ${q.ayahLink(s, from)}</desc>`,
+    `<desc>${escapeXml(range(from, to).map((a) => q.ayahText(s, a)).join(' '))} — ${EDITION}; ${q.readerLink(s, from)}</desc>`,
   ];
   if (dark) out.push(`<defs><filter id="m" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${DARK_MEDAL}"/></filter></defs>`);
   if (opt.background) out.push(`<rect x="${r(x0)}" y="${r(y0)}" width="${W}" height="${H}" fill="${opt.background}"/>`);
