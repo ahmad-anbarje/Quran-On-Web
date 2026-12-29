@@ -69,11 +69,12 @@
        With Browser Cache TTL set to "Respect Existing Headers" the
        must-revalidate does the job and this never needs bumping again. -->
   <!-- UI fonts, self-hosted; the QCF mushaf faces live in public/fonts/v4/ -->
-  <link rel="stylesheet" href="/css/fonts.min.css?v=4a6c44cfe5" />
-  <link rel="stylesheet" href="/css/style.min.css?v=d0af7e56b8" />
+  <link rel="stylesheet" href="/css/fonts.min.css?v=400a443a63" />
+  <link rel="stylesheet" href="/css/style.min.css?v=2d3fe5835b" />
   <link rel="stylesheet" href="/css/recite.min.css?v=3038dadcd9" />
   <!-- Boot waits on these; fetched alongside the scripts instead of after them -->
   <link rel="preload" href="/data/surahs.json" as="fetch" crossorigin />
+  <link rel="preload" href="/data/mushaf-v4.json" as="fetch" crossorigin fetchpriority="low" />
   <!-- The only thing on screen until the page is built, so it is what counts as the first paint -->
   <link rel="preload" href="/favicon.svg?v=2026-09-22" as="image" fetchpriority="high" />
 
@@ -137,6 +138,8 @@
   <link rel="preload" as="fetch" crossorigin href="/i18n/ur.json?v=2026-10-26a">
   <link rel="preload" as="font" type="font/woff2" crossorigin
         href="/fonts/v4/p528.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="/fonts/tjb/p528.woff2" />
 </head>
 <body data-lang="en" class="ui-rtl">
 

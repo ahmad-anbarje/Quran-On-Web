@@ -69,8 +69,7 @@
       .forEach(function (n) { out.push({ url: '/js/' + n + '.js', kind: 'Code' }); });
     ['fonts', 'recite', 'style', 'text']
       .forEach(function (n) { out.push({ url: '/css/' + n + '.css', kind: 'Code' }); });
-    ['arabic-zero', 'cairo-400-arabic', 'cairo-400-latin', 'cairo-600-arabic',
-     'cairo-600-latin', 'cairo-700-arabic', 'cairo-700-latin']
+    ['arabic-zero', 'cairo-arabic', 'cairo-latin']
       .forEach(function (n) { out.push({ url: '/fonts/ui/' + n + '.woff2', kind: 'Font' }); });
 
     // a missing page font is a blank page, and nothing else would say so

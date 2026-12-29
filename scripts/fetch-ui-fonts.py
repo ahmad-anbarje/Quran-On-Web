@@ -59,6 +59,7 @@ def main():
               '   Rebuild: python scripts/fetch-ui-fonts.py */')
     parts = [header]
     total = 0
+    names = {}   # one variable file holds every weight, so it is saved and asked for once
 
     for subset, block in blocks:
         if subset not in KEEP:
@@ -67,12 +68,16 @@ def main():
         weight = re.search(r'font-weight: (\d+)', block).group(1)
         url = re.search(r'url\((https://[^)]+\.woff2)\)', block).group(1)
 
-        name = '%s-%s-%s.woff2' % (fam.lower().replace(' ', '-'), weight, subset)
+        fresh = url not in names
+        if fresh:
+            name = '%s-%s.woff2' % (fam.lower().replace(' ', '-'), subset)
+            names[url] = name if name not in names.values() else name.replace('.woff2', '-%s.woff2' % weight)
+        name = names[url]
         path = os.path.join(OUT, name)
         if not os.path.exists(path):
             with open(path, 'wb') as fh:
                 fh.write(get(url))
-        total += os.path.getsize(path)
+        total += os.path.getsize(path) if fresh else 0
 
         local = re.sub(r'url\(https://[^)]+\.woff2\)', "url('../fonts/ui/%s')" % name, block)
         parts.append('/* %s */\n%s' % (subset, local))

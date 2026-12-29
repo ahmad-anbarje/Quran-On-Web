@@ -1309,6 +1309,9 @@ body.ui-rtl #welcome-screen { direction: rtl; }
   border: 0;
 }
 
+/* A whole surah's text for crawlers and screen readers: laying it out again at every change took half the time to the first page */
+article.sr-only { content-visibility: auto; }
+
 /* The site's name: the logo already says it, so it is kept for crawlers and screen readers only */
 .welcome-card h1,
 .welcome-card .brand-title {

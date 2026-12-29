@@ -251,11 +251,13 @@ function headFor(shell, title, desc, url) {
     .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(desc)}$2`);
 }
 
-/* Start the first page's font during html parse, not after the scripts pick it */
+/* Start the first page's fonts, its words' and its ayah medallions', during html parse, not after the scripts pick them */
 function preloadFont(page) {
   return `  <link rel="preload" as="font" type="font/woff2" crossorigin
 ` +
     `        href="/fonts/v4/p${page}.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="/fonts/tjb/p${page}.woff2" />
 </head>`;
 }
 
