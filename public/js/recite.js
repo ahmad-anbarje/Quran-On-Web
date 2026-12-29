@@ -64,16 +64,9 @@
      the Latin reading are the reader's, remembered here; a word on its own
      is its own short recording rather than a cut from the surah's. */
 
-  function stored(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function store(key, value) {
-    try { localStorage.setItem(key, value); } catch (e) { /* denied */ }
-  }
-
   var SPEEDS = [0.75, 1, 1.25];
   var SPEED_KEY = 'quran-speed';
-  var speed = SPEEDS.indexOf(+stored(SPEED_KEY)) >= 0 ? +stored(SPEED_KEY) : 1;
+  var speed = SPEEDS.indexOf(+Store.get(SPEED_KEY)) >= 0 ? +Store.get(SPEED_KEY) : 1;
 
   /* The label over a word, its Latin reading and meaning, is wordtip.js; it is
      told here which word to label: the one under the pointer, then the marked one */
@@ -110,17 +103,17 @@
   var voices = null;          // { default: id, recitations: [...] }, once fetched
   var voice = null;           // the id in use
 
+  var wanting = null;         // the id asked for, until its timings are in
+
   var catalogue = null;       // the fetch, kept so it is made once
 
   function loadVoices() {
     if (catalogue) return catalogue;
     catalogue = fetch(VOICES_URL)
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; })
-      .then(function (d) {
-        voices = d && d.recitations && d.recitations.length ? d : null;
-        return voices;
-      });
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { voices = d; })
+      // Not kept: the next surah or word pressed asks again
+      .catch(function () { catalogue = null; });
     return catalogue;
   }
 
@@ -134,8 +127,7 @@
   function chosen() {
     if (!voices) return null;
     if (voice && known(voice)) return voice;
-    var was = null;
-    try { was = localStorage.getItem(REMEMBERED); } catch (e) { /* denied */ }
+    var was = Store.get(REMEMBERED);
     voice = known(was) ? was : (known(voices.default) ? voices.default : voices.recitations[0].id);
     return voice;
   }
@@ -152,7 +144,7 @@
      Where it is kept and how it is read is timing.js; the lookups are asked
      here of the file this player has loaded. */
 
-  var pad = Timing.pad, timingUrl = Timing.url, fetchTiming = Timing.fetch;
+  var pad = Timing.pad, timingUrl = Timing.url;
 
   /* This surah's timings, falling back to the default recording where the
      chosen one has none: timings are added a surah at a time, and losing the
@@ -161,11 +153,11 @@
     return loadVoices().then(function () {
       var which = chosen();
       if (!which) return null;
-      return fetchTiming(timingUrl(id, which)).then(function (t) {
+      return Timing.ask(timingUrl(id, which)).then(function (t) {
         if (t || which === voices.default || !known(voices.default)) return t;
-        return fetchTiming(timingUrl(id, voices.default));
+        return Timing.ask(timingUrl(id, voices.default));
       });
-    });
+    }).catch(function () { return null; });
   }
 
   function ayahAt(t) { return Timing.ayahAt(timing, t, at); }
@@ -601,51 +593,72 @@
      it keeps playing, because the answer to "how does this one sound" is the
      sound. */
   function setVoice(id) {
-    if (!known(id) || id === chosen()) { el.voices.hidden = true; sync(); return; }
+    if (!known(id) || id === chosen()) { wanting = null; el.voices.hidden = true; sync(); return; }
 
-    /* Paused, "here" is the word the menu was opened on. Playing, it is where
-       the recitation has got to, which may be ayahs further on. */
-    var was = playing, v, k;
-    if (was && timing) {
-      v = at || menuAt.v || 1;
-      k = wordAt(v, audio ? audio.currentTime * 1000 : 0);
-    } else {
-      v = menuAt.v || at || 1;
-      k = menuAt.w;
-    }
-    /* A word asked for on its own does not survive the switch: its end was a
-       moment in the recording being left behind. */
-    stopAt = stopWord = null;
-    pause();
-    voice = id;
-    try { localStorage.setItem(REMEMBERED, id); } catch (e) { /* denied */ }
-
-    var s = surah;
-    note('');
-    fetchTiming(timingUrl(s.id, id)).then(function (t) {
-      /* The reader moved on, or asked for a different recording again, while
-         this was in the air. */
-      if (!surah || surah.id !== s.id || voice !== id) return;
-      if (!t) {
-        note(T('لا تتوفّر هذه التلاوة لهذه السورة', 'That recitation is not available for this surah'));
-        return;
+    var was, v, k;
+    switchTo(id, function () {
+      /* Paused, "here" is the word the menu was opened on. Playing, it is where
+         the recitation has got to, which may be ayahs further on. */
+      was = playing;
+      if (was && timing) {
+        v = at || menuAt.v || 1;
+        k = wordAt(v, audio ? audio.currentTime * 1000 : 0);
+      } else {
+        v = menuAt.v || at || 1;
+        k = menuAt.w;
       }
+      /* A word asked for on its own does not survive the switch: its end was a
+         moment in the recording being left behind. */
+      stopAt = stopWord = null;
+      pause();
+    }).then(function (done) {
+      if (!done) return;
+      at = Math.min(v, timing.ayah.length);
+      var span = (k !== null && k !== undefined) ? wordTime(at, k) : timing.ayah[at - 1];
+      audio.currentTime = span[0] / 1000;
+      progress(span[0]);
+      light(surah.id + ':' + at, k === undefined ? null : k);
+      el.voices.hidden = true;
+      sync();
+      if (was) play();
+    });
+  }
 
+  /**
+   * Put another recording of this surah in place of the one on hand. The old
+   * one stays, name and sound, until the new one's timings are in; `leaving`
+   * is called just before it goes. Resolves whether the switch was made.
+   */
+  function switchTo(id, leaving) {
+    var s = surah;
+    /* The reader moved on, or asked for a different recording again, while
+       this was in the air. */
+    function stale() { return wanting !== id || !surah || surah.id !== s.id; }
+    function failed(why) {
+      wanting = null;
+      sync();
+      note(why);
+      return false;
+    }
+
+    wanting = id;
+    note('');
+    return Timing.ask(timingUrl(s.id, id)).then(function (t) {
+      if (stale()) return false;
+      if (!t) return failed(T('لا تتوفّر هذه التلاوة لهذه السورة', 'That recitation is not available for this surah'));
+      leaving();
+      wanting = null;
       release();
+      voice = id;
+      Store.set(REMEMBERED, id);
       timing = t;
       attach(t);
       el.from.max = el.to.max = t.ayah.length;
       repeat.from = Math.min(repeat.from, t.ayah.length);
       repeat.to = Math.min(repeat.to, t.ayah.length);
-
-      at = Math.min(v, t.ayah.length);
-      var span = (k !== null && k !== undefined) ? wordTime(at, k) : timing.ayah[at - 1];
-      audio.currentTime = span[0] / 1000;
-      progress(span[0]);
-      light(s.id + ':' + at, k === undefined ? null : k);
-      el.voices.hidden = true;
-      sync();
-      if (was) play();
+      return true;
+    }, function () {
+      return stale() ? false : failed(T('تعذّر التحميل. تحقق من الاتصال.', 'Could not load. Check the connection.'));
     });
   }
 
@@ -1087,7 +1100,7 @@
     }
     if (what === 'speed') {
       speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
-      store(SPEED_KEY, String(speed));
+      Store.set(SPEED_KEY, String(speed));
       if (audio) audio.playbackRate = audio.defaultPlaybackRate = speed;
       sync();
       return;
@@ -1270,14 +1283,14 @@
 
       /* A word from the neighbouring surah: a spread's facing page, or a page
          two surahs share. The recitation belongs to one surah at a time, so it
-         moves to that one first and then opens on the word. */
-      if (+parts[0] !== surah.id) {
+         moves to that one first and then opens on the word. The same way round
+         for a surah whose recitation is still on its way, or failed to come. */
+      if (+parts[0] !== surah.id || !timing) {
         if (!retried && host && host.switchSurah) {
           host.switchSurah(+parts[0]).then(function (has) { if (has) pick(w, true); });
         }
         return;
       }
-      if (!timing) return;
       var v = +parts[1];
 
       /* Move first, mark second: seek() lights the ayah's opening word, so
@@ -1429,21 +1442,25 @@
     audio = null;
   }
 
+  var opening = null;         // the load under way for the surah on hand
+
   /**
    * A surah has been opened. Find out whether it has a recitation, and make it
    * available if it does — quietly: nothing appears until a word is clicked.
    */
   function open(s, hooks) {
-    var was = surah && surah.id;
+    var same = surah && surah.id === s.id;
     surah = s;
     host = hooks;
     WordTip.load(s.id);
-    if (was === s.id) return Promise.resolve(!!timing);
+    if (same && timing) return Promise.resolve(true);
+    if (same && opening) return opening;
 
-    stop();
-    return load(s.id).then(function (t) {
+    if (!same) stop();
+    var mine = opening = load(s.id).then(function (t) {
       /* Another surah was opened while this was loading. */
-      if (!surah || surah.id !== s.id) return false;
+      if (opening !== mine) return false;
+      opening = null;
       timing = t;
       if (!t) return false;
 
@@ -1453,8 +1470,10 @@
       repeat = { on: false, scope: 'surah', times: Infinity, left: Infinity, from: 1, to: 1 };
       if (!menu) build();
       el.from.max = el.to.max = t.ayah.length;
+      relabel();
       return true;
     });
+    return mine;
   }
 
   /** Give up the audio and put the menu away. */
@@ -1473,7 +1492,7 @@
       menu.style.left = menu.style.top = '';
     }
     release();
-    timing = null;
+    timing = wanting = opening = null;
     at = 0;
   }
 
@@ -1551,7 +1570,7 @@
     /* Choose the recitation from outside the menu. Only records it: open()
        asks which one to load anyway, so nothing is loaded twice. */
     use: function (id) {
-      try { localStorage.setItem(REMEMBERED, id); } catch (e) { /* denied */ }
+      Store.set(REMEMBERED, id);
       if (known(id)) { voice = id; return true; }
       /* The list may not have been fetched yet, in which case the stored
          choice will be honoured the moment it is. */
@@ -1570,27 +1589,10 @@
          one's audio, which is the silent failure this whole thing is built to
          avoid, so fetch the matching pair first and start when it is in. */
       if (id && known(id) && (id !== chosen() || !timing)) {
-        var s = surah;
-        pause();
-        voice = id;
-        try { localStorage.setItem(REMEMBERED, id); } catch (e) { /* denied */ }
         if (!menu) build();
-        note('');
-        return load(s.id).then(function (t) {
-          /* The reader moved on, or asked for another recording again, while
-             this was in the air. */
-          if (!surah || surah.id !== s.id || voice !== id) return false;
-          if (!t) {
-            note(T('لا تتوفّر هذه التلاوة لهذه السورة', 'That recitation is not available for this surah'));
-            return false;
-          }
-          release();
-          timing = t;
-          attach(t);
+        return switchTo(id, pause).then(function (done) {
+          if (!done) return false;
           at = 0;
-          el.from.max = el.to.max = t.ayah.length;
-          repeat.from = Math.min(repeat.from, t.ayah.length);
-          repeat.to = Math.min(repeat.to, t.ayah.length);
           return begin();
         });
       }
@@ -1598,8 +1600,8 @@
       return begin();
     },
 
-    /** Which recording is loaded, for anything outside drawing its own controls. */
-    using: function () { return chosen(); },
+    /** The recording loaded, or on its way, for anything outside drawing its own controls. */
+    using: function () { return wanting || chosen(); },
 
     /* Change the recording without leaving the place in it, for the download
        panel's own list: "this ayah, in that voice". */

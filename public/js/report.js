@@ -77,10 +77,9 @@
         screen: screenSize(),
         browser: browserName()
       };
-      var last = +localStorage.getItem('quran-last-page');
+      var last = +Store.get('quran-last-page');
       if (last >= 1 && last <= 604) context.page = last;
-      var voice = null;
-      try { voice = localStorage.getItem('quran-recitation'); } catch (e) { /* denied */ }
+      var voice = Store.get('quran-recitation');
       if (voice) context.reciter = voice.slice(0, 80);
       return context;
     }

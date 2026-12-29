@@ -16,7 +16,7 @@
   // Off by default: 47 MB is not something to start writing to someone's disk
 
   var PAGES = 604;
-  var offline = localStorage.getItem('quran-offline') === 'on';
+  var offline = Store.get('quran-offline') === 'on';
   // Every page's font of the edition read is in the worker's cache: said as "Saved · 47 MB", not just "On"
   var complete = false;
 
@@ -43,7 +43,7 @@
        nothing to do, but still counts 0-100 and reads as a fresh download. */
     swSend({ type: 'usage', version: app.version() }, function (u) {
       if (u.type !== 'usage') return;
-      if (u.fonts >= PAGES) { complete = true; app.showValues(); return; }
+      if (u.fonts >= PAGES && u.data) { complete = true; app.showValues(); return; }
       fillMushaf();
     });
   }
@@ -80,7 +80,7 @@
   function applyOffline(on, remember) {
     offline = !!on;
     if (!offline) complete = false;
-    if (remember) localStorage.setItem('quran-offline', offline ? 'on' : 'off');
+    if (remember) Store.set('quran-offline', offline ? 'on' : 'off');
 
     $('#btn-offline').toggleClass('on', offline);
     app.showValues();

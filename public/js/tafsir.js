@@ -57,7 +57,7 @@
   function loadCatalogue() {
     if (catalogue) return catalogue;
     // The country only matters while nothing has been chosen; asked alongside the list
-    var where = stored(TRANSLATION_KEY) ? Promise.resolve('') : country();
+    var where = Store.get(TRANSLATION_KEY) ? Promise.resolve('') : country();
     catalogue = fetch(CATALOGUE_URL)
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (list) { return where.then(function (c) { return { list: list, where: c }; }); })
@@ -76,7 +76,7 @@
         /* A choice remembered from a list that has since lost it falls back;
            with no choice yet, the language of the reader's country, or of their device. */
         where = got.where;
-        if (!stored(TRANSLATION_KEY)) translation = deviceChoice(where) || translation;
+        if (!Store.get(TRANSLATION_KEY)) translation = deviceChoice(where) || translation;
         followSite();
         if (!TEXTS[translation]) translation = 'hilali';
         render();
@@ -93,16 +93,9 @@
   var ayah = 1;
   var tab = null;
   /* Trusted only once the list confirms it; see loadCatalogue. */
-  var translation = stored(TRANSLATION_KEY) || 'hilali';
+  var translation = Store.get(TRANSLATION_KEY) || 'hilali';
   var texts = { hilali: {}, muyassar: {} };   // text -> surah id -> list, or its fetch
   var moved = false;
-
-  function stored(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function store(key, value) {
-    try { localStorage.setItem(key, value); } catch (e) { /* denied */ }
-  }
 
   function lang() { return document.body.getAttribute('data-lang') || 'ar'; }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
@@ -110,7 +103,7 @@
 
   /* Whichever was read last; before that, the one in the reader's language. */
   function firstTab() {
-    var was = stored(TAB_KEY);
+    var was = Store.get(TAB_KEY);
     if (TABS[was]) return was;
     return lang() === 'en' ? 'translation' : 'tafsir';
   }
@@ -184,7 +177,7 @@
       if (item) choose(item.dataset.id);
       else if (b) {
         if (b === el.pick) togglePicker();
-        else if (b.dataset.tab) { tab = b.dataset.tab; store(TAB_KEY, tab); togglePicker(false); render(); }
+        else if (b.dataset.tab) { tab = b.dataset.tab; Store.set(TAB_KEY, tab); togglePicker(false); render(); }
         else if (b.dataset.step) step(+b.dataset.step);
         else if (b === el.close) close();
       }
@@ -208,7 +201,7 @@
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       if (e.target.closest('.mn-tabs')) {
         tab = tab === 'translation' ? 'tafsir' : 'translation';
-        store(TAB_KEY, tab);
+        Store.set(TAB_KEY, tab);
         render();
         box.querySelector('[data-tab="' + tab + '"]').focus();
       } else {
@@ -281,13 +274,13 @@
       if (!from) return;
       from = null;
       box.classList.remove('mn-sizing');
-      store(SIZE_KEY, Math.round(box.offsetWidth) + 'x' + Math.round(box.offsetHeight));
+      Store.set(SIZE_KEY, Math.round(box.offsetWidth) + 'x' + Math.round(box.offsetHeight));
     };
     box.addEventListener('pointerup', end);
     box.addEventListener('pointercancel', end);
     box.addEventListener('dblclick', function (e) {
       if (!e.target.closest('.mn-edge')) return;
-      try { localStorage.removeItem(SIZE_KEY); } catch (err) { /* denied */ }
+      Store.remove(SIZE_KEY);
       sized();
       var r = box.getBoundingClientRect();
       place(r.left, r.top);
@@ -297,7 +290,7 @@
 
   /* The size the reader gave it, within the screen; a phone's sheet has its own. */
   function sized() {
-    var s = /^(\d+)x(\d+)$/.exec(stored(SIZE_KEY) || '');
+    var s = /^(\d+)x(\d+)$/.exec(Store.get(SIZE_KEY) || '');
     if (!s || +s[1] < MIN_W || +s[2] < MIN_H || phone()) { box.style.width = box.style.height = box.style.maxHeight = ''; box.classList.remove('mn-sized'); return; }
     var span = room();
     box.style.width = Math.max(MIN_W, Math.min(+s[1], span.to - span.from - 16)) + 'px';
@@ -608,7 +601,7 @@
   function choose(id) {
     if (!TEXTS[id]) return;
     translation = id;
-    store(TRANSLATION_KEY, id);
+    Store.set(TRANSLATION_KEY, id);
     togglePicker(false);
     el.pick.focus();
     render();
@@ -654,8 +647,8 @@
   var WORDS_LANG_KEY = 'quran-translation-lang';
   function tellWordsLang() {
     var t = TEXTS[textOf('translation')];
-    if (!t || stored(WORDS_LANG_KEY) === t.lang) return;
-    store(WORDS_LANG_KEY, t.lang);
+    if (!t || Store.get(WORDS_LANG_KEY) === t.lang) return;
+    Store.set(WORDS_LANG_KEY, t.lang);
     document.dispatchEvent(new CustomEvent('meaning:lang', { detail: t.lang }));
   }
 
@@ -765,7 +758,7 @@
   /* The site's language changed: a reader who has not chosen a translation
      follows it, as they would have had they opened the page in it. */
   document.addEventListener('ui:lang', function () {
-    if (stored(TRANSLATION_KEY) || !offered.length) return;
+    if (Store.get(TRANSLATION_KEY) || !offered.length) return;
     translation = deviceChoice(where) || translation;
     if (box && !box.hidden) render();
   });
@@ -774,13 +767,13 @@
      one chosen before: the first in that language, where there is one. */
   var FOLLOW_KEY = 'quran-translation-follow';
   function followSite() {
-    var code = stored(FOLLOW_KEY);
+    var code = Store.get(FOLLOW_KEY);
     if (!code || !offered.length) return;
-    try { localStorage.removeItem(FOLLOW_KEY); } catch (e) { /* denied */ }
+    Store.remove(FOLLOW_KEY);
     for (var i = 0; i < offered.length; i++) {
       if (offered[i].lang !== code) continue;
       translation = offered[i].id;
-      store(TRANSLATION_KEY, translation);
+      Store.set(TRANSLATION_KEY, translation);
       if (box && !box.hidden) render();
       return;
     }

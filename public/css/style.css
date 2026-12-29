@@ -1564,7 +1564,7 @@ body[data-mode="spread"] .spread-right .ph-juz {
 
 .mushaf.font-missing::after,
 .mushaf.failed::after {
-  content: "خط هذه الصفحة غير موجود — شغّل npm run fetch:fonts";
+  content: "تعذّر تحميل خط هذه الصفحة. تحقّق من اتصالك.";
   position: absolute;
   inset: 0;
   display: flex;
@@ -1579,7 +1579,7 @@ body[data-mode="spread"] .spread-right .ph-juz {
 }
 
 body[data-lang="en"] .mushaf.font-missing::after {
-  content: "This page's font is missing — run npm run fetch:fonts";
+  content: "This page's font could not be loaded. Check your connection.";
 }
 
 .mushaf.failed::after { content: "تعذّر رسم هذه الصفحة — أعد التحميل"; }
@@ -2947,6 +2947,9 @@ body[data-mode="spread"] .spread-right .page-ribbon {
      * it is the scroller that has to. */
     direction: rtl;
   }
+
+  /* Zoomed in, the finger moves about the page instead of turning it */
+  body.pinched #content-area { touch-action: auto; }
 
   /* The height has to come down the whole chain or none of it means anything.
      #content-area has a real height — it is the flex child that fills the app —

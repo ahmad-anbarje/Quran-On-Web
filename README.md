@@ -166,6 +166,7 @@ link back.
 | `npm test` | All checks: data, fonts, speed and pages |
 | `npm run lint` | ESLint over the site's scripts, the tools, the tests and both services |
 | `npm run test:browser` | The reader in Chromium: pages turn and draw (on a slow line too), the player and meaning window, the 14 languages, offline, accessibility (`npx playwright install chromium` once) |
+| `npm run test:faults` | The reader when something fails: a file that comes only the second time, storage refused or full, two fingers, Back and reload, no connection after saving |
 | `cd mcp && npm test` | The MCP server, through the SDK's own client |
 
 The layout audit renders all 604 pages at a chosen screen size: start the

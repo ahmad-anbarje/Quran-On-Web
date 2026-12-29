@@ -212,11 +212,10 @@ async function main() {
       // Search: an Arabic word finds ayahs; a hit turns to its page
       await page.evaluate(() => { const i = document.getElementById('surah-search'); i.value = 'الرحمن'; i.dispatchEvent(new Event('input', { bubbles: true })); });
       await page.waitForFunction(() => document.querySelectorAll('#search-results .ayah-hit').length > 0, null, { timeout: 10000 });
-      const hit = await page.$eval('#search-results .ayah-hit', (h) => +h.dataset.page);
+      const hit = await page.$eval('#search-results .ayah-hit', (h) => h.dataset.a);
       await click('#search-results .ayah-hit');
       await page.waitForTimeout(800);
-      const at = await drawn(page);
-      assert(at.some((s) => s.page === hit), `the hit is on page ${hit}, the reader shows ${at.map((s) => s.page)}`);
+      assert(await page.$(`.mushaf.ready .m-word[data-a="${hit}"]`), `ayah ${hit} is not on the pages shown`);
       done.push('search');
 
       // Saved pages: the ribbon saves, the list shows it, delete takes it off without opening it

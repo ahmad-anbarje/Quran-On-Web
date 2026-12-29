@@ -11,7 +11,7 @@ const globals = require('globals');
 /* What the site's scripts hand one another on window */
 const SITE = {
   $: 'readonly', jQuery: 'readonly', T: 'readonly',
-  I18n: 'readonly', Mushaf: 'readonly', Recite: 'readonly', Meaning: 'readonly',
+  Store: 'readonly', I18n: 'readonly', Mushaf: 'readonly', Recite: 'readonly', Meaning: 'readonly',
   Ayahs: 'readonly', Listen: 'readonly', Pager: 'readonly', Offline: 'readonly',
   Leaves: 'readonly', Zoom: 'readonly', Report: 'readonly', Search: 'readonly', Reads: 'readonly', WordTip: 'readonly', PlayerMarkup: 'readonly', Timing: 'readonly', umami: 'readonly',
   QuranShell: 'readonly',   // the Android app's bridge, where the site runs inside it
@@ -54,7 +54,7 @@ module.exports = [
   },
   {
     // Browser tests: the functions handed to page.evaluate run in the page
-    files: ['tests/check-browser.js', 'tests/check-dom.js'],
+    files: ['tests/check-browser.js', 'tests/check-dom.js', 'tests/check-faults.js'],
     languageOptions: { globals: { ...globals.browser, $: 'readonly' } },
   },
   {

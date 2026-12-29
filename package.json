@@ -17,6 +17,7 @@
     "docker:release": "node scripts/docker-release.js",
     "docker:reclaim": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/docker-reclaim.ps1",
     "test:browser": "node tests/check-browser.js",
+    "test:faults": "node tests/check-faults.js",
     "test:dom": "node tests/check-dom.js",
     "lint": "eslint ."
   },

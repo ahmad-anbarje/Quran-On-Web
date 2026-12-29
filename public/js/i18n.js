@@ -36,21 +36,18 @@
   var DICT_KEY = 'quran-i18n';
   var VERSION = '2026-10-26a';
 
-  function stored(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* denied */ } }
-
   // Pages under /en/, /tr/ and so on are the same reader at the language's own address, for searches in it
   var asked = (/^\/([a-z]{2})(\/|$)/.exec(location.pathname) || [])[1];
   var prefix = asked && asked !== 'ar' && BY[asked] ? '/' + asked : '';
 
   // A first visit opens in the address's language; one the reader picks is kept from then on
-  var ui = stored(KEY);
+  var ui = Store.get(KEY);
   if (!BY[ui]) ui = prefix ? asked : 'ar';
   var dict = {};
 
   /* The last list used comes from storage, so a return visit opens in its language at once. */
   try {
-    var kept = JSON.parse(stored(DICT_KEY) || 'null');
+    var kept = JSON.parse(Store.get(DICT_KEY) || 'null');
     if (kept && kept.lang === ui && kept.v === VERSION) dict = kept.words;
   } catch (e) { /* none */ }
 
@@ -145,7 +142,7 @@
       .then(function (words) {
         if (code !== ui) return;
         dict = words;
-        store(DICT_KEY, JSON.stringify({ lang: code, v: VERSION, words: words }));
+        Store.set(DICT_KEY, JSON.stringify({ lang: code, v: VERSION, words: words }));
       })
       .catch(function () { /* stays in English */ });
   }
@@ -158,7 +155,7 @@
   function set(code, keep) {
     if (!BY[code]) return Promise.resolve();
     ui = code;
-    if (keep !== false) store(KEY, code);
+    if (keep !== false) Store.set(KEY, code);
     if (prefix) {
       var page = here();
       prefix = code === 'ar' ? '' : '/' + code;

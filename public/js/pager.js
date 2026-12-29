@@ -10,7 +10,6 @@
 
   var app = null;
   var go2 = function () {};
-  var forget = function () {};
 
   /** phone(), mode(), setPage(), crossTo() */
   function init(host) { app = host; }
@@ -144,8 +143,19 @@
       return dir > 0 ? at < pages().length - 1 : at > 0;
     }
 
+    // Magnified by the browser: a finger moves about the page then, and turns nothing
+    function zoomed() { return !!window.visualViewport && window.visualViewport.scale > 1.01; }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () {
+        document.body.classList.toggle('pinched', zoomed());
+      });
+    }
+
     row.addEventListener('touchstart', function (e) {
       if (!paging() || !e.touches[0]) return;
+      if (e.touches.length > 1) { letGo(); return; }
+      if (zoomed()) return;
       if (settling) settling.land();
       touching = true;
       dragging = null;
@@ -171,20 +181,28 @@
       area.scrollLeft = base - Math.max(-w, Math.min(w, room));
     }, { passive: true });
 
+    /* Anything the scroll wanted to settle while the finger was down. */
+    function settleLate() {
+      if (!waiting) return;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settled, 60);
+    }
+
+    // A second finger, or a touch the browser took over: the leaf goes back to its place
+    function letGo() {
+      if (!touching) return;
+      touching = false;
+      if (dragging) slide(base, null); else settleLate();
+      dragging = null;
+    }
+
     function lifted(e) {
       if (!touching) return;
       touching = false;
       var wasDragging = dragging;
       dragging = null;
 
-      if (!wasDragging) {
-        /* Anything the scroll wanted to settle while the finger was down. */
-        if (waiting) {
-          clearTimeout(settleTimer);
-          settleTimer = setTimeout(settled, 60);
-        }
-        return;
-      }
+      if (!wasDragging) { settleLate(); return; }
 
       var t = e.changedTouches && e.changedTouches[0];
       var dx = t ? t.clientX - held : 0;
@@ -233,7 +251,7 @@
     }
 
     row.addEventListener('touchend', lifted, { passive: true });
-    row.addEventListener('touchcancel', lifted, { passive: true });
+    row.addEventListener('touchcancel', letGo, { passive: true });
 
     area.addEventListener('scrollend', function () {
       if (!paging()) return;
@@ -250,8 +268,6 @@
       return false;
     };
 
-    forget = function () { if (paging()) go(0, true); };
-
     window.addEventListener('resize', function () {
       if (paging()) window3();
       else {
@@ -266,7 +282,6 @@
     start  : pager,
     paging : paging,
     go     : function (p) { return go2(p); },
-    forget : function () { return forget(); },
   };
 
 }(window));

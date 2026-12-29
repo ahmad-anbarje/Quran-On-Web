@@ -38,10 +38,10 @@
   function renderDownloads() {
     if (!dlVoices) {
       fetch('/data/recitations.json')
-        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function (d) {
-          dlVoices = (d && d.recitations) || [];
-          dlPick = dlPick || (dlVoices[0] && dlVoices[0].id);
+          dlVoices = d.recitations;
+          dlPick = dlPick || dlVoices[0].id;
           renderDownloads();
         })
         .catch(function () { $('#dl-list').text(T('تعذّر', 'unavailable')); });
@@ -179,8 +179,7 @@
     /* On the way to another surah the choice is made before the timings are
        fetched. Staying put, listen() does the swap itself. */
     if (!here && window.Recite) Recite.use(dlPick);
-    var ready = app.open(s);
-    history.pushState({ surah: s.id }, '', I18n.to('/surah/' + s.id + '/'));
+    var ready = app.visit(s);
 
     /* The panel stays where it is: someone sampling reciters wants a few in a
        row, and closing it is the reader's call. */

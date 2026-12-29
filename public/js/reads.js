@@ -21,9 +21,9 @@
       return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     }
     function readHistory() {
-      try { return JSON.parse(localStorage.getItem('quran-reads')) || {}; } catch (e) { return {}; }
+      try { return JSON.parse(Store.get('quran-reads')) || {}; } catch (e) { return {}; }
     }
-    try { localStorage.removeItem('quran-history'); } catch (e) { /* the first list's key, not used since */ }
+    Store.remove('quran-history');   // the first list's key, not used since
     function logPages(pages) {
       var surah = app.surah();
       if (!surah) return;
@@ -34,7 +34,7 @@
       day.unshift({ s: surah.id, p: pages, t: Date.now() });
       if (day.length > 300) day.length = 300;
       Object.keys(h).sort().reverse().slice(30).forEach(function (k) { delete h[k]; });
-      try { localStorage.setItem('quran-reads', JSON.stringify(h)); } catch (e) { /* full or blocked: the reading goes on */ }
+      Store.set('quran-reads', JSON.stringify(h));
       if (!$('.drawer-pane[data-pane="history"]').prop('hidden')) showHistory();
     }
     /* "4 minutes ago" today, the clock time on earlier days */
@@ -97,14 +97,13 @@
     }
     $('#btn-clear-history').on('click', function () {
       if (!window.confirm(T('مسح سجل القراءة كله؟', 'Clear all of your reading history?'))) return;
-      try { localStorage.removeItem('quran-reads'); } catch (e) { /* nothing to clear */ }
+      Store.remove('quran-reads');
       showHistory();
     });
     $(document).on('click', '.hist-row', function () {
       var id = +this.dataset.s, s = app.quran().find(function (x) { return x.id === id; });
       if (!s) return;
-      app.open(s, +this.dataset.p || null);
-      history.pushState({ surah: s.id }, '', I18n.to('/surah/' + s.id + '/'));
+      app.visit(s, +this.dataset.p || null);
       app.setSidebar(false);
     });
 

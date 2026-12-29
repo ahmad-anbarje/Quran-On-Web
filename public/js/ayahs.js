@@ -32,8 +32,7 @@
     if (pending) return pending;
 
     pending = fetch(FILE)
-      .then(function (r) { return r.ok ? r.text() : ''; })
-      .catch(function () { return ''; })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(function (text) {
         all = [];
         text.split('\n').forEach(function (line) {
@@ -54,7 +53,9 @@
           });
         });
         return all;
-      });
+      })
+      // Not kept: the next search asks again
+      .catch(function () { pending = null; return null; });
     return pending;
   }
 

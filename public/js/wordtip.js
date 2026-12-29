@@ -14,16 +14,10 @@
 (function (global) {
   'use strict';
 
-  function stored(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function store(key, value) {
-    try { localStorage.setItem(key, value); } catch (e) { /* denied */ }
-  }
 
   /* On unless the reader turned it off, as in the app. */
   var LATIN_KEY = 'quran-latin';
-  var latinOn = stored(LATIN_KEY) !== '0';
+  var latinOn = Store.get(LATIN_KEY) !== '0';
   var latin = {};               // surah id -> its ayahs' words, or the fetch for them
   var meanings = { en: {} };    // language -> the same, each word's meaning, under the Latin
   var latinSurah = null;        // the surah the labels are for
@@ -32,7 +26,7 @@
   var RTL_LANGS = { ur: 1, fa: 1 };
   /* The language of the translation the reader chose, where its words are here too */
   function wordsLang() {
-    var l = stored('quran-translation-lang');
+    var l = Store.get('quran-translation-lang');
     return WORD_LANGS[l] ? l : 'en';
   }
   var tip = null;               // the label over the marked word
@@ -136,7 +130,7 @@
     on: function () { return latinOn; },
     toggle: function () {
       latinOn = !latinOn;
-      store(LATIN_KEY, latinOn ? '1' : '0');
+      Store.set(LATIN_KEY, latinOn ? '1' : '0');
       sayLatin();
     },
   };

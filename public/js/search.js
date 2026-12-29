@@ -84,13 +84,11 @@
       return section('الآيات', 'Ayahs') +
         hits.map(function (h) {
           var a = h.ayah;
-          var page = app.ayahs() && app.ayahs().began[a.s + ':' + a.v];
           var span = spanIn(a.text, h.at, q.length);
           var body = span ? around(a.text, span[0], span[1] - span[0])
                           : app.esc(a.text.slice(0, 90));
           var name = app.quran()[a.s - 1];
-          return '<button class="surah-item ayah-hit" data-page="' + (page || 1) +
-            '" data-a="' + a.s + ':' + a.v + '">' +
+          return '<button class="surah-item ayah-hit" data-a="' + a.s + ':' + a.v + '">' +
             '<span class="surah-names">' +
               '<span class="ayah-text">' + body + '</span>' +
               '<span class="ayah-ref">' +
@@ -139,9 +137,10 @@
          reader looking a surah up by name never pays for them. */
       if (q.length >= 2 && !/^\d+$/.test(raw)) {
         $('#search-results').html(html || section('لا نتائج', 'Searching'));
-        Ayahs.load().then(function () {
+        Ayahs.load().then(function (loaded) {
           if (bare(figures($('#surah-search').val().trim()).toLowerCase()) !== q) return;
-          var rows = html + ayahRows(q);
+          var rows = html + (loaded ? ayahRows(q)
+            : section('تعذّر التحميل. تحقق من الاتصال.', 'Could not load. Check the connection.'));
           $('#search-results').html(rows || section('لا نتائج', 'No results'));
         });
         return;
@@ -153,8 +152,8 @@
     $('#surah-search').on('input', answer);
 
     $('#search-results').on('click', '.ayah-hit', function () {
-      app.goToPage(+$(this).data('page'));
-      app.flashAyah($(this).data('a'));
+      var a = $(this).data('a').split(':');
+      app.goToAyah(+a[0], +a[1]);
       app.setSidebar(false);
     });
 

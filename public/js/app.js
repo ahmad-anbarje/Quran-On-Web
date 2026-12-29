@@ -21,12 +21,12 @@ $(function () {
   var theme = systemDark.matches ? 'dark' : 'light';
   /* Older versions stored a theme. Clear it, or it would sit there for ever
      being ignored. */
-  try { localStorage.removeItem('quran-theme'); } catch (e) {}
-  var scale = parseFloat(localStorage.getItem('quran-scale')) || 1;
+  Store.remove('quran-theme');
+  var scale = parseFloat(Store.get('quran-scale')) || 1;
   /* The reader sets the Madinah Mushaf in QCF v4 (the 1441 printing), from
      mushaf-v4.json, or its Tajweed edition (mushaf-tj.json) when the reader
      turns that on. */
-  var VERSION = localStorage.getItem('quran-tajweed') === 'on' ? 'tj' : 'v4';
+  var VERSION = Store.get('quran-tajweed') === 'on' ? 'tj' : 'v4';
   // What the whole edition weighs, said before it is saved for reading offline
   var OFFLINE_MB = { v4: 47, tj: 51 }[VERSION];
   /* Tajweed's fonts are coloured, a palette for light pages and one for dark:
@@ -40,12 +40,12 @@ $(function () {
   }
   if (VERSION === 'tj') darkPalette();
   var PAGES = 604;
-  var weight = localStorage.getItem('quran-weight') || '400';
-  var bright = parseInt(localStorage.getItem('quran-bright')) || 100;
+  var weight = Store.get('quran-weight') || '400';
+  var bright = parseInt(Store.get('quran-bright')) || 100;
   var MODES = ['pages', 'spread'];
   /* Shown unless turned off. No width test: CSS takes the arrows away where
      they do not belong, and a window read once at load latches. */
-  var turners = localStorage.getItem('quran-turners') !== 'off';
+  var turners = Store.get('quran-turners') !== 'off';
   /* Two facing pages need room. --spread-min states how much; querying its
      complement rather than a second breakpoint means there is no width where
      both this and the phone layout apply, and none where neither does. */
@@ -58,7 +58,7 @@ $(function () {
 
   /* What the reader chose, and what the screen can show: they part company on
      a narrow screen, and the choice is what survives. */
-  var wantMode = localStorage.getItem('quran-mode') ||
+  var wantMode = Store.get('quran-mode') ||
                  (phoneLayout.matches ? 'pages' : 'spread');
   var mode = 'pages';
 
@@ -126,9 +126,10 @@ $(function () {
 
   /**
    * Turn to a page and put it at the top of the screen. A page already built
-   * is scrolled to; one in another surah opens that surah at it.
+   * is scrolled to; one in another surah opens that surah at it: the one named,
+   * since two may share the page, or else the first on it.
    */
-  function goToPage(p) {
+  function goToPage(p, id) {
     p = Math.min(PAGES, Math.max(1, parseInt(p) || 0));
     if (!p) return;
     // The page asked for, and the one after it, before anything is laid out
@@ -143,8 +144,16 @@ $(function () {
       setPage(p);
       return;
     }
-    var s = surahOfPage(p);
-    if (s) open(s, p);
+    var s = (id && surahById(id)) || surahOfPage(p);
+    if (s) visit(s, p);
+  }
+
+  /** Turn to an ayah, in its own surah, and flash it. */
+  function goToAyah(id, v) {
+    var key = id + ':' + v, p = ayahs.began[key];
+    if (surah && surah.id === id) goToPage(p);
+    else visit(surahById(id), p);
+    flashAyah(key);
   }
 
   /** One page at a time, or one spread. */
@@ -196,12 +205,14 @@ $(function () {
 
   function surahFromPath() {
     var m = /^\/surah\/(\d+)(?:\/ayah\/\d+)?\/?$/.exec(I18n.here());
-    if (!m || !quran) return null;
-    var id = +m[1];
-    return quran.find(function (s) { return s.id === id; }) || null;
+    return m && quran ? surahById(+m[1]) : null;
   }
 
   /** The pages a surah runs over — always a contiguous run. */
+  function surahById(id) {
+    return quran.find(function (s) { return s.id === id; }) || null;
+  }
+
   function pagesOf(s) {
     var out = [];
     for (var p = s.from; p <= s.to; p++) out.push(p);
@@ -250,7 +261,7 @@ $(function () {
         /* A /surah/N/ page names the surah outright; otherwise pick up where
            the reader left off. A first visit has neither, so the index opens
            and waits — which surah to begin with is theirs to choose. */
-        var saved = +localStorage.getItem('quran-last-page') || null;
+        var saved = +Store.get('quran-last-page') || null;
 
         /* A reload of the juz being read carries on from the page reached in it;
            arriving from elsewhere starts at its first page. */
@@ -262,10 +273,10 @@ $(function () {
           return;
         }
 
-        var last = +localStorage.getItem('quran-last-surah');
+        var last = +Store.get('quran-last-surah');
         var fromUrl = surahFromPath();
         var found = fromUrl ||
-                    (last && quran.find(function (s) { return s.id === last; }));
+                    (last && surahById(last));
         if (found) {
           /* The remembered page belongs to the remembered surah: a reload of it,
              or coming back to it, carries on there. A link to a different surah
@@ -446,7 +457,7 @@ $(function () {
 
   function applyWeight(w) {
     weight = WEIGHTS.indexOf(String(w)) >= 0 ? String(w) : '400';
-    localStorage.setItem('quran-weight', weight);
+    Store.set('quran-weight', weight);
     document.documentElement.style.setProperty('--quran-stroke',
       weight === '700' ? '0.6px' : weight === '500' ? '0.3px' : '0');
     $('#btn-weight-corner').toggleClass('on', weight !== '400').attr('data-w', weight);
@@ -463,7 +474,7 @@ $(function () {
     /* Only a choice is stored. Writing the default here would freeze it, so a
        later change to what the default is would never reach anyone who had
        merely opened the app. */
-    if (remember) localStorage.setItem('quran-turners', turners ? 'on' : 'off');
+    if (remember) Store.set('quran-turners', turners ? 'on' : 'off');
     $('body').toggleClass('turners-off', !turners);
     $('#btn-turners').toggleClass('on', turners)
       .attr('data-tip-ar', turners ? 'إخفاء أزرار الشاشة' : 'إظهار أزرار الشاشة')
@@ -476,7 +487,7 @@ $(function () {
      backlight, so this lightens or darkens what is drawn instead. */
   function applyBrightness(v) {
     bright = Math.min(100, Math.max(55, parseInt(v) || 100));
-    localStorage.setItem('quran-bright', bright);
+    Store.set('quran-bright', bright);
     document.documentElement.style.setProperty('--page-brightness', bright / 100);
     $('#brightness').val(bright);
   }
@@ -495,7 +506,7 @@ $(function () {
       });
     }
     scale = Math.min(2.5, Math.max(0.6, Math.round(s * 100) / 100));
-    localStorage.setItem('quran-scale', scale);
+    Store.set('quran-scale', scale);
     document.documentElement.style.setProperty('--quran-scale', scale);
     $('#font-level, #size-corner .sz-level').text(Math.round(scale * 100) + '%');
     refitPages();
@@ -520,7 +531,7 @@ $(function () {
     quran     : function () { return quran; },
     lang      : function () { return lang; },
     num       : num,
-    open      : open,
+    visit : visit,
     setSidebar: setSidebar,
   });
 
@@ -645,12 +656,12 @@ $(function () {
   function recite(s) {
     return Recite.open(s, {
       currentPage: function () { return page; },
-      goToPage: goToPage,
+      goToPage: function (p) { goToPage(p, s.id); },
       /* Where an ayah is printed. An ayah that opens a page is what the
          reader must be turned to when it is reached. */
       ayahPage: function (v) { return ayahs && ayahs.began[s.id + ':' + v]; },
       switchSurah: function (id) {
-        var other = quran && quran.filter(function (x) { return x.id === id; })[0];
+        var other = quran && surahById(id);
         return other ? recite(other) : Promise.resolve(false);
       }
     }).then(function (has) {
@@ -663,7 +674,7 @@ $(function () {
      function for this whole body, and the recitation threw on the first turn. */
   function open(s, startAt) {
     surah = s;
-    localStorage.setItem('quran-last-surah', s.id);
+    Store.set('quran-last-surah', s.id);
     $('body').addClass('is-reading');
 
     $('.surah-item').removeClass('active')
@@ -751,7 +762,9 @@ $(function () {
     $('#btn-prev-surah').prop('disabled', idx <= 0);
     $('#btn-next-surah').prop('disabled', idx >= quran.length - 1);
 
-    setPage(surahPages[0] || null);
+    // Straight to the page asked for: a page only passed through is not one read
+    var first = surahPages.indexOf(startAt) >= 0 ? startAt : surahPages[0];
+    setPage(mode === 'spread' ? Leaves.spreadStart(first) : first);
 
     /* The whole surah, not only the pages that happen to be looked at:
        someone who opens Al-Baqarah before a flight means all forty-eight
@@ -763,25 +776,25 @@ $(function () {
     var reciting = window.Recite ? recite(s) : null;
 
     if (mode === 'spread') {
-      Leaves.showSpread(startAt || surahPages[0]);
+      Leaves.showSpread(first);
       document.getElementById('content-area').scrollTo({ top: 0, behavior: 'auto' });
     } else {
       watchPages();
       watchFonts();
 
       var area = document.getElementById('content-area');
-      var start = startAt && document.querySelector('.page-section[data-page="' + startAt + '"]');
+      var start = document.querySelector('.page-section[data-page="' + first + '"]');
 
       /* On a phone the pages are a row moved by a transform, so both of these
          are the pager's business; elsewhere they are the scroller's. */
-      if (!(startAt ? Pager.go(startAt) : Pager.go(surahPages[0]))) {
+      if (!Pager.go(first)) {
         // Arrived at, not travelled to: the area scrolls smoothly, which here would run through every page between
-        if (start) start.scrollIntoView({ block: 'start', behavior: 'instant' });
+        if (first !== surahPages[0]) start.scrollIntoView({ block: 'start', behavior: 'instant' });
         else area.scrollTo({ top: 0, behavior: 'instant' });
       }
       /* The page being opened is hydrated outright rather than waiting on the
          observer, so the reader never lands on a blank sheet. */
-      Leaves.hydrate(start || container.firstElementChild);
+      Leaves.hydrate(start);
     }
 
     /* The sheets have their width the moment they are in the document — it
@@ -791,6 +804,33 @@ $(function () {
 
     /* Resolves true once the timings are in and false where this surah has no
        recording, for callers that mean to start it playing straight away. */
+    return reciting;
+  }
+
+  // --- the address: the surah on show, and in the history entry the page reached in it ---
+
+  var placeTimer = null;
+
+  /** Note the page being read in the history entry, for Back and Forward to return to. */
+  function keepPlace() {
+    clearTimeout(placeTimer);
+    placeTimer = null;
+    if (surah && page) history.replaceState({ surah: surah.id, page: page }, '');
+  }
+
+  // Once the reader rests on a page: browsers refuse many of these in a row
+  function keepPlaceSoon() {
+    clearTimeout(placeTimer);
+    placeTimer = setTimeout(keepPlace, 400);
+  }
+
+  /** Open a surah the reader has moved to, and say so in the address. */
+  function visit(s, startAt, path) {
+    keepPlace();
+    var reciting = open(s, startAt);
+    var address = I18n.to(path || '/surah/' + s.id + '/');
+    var how = address === location.pathname ? 'replaceState' : 'pushState';
+    history[how]({ surah: s.id, page: page }, '', address);
     return reciting;
   }
 
@@ -1017,8 +1057,9 @@ $(function () {
     if (!p) return;
     page = p;
     if (mode === 'pages') singlePage = p;
-    localStorage.setItem('quran-last-page', p);
+    Store.set('quran-last-page', p);
     reads.log(mode === 'spread' ? [p, p + 1] : [p]);
+    keepPlaceSoon();
     /* Nothing before page 1 or after 604, so the turner that would go nowhere
        is taken away rather than left to do nothing. */
     var step = mode === 'spread' ? 2 : 1;
@@ -1032,7 +1073,7 @@ $(function () {
 
   function loadSaved() {
     try {
-      return (JSON.parse(localStorage.getItem('quran-saved') || '[]') || [])
+      return (JSON.parse(Store.get('quran-saved') || '[]') || [])
         .filter(function (b) { return b && typeof b.page === 'number'; });
     } catch (e) { return []; }
   }
@@ -1050,7 +1091,7 @@ $(function () {
       page: p, surahId: surah.id, surahName: surah.name,
       surahEn: surah.en, date: Date.now()
     });
-    localStorage.setItem('quran-saved', JSON.stringify(saved));
+    Store.set('quran-saved', JSON.stringify(saved));
     $('.page-section[data-page="' + p + '"]').toggleClass('saved', i < 0);
   }
 
@@ -1064,7 +1105,7 @@ $(function () {
     /* quiet is the restore at boot and the recompute on resize. Storing then
        would freeze the screen-size default as though it were chosen, and a
        reader who moved to a bigger screen would never be offered the spread. */
-    if (!quiet) localStorage.setItem('quran-mode', wantMode);
+    if (!quiet) Store.set('quran-mode', wantMode);
 
     /* A spread the screen cannot hold is dropped, not squeezed: the reader
        gets one whole page. The choice is kept, so widening the window — or
@@ -1205,8 +1246,7 @@ $(function () {
   $('#juz-list').on('click', '.juz-item', function (e) {
     e.preventDefault();
     var page = +$(this).data('page');
-    open(surahOfJuz(page), page);
-    history.pushState({ juz: +$(this).data('juz') }, '', I18n.to('/juz/' + $(this).data('juz') + '/'));
+    visit(surahOfJuz(page), page, '/juz/' + $(this).data('juz') + '/');
     setSidebar(false);
   });
 
@@ -1254,7 +1294,7 @@ $(function () {
     var want = on ? 'tj' : 'v4';
     if (want === VERSION || switching) return;
     switching = true;
-    localStorage.setItem('quran-tajweed', on ? 'on' : 'off');
+    Store.set('quran-tajweed', on ? 'on' : 'off');
     $.getJSON('/data/mushaf-' + want + '.json').done(function (data) {
       VERSION = want;
       OFFLINE_MB = { v4: 47, tj: 51 }[VERSION];
@@ -1293,7 +1333,7 @@ $(function () {
     var grip = document.getElementById('sidebar-resize');
     var root = document.documentElement;
     var fit = function (px) { return Math.round(Math.min(Math.max(px, 260), Math.min(640, window.innerWidth * 0.6))); };
-    var kept = +localStorage.getItem('quran-sidebar-w');
+    var kept = +Store.get('quran-sidebar-w');
     if (kept) root.style.setProperty('--sidebar-w', fit(kept) + 'px');
     if (!grip) return;
     grip.addEventListener('pointerdown', function (e) {
@@ -1310,7 +1350,7 @@ $(function () {
       if (!grip.hasPointerCapture(e.pointerId)) return;
       grip.releasePointerCapture(e.pointerId);
       document.body.classList.remove('sidebar-sizing');
-      try { localStorage.setItem('quran-sidebar-w', parseInt(getComputedStyle(root).getPropertyValue('--sidebar-w'))); } catch (err) { /* not kept */ }
+      Store.set('quran-sidebar-w', parseInt(getComputedStyle(root).getPropertyValue('--sidebar-w')));
     };
     grip.addEventListener('pointerup', done);
     grip.addEventListener('pointercancel', done);
@@ -1340,7 +1380,8 @@ $(function () {
     if (!range) return;
     var q = 'surah=' + surah.id + '&from=' + range.from + '&to=' + range.to;
     if (path === '/video/') {
-      try { var r = localStorage.getItem('quran-recitation'); if (r) q += '&reciter=' + encodeURIComponent(r); } catch (e) { /* storage denied */ }
+      var r = Store.get('quran-recitation');
+      if (r) q += '&reciter=' + encodeURIComponent(r);
     }
     // A new tab keeps the reader where it is; where none can open, the same tab
     var tab = window.open(path + '?' + q, '_blank');
@@ -1359,9 +1400,7 @@ $(function () {
     var msg = T('سيُحذف كل ما هو محفوظ: الصفحات المحفوظة، آخر موضع قراءة، والإعدادات. متابعة؟',
       'This clears everything stored: saved pages, last position and settings. Continue?');
     if (!window.confirm(msg)) return;
-    Object.keys(localStorage).forEach(function (k) {
-      if (k.indexOf('quran-') === 0) localStorage.removeItem(k);
-    });
+    Store.clear();
     location.reload();
   });
   /* Straight between the two. The tap holds until the tab is closed; the next
@@ -1418,10 +1457,8 @@ $(function () {
     I18n.set(code);
     // The translation follows a language chosen here; kept for the meaning window, which loads when opened
     if (code !== 'ar') {
-      try {
-        localStorage.setItem('quran-translation-follow', code);
-        localStorage.setItem('quran-translation-lang', code);
-      } catch (e) { /* denied */ }
+      Store.set('quran-translation-follow', code);
+      Store.set('quran-translation-lang', code);
       document.dispatchEvent(new CustomEvent('ui:chosen', { detail: code }));
       document.dispatchEvent(new CustomEvent('meaning:lang', { detail: code }));
     }
@@ -1449,28 +1486,26 @@ $(function () {
 
 
   $(document).on('click', '.surah-item', function (e) {
-    var id = +$(this).data('id');
-    var s = quran.find(function (x) { return x.id === id; });
+    var s = surahById(+$(this).data('id'));
     if (!s) return;
     /* Let the browser have it for a new tab or a middle click — those are the
        reader asking for a second copy, not for this one to change. */
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.which === 2) return;
     e.preventDefault();
-    open(s);
-    history.pushState({ surah: id }, '', I18n.to('/surah/' + id + '/'));
+    visit(s);
     setSidebar(false);      // the index has done its job — give the page the room
   });
 
   /* Back and forward move between surahs rather than out of the app. */
-  window.addEventListener('popstate', function () {
-    var juzPage = juzPageFromPath();
-    if (juzPage) { open(surahOfJuz(juzPage), juzPage); return; }
-    var s = surahFromPath();
-    if (s) { open(s); return; }
-
+  window.addEventListener('popstate', function (e) {
+    if (!quran) return;
     /* Back out of a surah on a phone is the index, which is the whole screen
        here. The shell's back button walks this same history. */
-    if (phoneLayout.matches) setSidebar(true);
+    if (phoneLayout.matches && !pathHasSurah()) { setSidebar(true); return; }
+
+    var was = e.state || {}, juzPage = juzPageFromPath();
+    var s = (was.surah && surahById(was.surah)) || (juzPage ? surahOfJuz(juzPage) : surahFromPath());
+    if (s) open(s, was.page || juzPage);
   });
 
   $(document).on('click', '.page-ribbon', function () { toggleSaved($(this).data('page')); });
@@ -1478,10 +1513,10 @@ $(function () {
   $(document).on('click', '.bookmark-card', function () {
     var p = +$(this).data('page');
     var b = saved.find(function (x) { return x.page === p; });
-    var s = b && quran.find(function (x) { return x.id === b.surahId; });
+    var s = b && surahById(b.surahId);
     if (!s) return;
     showPanel(null);
-    open(s, b.page);
+    visit(s, b.page);
   });
 
   $(document).on('click', '.bookmark-delete', function (e) {
@@ -1492,7 +1527,7 @@ $(function () {
 
   $('#btn-clear-bookmarks').on('click', function () {
     saved = [];
-    localStorage.setItem('quran-saved', '[]');
+    Store.set('quran-saved', '[]');
     $('.page-section').removeClass('saved');
     renderSaved();
   });
@@ -1505,7 +1540,7 @@ $(function () {
 
   function step(d) {
     var i = quran.indexOf(surah) + d;
-    if (quran[i]) open(quran[i]);
+    if (quran[i]) visit(quran[i]);
   }
 
   /* Into the next surah, or back onto the last page of the one before — the
@@ -1513,11 +1548,7 @@ $(function () {
   function crossTo(d) {
     var i = quran.indexOf(surah) + d;
     var s = quran[i];
-    if (!s) return;
-
-    Pager.forget();
-    open(s, d < 0 ? s.to : null);
-    history.pushState({ surah: s.id }, '', I18n.to('/surah/' + s.id + '/'));
+    if (s) visit(s, d < 0 ? s.to : null);
   }
 
   /* Search over the index: search.js. Folding a name to its bare letters is its, and the ayah search's too */
@@ -1528,8 +1559,7 @@ $(function () {
     esc       : esc,
     ar        : ar,
     surahRow  : surahRow,
-    goToPage  : goToPage,
-    flashAyah : flashAyah,
+    goToAyah  : goToAyah,
     setSidebar: setSidebar,
   });
 
@@ -1605,8 +1635,15 @@ $(function () {
     setSidebar(false);
   });
 
+  // A button reached with Tab is Space's to press; one merely clicked before is not
+  function reachedByKey(el) {
+    try { return el.matches('button:focus-visible, a:focus-visible, [tabindex]:focus-visible'); } catch (e) { return false; }
+  }
+
   $(document).on('keydown', function (e) {
     if ($(e.target).is('input, textarea, select, [contenteditable]')) return;
+    // Alt+Left is the browser's Back, Ctrl+- its zoom
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     /* The arrows follow the way the page moves, as the turn buttons do: one
        page stacks and scrolls, so down is next; a spread turns sideways, and
        the mushaf reads right to left, so left is next. */
@@ -1615,15 +1652,14 @@ $(function () {
     var prev = vertical ? 'ArrowUp' : 'ArrowRight';
     if (e.key === next || e.key === 'PageDown') { e.preventDefault(); turn(1); }
     else if (e.key === prev || e.key === 'PageUp') { e.preventDefault(); turn(-1); }
-    else if (e.key === ' ' && window.Recite && Recite.available()) {
+    else if (e.key === ' ' && window.Recite && Recite.available() && !reachedByKey(e.target)) {
       /* The page scrolls on space by default, which is the one thing a reader
          following a recitation does not want it to do. */
       e.preventDefault();
       Recite.toggle();
     }
-    // By the key's place, so it works on an Arabic layout too; Ctrl+F stays the browser's find
-    else if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && !e.altKey &&
-             !$('body').hasClass('no-fullscreen')) $('#btn-fullscreen').trigger('click');
+    // By the key's place, so it works on an Arabic layout too
+    else if (e.code === 'KeyF' && !$('body').hasClass('no-fullscreen')) $('#btn-fullscreen').trigger('click');
     else if (e.key === 'Escape') { showPanel(null); magnify.reset(); }
     // The text size shows only on one page; in a spread it would change unseen and surprise later
     else if ((e.key === '+' || e.key === '=') && mode !== 'spread') applyScale(scale + 0.1);
@@ -1674,7 +1710,7 @@ $(function () {
     title: title,
     quran: function () { return quran; },
     surah: function () { return surah; },
-    open : open,
+    visit: visit,
   });
 
   Pager.init({

@@ -85,6 +85,7 @@ jobs:
           if [ -z "$CHROME_PATH" ]; then npx playwright install --with-deps chromium; fi
           CHROME_PATH="$CHROME_PATH" npm run test:dom
           CHROME_PATH="$CHROME_PATH" npm run test:browser
+          CHROME_PATH="$CHROME_PATH" npm run test:faults
 
       # The feedback service: validation, rate limits, and the reports list.
       - name: Feedback service

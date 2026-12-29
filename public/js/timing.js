@@ -18,12 +18,18 @@
     return '/surah/' + id + '/' + pad(id) + '.' + which + '.timing.json';
   }
 
-  function fetchTiming(url) {
+  /** Null where there is no such file; rejects where it could not be asked for. */
+  function ask(url) {
     /* Asked anew each time, or a browser goes on with timings since corrected */
     return fetch(url, { cache: 'no-cache' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .catch(function () { return null; });
+      .then(function (r) {
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+      });
   }
+
+  function fetchTiming(url) { return ask(url).catch(function () { return null; }); }
 
   /** Which ayah covers this moment. The list is in order, so a walk from where
       we were costs nothing while playing and a search only on a seek. */
@@ -74,6 +80,7 @@
   global.Timing = {
     pad: pad,
     url: timingUrl,
+    ask: ask,
     fetch: fetchTiming,
     ayahAt: ayahAt,
     wordAt: wordAt,

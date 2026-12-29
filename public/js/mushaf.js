@@ -104,12 +104,19 @@
 
   function next() {
     while (fetching < MAX_FETCHING && waiting.length) {
-      var f = faces[waiting.shift()];
-      if (!f || f.started) continue;          // evicted, or already under way
-      f.started = true;
+      var family = waiting.shift();
+      if (!faces[family] || faces[family].started) continue;   // evicted, or already under way
       fetching++;
-      f.face.load().then(f.resolve, f.reject).then(done, done);
+      fetchFace(family, faces[family]);
     }
+  }
+  function fetchFace(family, f) {
+    f.started = true;
+    f.face.load().then(f.resolve, function (err) {
+      // Let go of, so the next to ask for this page fetches it again
+      if (faces[family] === f) drop(family);
+      f.reject(err);
+    }).then(done, done);
   }
   function done() { fetching--; next(); }
 

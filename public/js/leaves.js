@@ -11,6 +11,25 @@
   /** version(), data(), ayahs(), mode(), page(), fitted(), settled(), setPage() */
   function init(host) { app = host; }
 
+  // --- a page whose font could not be fetched ---
+
+  var RETRY_MS = [2000, 6000, 15000];
+
+  function retry(section) {
+    if (section.isConnected && section.querySelector('.mushaf.font-missing')) hydrate(section);
+  }
+
+  function retryLater(section) {
+    var tries = +section.dataset.tries || 0;
+    if (tries >= RETRY_MS.length) return;
+    section.dataset.tries = tries + 1;
+    setTimeout(function () { retry(section); }, RETRY_MS[tries]);
+  }
+
+  window.addEventListener('online', function () {
+    document.querySelectorAll('.page-section').forEach(function (s) { delete s.dataset.tries; retry(s); });
+  });
+
   function hydrate(section) {
     var box = section.querySelector('.mushaf');
     if (!box) return;
@@ -30,6 +49,9 @@
     var ends = version === 'v4' && data.ends && data.ends[p] ? { glyphs: data.ends[p], page: p } : null;
     Mushaf.fill(box, data.pages[p], version, data.basmalah,
                 data.marks && data.marks[p], ayahs && ayahs.enter[p], ends);
+
+    // Asked for again here in case it failed at the start; the page does not wait for it
+    Mushaf.loadPageFont(version, data.basmalah.page, true).catch(function () {});
 
     // Text beside the glyphs; the page draws without it, so a failed fetch costs nothing
     Mushaf.loadWords(p).then(function (list) {
@@ -52,7 +74,10 @@
     }, function () {
       /* Two-argument `then`, so only the font load lands here: a fault in the
          fit below is not mistaken for a missing file. */
-      if (box.dataset.pending === version) box.classList.add('font-missing');
+      if (box.dataset.pending !== version) return;
+      delete box.dataset.pending;
+      box.classList.add('font-missing');
+      retryLater(section);
     });
 
     function start() {
