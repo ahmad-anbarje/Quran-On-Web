@@ -204,6 +204,42 @@ const CHECKS = [
     await page.waitForTimeout(500);
     const rows = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('quran-reads')))[0].map((e) => e.p.join('-')));
     assert(rows.join() === '29-30,1-2', `rows: ${rows}`);
+    await r.tap('.drawer-tab[data-pane="history"]');
+    await page.waitForSelector('.hist-row', { state: 'attached' });
+  }],
+
+  ['the player and the meaning window are carried by their bars, never off the screen', DESKTOP, async ({ page, base, r }) => {
+    await page.goto(base + '/surah/2/');
+    await r.shown(2);
+    await r.tap('#overlay');
+    await page.waitForTimeout(800);
+    await r.tap('.mushaf.ready .m-word[data-a="2:2"]');
+    await page.waitForSelector('#r-menu:not([hidden])');
+    await page.evaluate(() => window.Recite.meaning());
+    for (const [box, bar] of [['#meaning', '.mn-bar'], ['#r-menu', '.r-menu-bar']]) {
+      const at = () => page.$eval(box, (e) => { const q = e.getBoundingClientRect(); return { x: q.left, y: q.top, r: q.right, b: q.bottom }; });
+      await page.waitForSelector(`${box}:not([hidden])`);
+      await page.waitForTimeout(500);
+      const from = await at();
+      const grip = await page.evaluate(([b, h]) => {
+        const q = document.querySelector(`${b} ${h}`).getBoundingClientRect();
+        for (let x = q.left + 4; x < q.right; x += 6) {
+          const e = document.elementFromPoint(x, q.top + q.height / 2);
+          if (e && e.closest(`${b} ${h}`) && !e.closest('button')) return { x, y: q.top + q.height / 2 };
+        }
+        return null;
+      }, [box, bar]);
+      assert(grip, `${box} has nowhere to be held`);
+      await page.mouse.move(grip.x, grip.y);
+      await page.mouse.down();
+      await page.mouse.move(grip.x - 60, grip.y + 30, { steps: 4 });
+      const near = await at();
+      assert(Math.abs(near.x - from.x) > 20 || Math.abs(near.y - from.y) > 20, `${box} did not move`);
+      await page.mouse.move(-500, 2000, { steps: 4 });
+      await page.mouse.up();
+      const far = await at();
+      assert(far.x >= 0 && far.y >= 0 && far.r <= 1440 && far.b <= 900, `${box} left the screen: ${JSON.stringify(far)}`);
+    }
   }],
 
   ['keys leave the browser and the focused button their own', DESKTOP, async ({ page, base, r }) => {

@@ -222,7 +222,42 @@
     app.setPage(start);
   }
 
+  /* Only the pages near the reader are built. Two margins rather than one, so
+     scrolling back and forth does not thrash: built early, dropped late. */
+  var BUILD_MARGIN = '150% 0px';
+  var KEEP_MARGIN  = '400% 0px';
+  var hydrateIO = null, keepIO = null;
+
+  function watch() {
+    if (hydrateIO) hydrateIO.disconnect();
+    if (keepIO) keepIO.disconnect();
+
+    /* On a phone the pager owns this. It has to: only three pages are in the
+       layout at a time, so what a page is doing in the viewport says nothing
+       about whether the reader is about to want it. */
+    if (Pager.paging()) return;
+
+    var root = document.getElementById('content-area');
+    var sections = document.querySelectorAll('#ayahs-container .page-section');
+
+    if (!window.IntersectionObserver) {
+      sections.forEach(function (el) { hydrate(el); });
+      return;
+    }
+
+    hydrateIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) hydrate(e.target); });
+    }, { root: root, rootMargin: BUILD_MARGIN });
+
+    keepIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (!e.isIntersecting) dehydrate(e.target); });
+    }, { root: root, rootMargin: KEEP_MARGIN });
+
+    sections.forEach(function (el) { hydrateIO.observe(el); keepIO.observe(el); });
+  }
+
   global.Leaves = {
+    watch: watch,
     init          : init,
     hydrate       : hydrate,
     dehydrate     : dehydrate,

@@ -7,28 +7,17 @@ $(function () {
   }
   var quran = null, mushaf = null;
   var surah = null, page = null;
-  var io = null, hydrateIO = null, keepIO = null, surahPages = [];
+  var io = null, surahPages = [];
   /* Which ayah every word belongs to, and which page each ayah opens on.
      Built once from the page data — see Mushaf.ayahIndex. */
   var ayahs = null;
 
   // Arabic or English: the page's own two; any other language rides on the English (see i18n.js)
   var lang  = I18n.lang() === 'ar' ? 'ar' : 'en';
-  /* The device has the last word every visit: a tap on the theme row holds for
-     this tab only, so null here means the device is still in charge. */
-  var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
-  var themeChoice = null;                       // null | 'light' | 'dark'
-  var theme = systemDark.matches ? 'dark' : 'light';
-  /* Older versions stored a theme. Clear it, or it would sit there for ever
-     being ignored. */
-  Store.remove('quran-theme');
-  var scale = parseFloat(Store.get('quran-scale')) || 1;
   /* The reader sets the Madinah Mushaf in QCF v4 (the 1441 printing), from
      mushaf-v4.json, or its Tajweed edition (mushaf-tj.json) when the reader
      turns that on. */
   var VERSION = Store.get('quran-tajweed') === 'on' ? 'tj' : 'v4';
-  // What the whole edition weighs, said before it is saved for reading offline
-  var OFFLINE_MB = { v4: 47, tj: 51 }[VERSION];
   /* Tajweed's fonts are coloured, a palette for light pages and one for dark:
      the dark one is named for every page's face at once, the first time the edition is drawn */
   function darkPalette() {
@@ -40,12 +29,7 @@ $(function () {
   }
   if (VERSION === 'tj') darkPalette();
   var PAGES = 604;
-  var weight = Store.get('quran-weight') || '400';
-  var bright = parseInt(Store.get('quran-bright')) || 100;
   var MODES = ['pages', 'spread'];
-  /* Shown unless turned off. No width test: CSS takes the arrows away where
-     they do not belong, and a window read once at load latches. */
-  var turners = Store.get('quran-turners') !== 'off';
   /* Two facing pages need room. --spread-min states how much; querying its
      complement rather than a second breakpoint means there is no width where
      both this and the phone layout apply, and none where neither does. */
@@ -62,13 +46,11 @@ $(function () {
                  (phoneLayout.matches ? 'pages' : 'spread');
   var mode = 'pages';
 
-  var saved = loadSaved();
   /* Open where there is room, shut on a phone where it would cover the page.
      Not remembered: restoring it open on a reader who shut it is rude. */
   var sideOpen = !phoneLayout.matches;
   var narrow = phoneLayout.matches;
   var tall = portrait.matches;
-
 
   /* ---------- helpers ---------- */
 
@@ -78,16 +60,6 @@ $(function () {
     if (window.umami) try { window.umami.track(name, data); } catch (e) {}
   }
 
-  /* Attribute-safe, for the few places a value from the data is written into
-     one. The surah names carry no quotes today; this is so that stays true. */
-  function esc(v) {
-    return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
-                    .replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
-  var icon = function (n) { return '<svg class="ic" viewBox="0 0 24 24"><use href="#i-' + n + '"/></svg>'; };
-  var ar = function (n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
-  var num = function (n) { return lang === 'ar' ? ar(n) : String(n); };
   var title = function (s) { return lang === 'ar' ? 'سورة ' + s.name : T('', 'Surah {name}', { name: s.en }); };
 
   /** Which juz a page falls in. The boundaries are not evenly spaced — juz 7
@@ -106,22 +78,6 @@ $(function () {
       if (quran[i].from <= p && p <= quran[i].to) return quran[i];
     }
     return null;
-  }
-
-  /* The name the running head carries: the surah the page opens in. A page
-     that opens with a surah's own title needs no name above it, and where
-     several start there is no one surah to name. */
-  function headOfPage(p) {
-    var lines = (mushaf && mushaf.pages[p]) || [];
-    var titles = [], first = null;
-    for (var i = 0; i < lines.length; i++) {
-      if (lines[i].t === 'surah') titles.push(lines[i]);
-      if (!first && (lines[i].t === 'surah' || lines[i].t === 'ayah')) first = lines[i];
-    }
-    if (titles.length > 1) return null;
-    if (!titles.length) return surahOfPage(p);
-    if (first === titles[0]) return null;
-    return quran[titles[0].s - 2] || null;   // the surah the title interrupts
   }
 
   /**
@@ -153,7 +109,7 @@ $(function () {
     var key = id + ':' + v, p = ayahs.began[key];
     if (surah && surah.id === id) goToPage(p);
     else visit(surahById(id), p);
-    flashAyah(key);
+    Flash.ayah(key);
   }
 
   /** One page at a time, or one spread. */
@@ -228,11 +184,7 @@ $(function () {
 
     I18n.start();
     applyLang();
-    applyTheme(themeChoice);
-    applyScale(scale);
-    applyWeight(weight);
-    applyBrightness(bright);
-    applyTurners(turners);
+    Settings.start();
     Offline.apply(Offline.on());
     applyMode(wantMode, true);   // the choice, not the fallback derived from it
 
@@ -252,7 +204,7 @@ $(function () {
         /* Worked out from where the surah starts, not from a table: the one
            that used to live here had At-Tur in the wrong juz. */
         quran.forEach(function (s) { s.juz = juzOfPage(s.from); });
-        buildIndex();
+        SurahList.build();
 
         /* Page 1's font carries the Basmalah that every surah opening needs, so
            it is fetched up front and pinned against eviction. */
@@ -289,7 +241,7 @@ $(function () {
           var ayahAt = asked && ayahs.began[found.id + ':' + asked];
           var here = found.id === last && saved >= found.from && saved <= found.to;
           open(found, ayahAt || (here ? saved : null));
-          if (ayahAt) flashAyah(found.id + ':' + asked);
+          if (ayahAt) Flash.ayah(found.id + ':' + asked);
           if (asked) history.replaceState(history.state, '', I18n.to('/surah/' + found.id + '/'));
         } else {
           $('.welcome-dots').remove();
@@ -299,7 +251,7 @@ $(function () {
           setSidebar(true, true);
         }
         // readqurantoday.com/#ai opens the AI panel, as a link to share; after the surah, which closes panels
-        if (location.hash === '#ai') showPanel('ai');
+        if (location.hash === '#ai') Panels.show('ai');
       })
       .fail(function () {
         /* The splash would otherwise sit there loading for ever. */
@@ -318,289 +270,26 @@ $(function () {
       });
   }
 
-  /* Only the turn buttons still need a tooltip. Every setting is a row with
-     its name and current value written on it, which is the point: a touch
-     screen has no hover to reveal anything with. */
-  /* A spread turns sideways, a single page scrolls, so the key differs. Built
-     from the same rule the keyboard handler uses, so it says the right one. */
-  function turnKey(dir) {
-    if (mode === 'spread') return dir > 0 ? '\u2190' : '\u2192';
-    return dir > 0 ? '\u2193' : '\u2191';
-  }
-
-  /* Built as a node rather than an attribute so the key can be drawn as a key.
-     Refilled, not rebuilt: a new node would throw away the fade. */
-  function syncTips() {
-    $('#page-nav button').each(function () {
-      var $b = $(this);
-      var text = $b.attr('data-tip-' + lang);
-      var key = this.id === 'btn-page-next' ? turnKey(1)
-              : this.id === 'btn-page-prev' ? turnKey(-1) : null;
-      var $tip = $b.children('.tip');
-      if (!$tip.length) {
-        $tip = $('<span class="tip" aria-hidden="true"><span></span><kbd></kbd></span>')
-          .appendTo($b);
-      }
-      $tip.children('span').text(text);
-      $tip.children('kbd').text(key || '').toggle(!!key);
-      /* aria-label, not title: title draws the browser's own tooltip as well,
-         so hovering gave two labels one on top of the other. */
-      $b.removeAttr('title')
-        .attr('aria-label', key ? text + ' (' + key + ')' : text);
-    });
-    syncFullscreenTip();
-    showValues();
-  }
-
-  // The corner button says what a click will do, so its label follows the state
-  function syncFullscreenTip() {
-    var on = !!document.fullscreenElement;
-    var text = on ? T('الخروج من ملء الشاشة', 'Exit full screen') : T('ملء الشاشة', 'Full screen');
-    // The tile names itself, so no tip repeats it; the key stays in what a screen reader says
-    $('#btn-fullscreen').attr('aria-label', text + ' (F)');
-  }
-
-  /* The label opens away from the page, turned round where that would put it
-     off screen. Checked as the pointer arrives, since all three inputs move. */
-  $('#page-nav').on('mouseenter', 'button', function () {
-    var $t = $(this).children('.tip');
-    if (!$t.length) return;
-    $t.removeClass('tip-flip');
-    var r = $t[0].getBoundingClientRect();
-    if (r.left < 4 || r.right > window.innerWidth - 4) $t.addClass('tip-flip');
-  });
-
-  /* What each setting is currently set to, spelled out beside its name. */
-  function showValues() {
-    var t = {
-      mode:    { ar: { pages: 'صفحة واحدة', spread: 'صفحتان' },
-                 en: { pages: 'One page', spread: 'Two pages' } },
-      weight:  { ar: { '400': 'عادي', '500': 'متوسط', '700': 'عريض' },
-                 en: { '400': 'Regular', '500': 'Medium', '700': 'Bold' } },
-      onOff:   { ar: { on: 'ظاهرة', off: 'مخفية' },
-                 en: { on: 'Shown', off: 'Hidden' } },
-      /* The arrows are shown or hidden; offline reading is switched on or off.
-         One pair of words cannot honestly do both. */
-      onState: { ar: { on: 'مفعّلة', off: 'متوقفة' },
-                 en: { on: 'On', off: 'Off' } },
-      // Masculine: ملء الشاشة
-      fullscreen: { ar: { on: 'مفعّل', off: 'متوقف' },
-                    en: { on: 'On', off: 'Off' } },
-      theme:   { ar: { light: 'نهاري', dark: 'ليلي' },
-                 en: { light: 'Light', dark: 'Dark' } }
-    };
-    var say = function (k, v) { return T(t[k].ar[v], t[k].en[v]); };
-    $('#v-theme').text(say('theme', theme));
-    $('#v-mode').text(say('mode', mode));
-    $('#v-weight').text(say('weight', weight));
-    $('#v-turners').text(say('onOff', turners ? 'on' : 'off'));
-    $('#v-tajweed').text(say('onState', VERSION === 'tj' ? 'on' : 'off'));
-    $('#v-offline').text(Offline.complete() ? T('محفوظ · ' + ar(OFFLINE_MB) + ' ميغابايت', 'Saved · ' + OFFLINE_MB + ' MB')
-      : say('onState', Offline.on() ? 'on' : 'off'));
-    $('#v-fullscreen').text(say('fullscreen', document.fullscreenElement ? 'on' : 'off'));
-    $('#v-lang').text(I18n.name());
-  }
-
-  // --- full screen ---
-
-  // iPhone Safari has no fullscreen API, and the Android shell is full screen already
-  $('body').toggleClass('no-fullscreen', !document.fullscreenEnabled || Offline.native());
-
-  $('.fs-toggle').on('click', function () {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen().catch(function () {});
-  });
-
-  // Esc and the browser's own controls leave full screen too, so follow the event, not the click
-  document.addEventListener('fullscreenchange', function () {
-    $('body').toggleClass('is-fullscreen', !!document.fullscreenElement);
-    syncFullscreenTip();
-    showValues();
-  });
-
   /* The page's own words follow I18n; what the script wrote is written again. */
   function applyLang() {
-    scheduleFit();  // the turners' names change length with the language
+    Turners.fit();  // the turners' names change length with the language
     lang = I18n.lang() === 'ar' ? 'ar' : 'en';
-    syncTips();
+    Settings.say();
 
     /* The download list is built as a string, so its names and its labels are
        in whichever language it was built in. Open, it has to be built again. */
     if (Listen.showing()) Listen.render();
   }
 
-  /** choice is null to follow the device, or the theme the reader picked. */
-  function applyTheme(choice) {
-    themeChoice = choice;
-    theme = choice || (systemDark.matches ? 'dark' : 'light');
-    $('body').toggleClass('dark-mode', theme === 'dark')
-             .toggleClass('light-mode', theme !== 'dark');
-
-    /* The strip above the page takes the paper's colour, so the screen reads
-       as one sheet. The Android shell uses the same pair of values. */
-    var paper = theme === 'dark' ? '#1a1f25' : '#fffdf7';
-    $('meta[name="theme-color"]').attr('content', paper);
-
-    /* And the phone's own bars, which follow the reader's theme rather than
-       the system's — someone reading in dark on a phone set to light was
-       given a white strip along the top of a dark page. */
-    if (window.QuranShell && QuranShell.theme) {
-      try { QuranShell.theme(paper, theme === 'dark'); } catch (e) { /* older shell */ }
-    }
-
-    showValues();
-  }
-
-  /* QCF page fonts ship a single weight, so a heavier setting is drawn as a
-     hairline stroke rather than a font-weight the face does not have. */
-  var WEIGHTS = ['400', '500', '700'];
-
-  function applyWeight(w) {
-    weight = WEIGHTS.indexOf(String(w)) >= 0 ? String(w) : '400';
-    Store.set('quran-weight', weight);
-    document.documentElement.style.setProperty('--quran-stroke',
-      weight === '700' ? '0.6px' : weight === '500' ? '0.3px' : '0');
-    $('#btn-weight-corner').toggleClass('on', weight !== '400').attr('data-w', weight);
-    $('#btn-weight').toggleClass('on', weight !== '400')
-      .attr('data-tip-ar', 'سماكة الخط — ' + (weight === '700' ? 'عريض' : weight === '500' ? 'متوسط' : 'عادي'))
-      .attr('data-tip-en', 'Text weight — ' + (weight === '700' ? 'bold' : weight === '500' ? 'medium' : 'regular'));
-    syncTips();
-  }
-
-  /* Off by default on one page: the wheel, a drag and the arrow keys already
-     move it. A spread is not offered the choice — it turns as a leaf. */
-  function applyTurners(on, remember) {
-    turners = !!on;
-    /* Only a choice is stored. Writing the default here would freeze it, so a
-       later change to what the default is would never reach anyone who had
-       merely opened the app. */
-    if (remember) Store.set('quran-turners', turners ? 'on' : 'off');
-    $('body').toggleClass('turners-off', !turners);
-    $('#btn-turners').toggleClass('on', turners)
-      .attr('data-tip-ar', turners ? 'إخفاء أزرار الشاشة' : 'إظهار أزرار الشاشة')
-      .attr('data-tip-en', turners ? 'Hide the on-screen buttons' : 'Show the on-screen buttons');
-    syncTips();
-  }
-
-
-  /* Dims the sheets for night reading. A page cannot touch the device
-     backlight, so this lightens or darkens what is drawn instead. */
-  function applyBrightness(v) {
-    bright = Math.min(100, Math.max(55, parseInt(v) || 100));
-    Store.set('quran-bright', bright);
-    document.documentElement.style.setProperty('--page-brightness', bright / 100);
-    $('#brightness').val(bright);
-  }
-
-  /* 100% is one whole page on screen; above that the page runs taller and
-     scrolls, up to whatever the sheet's width allows. */
-  function applyScale(s) {
-    // The page at the top of the screen, and how far into it: the same point stays there as the pages grow or shrink
-    var area = document.getElementById('content-area'), anchor = null;
-    if (mode === 'pages' && area) {
-      var top = area.getBoundingClientRect().top;
-      [].some.call(document.querySelectorAll('.page-section'), function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.height > 1 && r.bottom > top + 1) { anchor = { el: el, f: (top - r.top) / r.height }; return true; }
-        return false;
-      });
-    }
-    scale = Math.min(2.5, Math.max(0.6, Math.round(s * 100) / 100));
-    Store.set('quran-scale', scale);
-    document.documentElement.style.setProperty('--quran-scale', scale);
-    $('#font-level, #size-corner .sz-level').text(Math.round(scale * 100) + '%');
-    refitPages();
-    if (anchor) {
-      var keep = function () {
-        var r = anchor.el.getBoundingClientRect();
-        // Instant: the area scrolls smoothly by default, which would show every correction as a glide
-        area.scrollTo({ top: area.scrollTop + r.top + anchor.f * r.height - area.getBoundingClientRect().top, behavior: 'instant' });
-      };
-      keep();
-      requestAnimationFrame(keep);
-      setTimeout(keep, 250);
-    }
-  }
-
-  /* The way back to where the reading stopped: opening on the index made
-     carrying on the one hard thing, so it is offered at the head of it. */
   /* The reading history: reads.js */
   var reads = Reads.init({
     pages     : PAGES,
     surah     : function () { return surah; },
     quran     : function () { return quran; },
     lang      : function () { return lang; },
-    num       : num,
-    visit : visit,
+    visit     : visit,
     setSidebar: setSidebar,
   });
-
-  /* ---------- surah index ---------- */
-
-  /** A surah as the index writes it, wherever it is listed. */
-  function surahRow(s) {
-    return '<a class="surah-item" href="' + I18n.to('/surah/' + s.id + '/') + '" data-id="' + s.id + '">' +
-      '<span class="surah-num">' + s.id + '</span>' +
-      '<span class="surah-names">' +
-        '<span class="surah-name-ar" role="img" aria-label="' +
-          esc(s.full) + '">' + Mushaf.surahTitle(s.id) + '</span>' +
-        '<span class="surah-name-en">' + s.en + '</span>' +
-      '</span>' +
-      '<span class="surah-ayahs-count">' + s.v + '</span>' +
-    '</a>';
-  }
-
-
-  function buildIndex() {
-    var groups = {};
-    quran.forEach(function (s) { (groups[s.juz] = groups[s.juz] || []).push(s); });
-
-    $('#surah-list').html(Object.keys(groups).sort(function (a, b) { return a - b; }).map(function (j) {
-      var items = groups[j].map(surahRow).join('');
-
-      return '<div class="juz-group">' +
-        '<div class="juz-label">' +
-          '<span class="lang-ar">الجزء ' + j + '</span>' +
-          '<span class="lang-en">Juz ' + j + '</span>' +
-        '</div>' +
-        '<div class="juz-surahs">' + items + '</div>' +
-      '</div>';
-    }).join(''));
-  }
-
-  /* The thirty juz, each opening at its own first page. The row's own title is
-     the juz, so it is plain text; the surah it starts in is a quiet meta line,
-     which the mushaf's hand is not for. */
-  function buildJuz() {
-    var starts = mushaf.juzPages;
-    $('#juz-list').html(starts.map(function (page, i) {
-      var j = i + 1;
-      var s = surahOfPage(page);
-      return '<a class="surah-item juz-item" href="' + I18n.to('/juz/' + j + '/') + '" data-juz="' + j + '" data-page="' + page + '">' +
-        '<span class="surah-num">' + j + '</span>' +
-        '<span class="surah-names">' +
-          '<span class="juz-head">' +
-            '<span class="juz-title">' +
-              '<span class="lang-ar">الجزء ' + ar(j) + '</span>' +
-              '<span class="lang-en">Juz ' + j + '</span></span>' +
-            (s ? '<span class="juz-surah" role="img" aria-label="' + esc(s.full) +
-                 '">' + Mushaf.surahTitle(s.id) + '</span>' : '') +
-          '</span>' +
-          '<span class="juz-where">' +
-            '<span class="lang-ar">صفحة ' + ar(page) + '</span>' +
-            '<span class="lang-en">Page ' + page + '</span></span>' +
-        '</span>' +
-      '</a>';
-    }).join(''));
-  }
-
-  /** Which list the index is showing. */
-  function showList(which) {
-    $('.list-tab').removeClass('on').filter('[data-list="' + which + '"]').addClass('on');
-    $('#surah-list').prop('hidden', which !== 'surahs');
-    $('#juz-list').prop('hidden', which !== 'juz');
-    if (which === 'juz') buildJuz();
-  }
 
   // quiet: shown as the page loads, with no entrance, so its contents count as painted
   function setSidebar(on, quiet) {
@@ -705,55 +394,7 @@ $(function () {
 
     /* A mushaf page is shown whole, so a page shared with a neighbouring surah
        carries that surah's lines too — exactly as the printed page does. */
-    surahPages.forEach(function (p) {
-      var section = document.createElement('section');
-      section.className = 'page-section' + (isSaved(p) ? ' saved' : '');
-      section.setAttribute('data-page', p);
-
-      /* Bookmark ribbon: hung off the top edge, above everything the sheet
-         prints, so it can never crowd the type. */
-      var ribbon = document.createElement('button');
-      ribbon.className = 'page-ribbon';
-      ribbon.setAttribute('data-page', p);
-      ribbon.title = T('حفظ الصفحة', 'Bookmark this page');
-      section.appendChild(ribbon);
-
-      /* The running head a printed mushaf carries: juz on the reading side,
-         the surah in the middle, the folio on the other side. */
-      var ps = headOfPage(p);
-      var j = juzOfPage(p);
-      var head = document.createElement('div');
-      head.className = 'page-head';
-      head.innerHTML =
-        '<span class="page-label ph-juz">' +
-          T('الجزء {n}', 'Juz {n}', { n: num(j) }) + '</span>' +
-        /* The name in the mushaf's own ornamental face. Named for a screen
-           reader, since the glyphs are private-use and read as nothing. A page
-           that opens on its surah's own title has no name in the head. */
-        (ps
-          ? '<span class="page-label ph-surah" role="img" aria-label="' +
-              esc(ps.full) + '">' + Mushaf.surahTitle(ps.id) + '</span>'
-          : '<span class="page-label ph-surah"></span>') +
-        '<span class="page-label ph-page">' +
-          T('الصفحة {n}', 'Page {n}', { n: num(p) }) + '</span>';
-      section.appendChild(head);
-
-      /* Only the line count varies by page; how wide a line is drawn is the
-         same throughout, so it is set once on the container the type size is
-         worked out on. */
-      section.style.setProperty('--m-lines', mushaf.pages[p].length);
-
-      /* The shell only; the lines are built when the page comes into reach.
-         Building all 6400 words of Al-Baqarah up front is what made it crawl. */
-      section.appendChild(Mushaf.createBox());
-
-      var foot = document.createElement('div');
-      foot.className = 'page-footer';
-      foot.innerHTML = '<span class="page-label">' + num(p) + '</span>';
-      section.appendChild(foot);
-
-      container.appendChild(section);
-    });
+    surahPages.forEach(function (p) { container.appendChild(Sheet.make(p)); });
 
     $('#welcome-screen').prop('hidden', true);
     $('#reading-area').prop('hidden', false);
@@ -780,7 +421,7 @@ $(function () {
       document.getElementById('content-area').scrollTo({ top: 0, behavior: 'auto' });
     } else {
       watchPages();
-      watchFonts();
+      Leaves.watch();
 
       var area = document.getElementById('content-area');
       var start = document.querySelector('.page-section[data-page="' + first + '"]');
@@ -800,7 +441,7 @@ $(function () {
     /* The sheets have their width the moment they are in the document — it
        comes from CSS, not from the words in them — so measure now rather than
        waiting on a frame that a backgrounded tab may never run. */
-    publishSheetWidth();
+    Turners.measure();
 
     /* Resolves true once the timings are in and false where this surah has no
        recording, for callers that mean to start it playing straight away. */
@@ -834,170 +475,6 @@ $(function () {
     return reciting;
   }
 
-  /* Only the pages near the reader are built. Two margins rather than one, so
-     scrolling back and forth does not thrash: built early, dropped late. */
-  var BUILD_MARGIN = '150% 0px';
-  var KEEP_MARGIN  = '400% 0px';
-
-  /* The same two margins, turned on their side: a phone lays the pages across
-     rather than down, so top-bottom would build nothing ahead of the swipe. */
-  var BUILD_MARGIN_X = '0px 150%';
-  var KEEP_MARGIN_X  = '0px 400%';
-
-
-
-  function watchFonts() {
-    if (hydrateIO) hydrateIO.disconnect();
-    if (keepIO) keepIO.disconnect();
-
-    /* On a phone the pager owns this. It has to: only three pages are in the
-       layout at a time, so what a page is doing in the viewport says nothing
-       about whether the reader is about to want it. */
-    if (Pager.paging()) return;
-
-    var root = document.getElementById('content-area');
-    var sections = document.querySelectorAll('#ayahs-container .page-section');
-
-    if (!window.IntersectionObserver) {
-      sections.forEach(function (el) { Leaves.hydrate(el); });
-      return;
-    }
-
-    var across = Pager.paging();
-
-    hydrateIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) Leaves.hydrate(e.target); });
-    }, { root: root, rootMargin: across ? BUILD_MARGIN_X : BUILD_MARGIN });
-
-    keepIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (!e.isIntersecting) Leaves.dehydrate(e.target); });
-    }, { root: root, rootMargin: across ? KEEP_MARGIN_X : KEEP_MARGIN });
-
-    sections.forEach(function (el) { hydrateIO.observe(el); keepIO.observe(el); });
-  }
-
-
-  /** Re-measure the pages that are currently built — after a resize or zoom. */
-  /* The turners flank the page, so CSS needs the sheet's width: --m-size
-     resolves against a container query only inside #ayahs-container. */
-  function publishSheetWidth() {
-    /* Asked first and outside everything below: a run that bailed early used
-       to take the recheck with it, and the bailed verdict stood. */
-    scheduleFit();
-
-    var want = mode === 'spread' ? 2 : 1, w = 0, n = 0;
-    document.querySelectorAll('.page-section').forEach(function (s) {
-      if (n >= want) return;
-      // The laid-out width, which the magnifier's scale leaves alone: the turners stay put
-      var width = s.offsetWidth;
-      if (width > 1) { w += width; n++; }
-    });
-    if (w < 1) return;
-
-    /* Written every time. Remembering the last value and skipping the write
-       lets the two disagree, and then it is never corrected. */
-    document.documentElement.style.setProperty('--sheet-w', Math.round(w) + 'px');
-  }
-
-  /* Once the page has stopped moving: a turner measured against a half-placed
-     spread latches a wrong answer. Once next frame, once a moment later. */
-  var fitFrame = null, fitLater = null;
-
-  function scheduleFit() {
-    if (fitFrame === null) {
-      fitFrame = requestAnimationFrame(function () { fitFrame = null; fitTurners(); });
-    }
-    clearTimeout(fitLater);
-    fitLater = setTimeout(fitTurners, 250);
-  }
-
-  /**
-   * Take the turners away when they would sit on the page.
-   *
-   * Asked of the pixels, not the layout: do the button and the sheet share any
-   * horizontal space? Hidden with visibility, not display — one taken out of
-   * the flow has no box, so the two would swap places for ever.
-   */
-  var turnAt = null;
-  function fitTurners() {
-    var nav = document.getElementById('page-nav');
-    if (!nav) return;
-    // Magnified pages cover the screen by design; the verdict from the page as laid out stands
-    if (document.body.classList.contains('magnified')) return;
-
-    /* Every sheet on screen, not the first one found. A spread has two, and
-       the turner that would sit on the second is the left one — exactly the
-       case a single measurement misses. */
-    var sheets = [];
-    document.querySelectorAll('.page-section').forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.width > 1 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth) sheets.push(r);
-    });
-
-    /* Nothing measurable: an absence of evidence, not evidence of an overlap.
-       Returning here left one transient overlap hiding the turners for good. */
-    if (!sheets.length) {
-      document.body.classList.remove('turners-noroom');
-      return;
-    }
-
-    // Beside the sheets, never on them: one gap from each outer edge, the mushaf's next page on the left
-    var GAP = 24, EDGE = 8;
-    var left = Math.min.apply(null, sheets.map(function (s) { return s.left; }));
-    var right = Math.max.apply(null, sheets.map(function (s) { return s.right; }));
-    // Held where they were for this window and mode, so a narrower page does not move them under the pointer
-    var key = window.innerWidth + 'x' + window.innerHeight + mode + getComputedStyle(document.documentElement).getPropertyValue('--quran-scale');
-    if (turnAt && turnAt.key === key) { left = Math.min(left, turnAt.left); right = Math.max(right, turnAt.right); }
-    turnAt = { key: key, left: left, right: right };
-    var next = document.getElementById('btn-page-next'), prev = document.getElementById('btn-page-prev');
-    var limit = window.innerWidth - EDGE;
-    var tab = document.getElementById('sidebar-handle');
-    // The menu's tab in the middle unless the turner beside the page needs it; then at the top right
-    document.body.classList.remove('tab-top');
-    var tr = tab && tab.getBoundingClientRect();
-    var place = function () {
-      // Both turners as wide as the wider one, whatever their names
-      next.style.width = prev.style.width = '';
-      var same = Math.max(next.offsetWidth, prev.offsetWidth);
-      next.style.width = prev.style.width = same + 'px';
-      var nw = same, pw = same;
-      var nx = left - GAP - nw, px = right + GAP;
-      next.style.left = nx + 'px';
-      prev.style.left = px + 'px';
-      if (nx < EDGE || px + pw > limit) return false;
-      // The Surah list tile, should the two meet at one height
-      var pr = prev.getBoundingClientRect();
-      return !(tr && tr.width && tr.top < pr.bottom && tr.bottom > pr.top && px + pw > tr.left - EDGE);
-    };
-    // Named first; a name too long for the room goes, then the arrow if even that has none
-    document.body.classList.remove('turners-short', 'turners-noroom');
-    // In the middle, unless the left column of tiles reaches it: then both just below the column
-    nav.style.top = '';
-    place();
-    var nr = next.getBoundingClientRect(), low = 0;
-    ['btn-fullscreen', 'btn-legend', 'btn-theme-corner', 'btn-lang-corner', 'btn-weight-corner', 'btn-mode-corner', 'btn-saved-corner', 'btn-video-corner'].forEach(function (id) {
-      var r = document.getElementById(id).getBoundingClientRect();
-      if (r.width && r.right > nr.left && r.left < nr.right && r.bottom > nr.top && r.top < nr.bottom) low = Math.max(low, r.bottom);
-    });
-    if (low) nav.style.top = (low + 10 + nr.height / 2) + 'px';
-    if (!place() && tr && tr.width) {
-      document.body.classList.add('tab-top');
-      tr = tab.getBoundingClientRect();
-    }
-    if (!place()) document.body.classList.add('turners-short');
-    document.body.classList.toggle('turners-noroom', !place());
-    document.body.classList.add('turners-placed');
-  }
-
-  /* Keep --sheet-w true by watching the sheet rather than by being told: the
-     three places that used to republish it each had a gap. */
-  function watchSheetWidth() {
-    if (!window.ResizeObserver) return;
-    var area = document.getElementById('content-area');
-    if (!area) return;
-    new ResizeObserver(function () { publishSheetWidth(); }).observe(area);
-  }
-
   /* Settle the built pages against the room they now have, once a frame: a
      debounce is reset by every drag event, so the fit never ran at all. */
   function refitPages() {
@@ -1012,7 +489,7 @@ $(function () {
       if (r.bottom < -vh || r.top > vh * 2) return;
       Mushaf.layout(box, mushaf.fit.centreBelow[box.dataset.version] || 0.92);
     });
-    publishSheetWidth();
+    Turners.measure();
     /* The word being recited is marked on a span a refit may have rebuilt. */
     if (window.Recite) Recite.repaint();
   }
@@ -1069,32 +546,6 @@ $(function () {
     Leaves.warmNeighbours();
   }
 
-  /* ---------- saved pages ---------- */
-
-  function loadSaved() {
-    try {
-      return (JSON.parse(Store.get('quran-saved') || '[]') || [])
-        .filter(function (b) { return b && typeof b.page === 'number'; });
-    } catch (e) { return []; }
-  }
-
-  function isSaved(p) {
-    return saved.some(function (b) { return b.page === parseInt(p); });
-  }
-
-  function toggleSaved(p) {
-    p = parseInt(p);
-    if (!p) return;
-    var i = saved.findIndex(function (b) { return b.page === p; });
-    if (i >= 0) saved.splice(i, 1);
-    else saved.push({
-      page: p, surahId: surah.id, surahName: surah.name,
-      surahEn: surah.en, date: Date.now()
-    });
-    Store.set('quran-saved', JSON.stringify(saved));
-    $('.page-section[data-page="' + p + '"]').toggleClass('saved', i < 0);
-  }
-
   /**
    * How the pages are laid out.
    *   pages   one sheet after another, scrolled
@@ -1115,7 +566,7 @@ $(function () {
     /* Which key turns a page depends on the mode, and so does whether the text
        size can do anything -- both are said in the interface, so both are
        said again whenever the mode changes. */
-    setTimeout(syncTips, 0);
+    setTimeout(Settings.say, 0);
 
     if (magnify) magnify.reset();
     $('body').attr('data-mode', mode).toggleClass('no-spread', noSpread);
@@ -1123,7 +574,7 @@ $(function () {
                  en: { pages: 'One page', spread: 'Two pages' } };
     $('#btn-mode').attr('data-tip-ar', 'طريقة العرض — ' + name.ar[mode])
                   .attr('data-tip-en', 'Reading mode — ' + name.en[mode]);
-    syncTips();
+    Settings.say();
     /* quiet is the restore on boot; only a deliberate switch is worth an event. */
     if (!quiet) track('reading-mode', { mode: mode });
     /* The page list itself differs by mode — a spread needs its facing page,
@@ -1131,47 +582,50 @@ $(function () {
     if (!quiet && surah) open(surah, pageToReopen());
   }
 
+  // --- the parts of the page, each in its own file ---
 
-  function renderSaved() {
-    if (!saved.length) {
-      $('#bookmarks-list').html(
-        '<div class="empty-state">' + icon('bookmark') +
-        '<p class="lang-ar">لا توجد صفحات محفوظة</p>' +
-        '<p class="lang-en">No saved pages yet</p></div>'
-      );
-      return;
-    }
-    $('#bookmarks-list').html(
-      saved.slice().sort(function (a, b) { return a.page - b.page; }).map(function (b) {
-        return '<div class="bookmark-card" data-page="' + b.page + '">' +
-          '<span class="bpn">' +
-            '<span class="bpn-value">' + num(b.page) + '</span>' +
-            '<span class="bpn-label lang-ar">صفحة</span>' +
-            '<span class="bpn-label lang-en">page</span>' +
-          '</span>' +
-          '<span class="bookmark-info">' +
-            '<span class="bookmark-surah">' + title({ name: b.surahName, en: b.surahEn }) + '</span>' +
-            '<span class="bookmark-detail">' + new Date(b.date).toLocaleDateString() + '</span>' +
-          '</span>' +
-          '<button class="bookmark-delete" data-page="' + b.page + '">' + icon('trash') + '</button>' +
-        '</div>';
-      }).join('')
-    );
-  }
+  Settings.init({
+    mode   : function () { return mode; },
+    version: function () { return VERSION; },
+    refit  : refitPages,
+  });
 
-  function showPanel(which) {
-    if (which === 'saved') renderSaved();
-    $('#bookmarks-panel').prop('hidden', which !== 'saved');
-    $('#help-panel').prop('hidden', which !== 'help');
-    $('#feedback-panel').prop('hidden', which !== 'feedback');
-    $('#ai-panel').prop('hidden', which !== 'ai');
-    $('#btn-bookmarks').toggleClass('on', which === 'saved');
-    $('#btn-help').toggleClass('on', which === 'help');
-    $('#btn-feedback').toggleClass('on', which === 'feedback');
-    if (which === 'feedback') sayFeedback();
-    $('#overlay').prop('hidden', !(which || sideOpen));
-  }
+  Turners.init({ mode: function () { return mode; } });
 
+  Sheet.init({
+    data       : function () { return mushaf; },
+    quran      : function () { return quran; },
+    surahOfPage: surahOfPage,
+    juzOfPage  : juzOfPage,
+  });
+
+  SurahList.init({
+    quran      : function () { return quran; },
+    juzPages   : function () { return mushaf.juzPages; },
+    surahOfPage: surahOfPage,
+  });
+
+  Saved.init({
+    surah      : function () { return surah; },
+    surahById  : surahById,
+    title      : title,
+    visit      : visit,
+    closePanels: function () { Panels.show(null); },
+  });
+
+  Panels.init({
+    lang    : function () { return lang; },
+    sideOpen: function () { return sideOpen; },
+    track   : track,
+  });
+
+  LangMenu.init({
+    changed: function () {
+      applyLang();
+      if (window.Recite) Recite.relabel();
+      if (surah) open(surah, page);
+    },
+  });
 
   /* ---------- events ---------- */
 
@@ -1191,41 +645,6 @@ $(function () {
     if (pane === 'listen') Listen.render();
     if (pane === 'history') reads.show();
   });
-  $('#btn-bookmarks').on('click', function () {
-    showPanel($('#bookmarks-panel').prop('hidden') ? 'saved' : null);
-  });
-  $('#btn-help').on('click', function () {
-    showPanel($('#help-panel').prop('hidden') ? 'help' : null);
-  });
-  $('#btn-feedback').on('click', function () {
-    showPanel($('#feedback-panel').prop('hidden') ? 'feedback' : null);
-  });
-  $('#btn-ai').on('click', function () {
-    showPanel($('#ai-panel').prop('hidden') ? 'ai' : null);
-    track('ai-panel');
-  });
-  $('#btn-close-bookmarks, #btn-close-help, #btn-close-feedback, #btn-close-ai').on('click', function () { showPanel(null); });
-
-  /* The server's address, copied; where the clipboard is refused, selected for the reader to copy */
-  $('#btn-ai-copy').on('click', function () {
-    var box = $('#ai-url')[0], btn = this;
-    function done() {
-      $(btn).find('.lang-ar').text('تم النسخ');
-      $(btn).find('.lang-en').text(T('تم النسخ', 'Copied'));
-      track('ai-copy');
-    }
-    box.select();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(box.value).then(done, function () { /* left selected */ });
-    } else if (document.execCommand && document.execCommand('copy')) done();
-  });
-
-  /* The feedback form: report.js */
-  var sayFeedback = Report.init({
-    lang       : function () { return lang; },
-    theme      : function () { return theme; },
-    themeChoice: function () { return themeChoice; },
-  });
 
   /* A tap on the page shows the bar or takes it away. Only where there is no
      chrome already, and not on a word: a word belongs to the recitation. */
@@ -1237,10 +656,6 @@ $(function () {
     showChrome(!$('body').hasClass('chrome-on'));
   });
 
-  $('.list-switch').on('click', '.list-tab', function () {
-    showList($(this).data('list'));
-  });
-
   /* The same three things opening a surah does: go there, say so in the url,
      and give the page the room back. */
   $('#juz-list').on('click', '.juz-item', function (e) {
@@ -1250,33 +665,14 @@ $(function () {
     setSidebar(false);
   });
 
-  /* Searching is asking for a surah, so the search box brings that list back. */
-  $('#surah-search').on('input', function () { showList('surahs'); });
-
   $('#btn-to-index').on('click', function () { setSidebar(true); });
 
   document.addEventListener('recite:opened', function () {
     if (phoneLayout.matches) showChrome(true);
   });
 
-
-
-
-
   $('#btn-mode').on('click', function () {
     applyMode(MODES[(MODES.indexOf(wantMode) + 1) % MODES.length]);
-  });
-
-  $('#btn-turners').on('click', function () { applyTurners(!turners, true); });
-
-  /* Some 40 MB both ways: asked before it is written to the device, and before it is
-     thrown away. The app has every page in its package, so it asks nothing. */
-  $('#btn-offline').on('click', function () {
-    var on = Offline.on();
-    if (!Offline.native() && !window.confirm(on
-      ? T('حذف النسخة المحفوظة للقراءة دون اتصال (' + ar(OFFLINE_MB) + ' ميغابايت)؟', 'Remove the offline copy (' + OFFLINE_MB + ' MB)?')
-      : T('حفظ المصحف كاملًا للقراءة دون اتصال؟ نحو ' + ar(OFFLINE_MB) + ' ميغابايت.', 'Save the whole mushaf for offline reading? About ' + OFFLINE_MB + ' MB.'))) return;
-    Offline.apply(!on, true);
   });
 
   /* The palette by the page is the switch: a click turns Tajweed on, another back to the plain
@@ -1297,14 +693,13 @@ $(function () {
     Store.set('quran-tajweed', on ? 'on' : 'off');
     $.getJSON('/data/mushaf-' + want + '.json').done(function (data) {
       VERSION = want;
-      OFFLINE_MB = { v4: 47, tj: 51 }[VERSION];
       if (VERSION === 'tj') darkPalette();
       mushaf = data;
       ayahs = Mushaf.ayahIndex(mushaf.pages, mushaf.marks || {}, VERSION);
       Mushaf.loadPageFont(VERSION, mushaf.basmalah.page, true);
       showEdition();
       Offline.refill();
-      showValues();
+      Settings.showValues();
       if (surah) open(surah, pageToReopen());
     }).always(function () { switching = false; });
   }
@@ -1324,37 +719,7 @@ $(function () {
     setTajweed(VERSION !== 'tj');
   });
   $('#btn-close-legend').on('click', function () { $('#tajweed-legend').prop('hidden', true); });
-  $('#btn-theme-corner, #btn-bar-theme').on('click', function () { $('#btn-theme').trigger('click'); });
-  $('#btn-weight-corner').on('click', function () { $('#btn-weight').trigger('click'); });
-  $('#btn-saved-corner').on('click', function () { $('#btn-bookmarks').trigger('click'); });
 
-  /* The index's width, dragged at its inner edge and kept */
-  (function () {
-    var grip = document.getElementById('sidebar-resize');
-    var root = document.documentElement;
-    var fit = function (px) { return Math.round(Math.min(Math.max(px, 260), Math.min(640, window.innerWidth * 0.6))); };
-    var kept = +Store.get('quran-sidebar-w');
-    if (kept) root.style.setProperty('--sidebar-w', fit(kept) + 'px');
-    if (!grip) return;
-    grip.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      grip.setPointerCapture(e.pointerId);
-      document.body.classList.add('sidebar-sizing');
-    });
-    grip.addEventListener('pointermove', function (e) {
-      if (!grip.hasPointerCapture(e.pointerId)) return;
-      root.style.setProperty('--sidebar-w', fit(window.innerWidth - e.clientX) + 'px');
-    });
-    var done = function (e) {
-      if (!grip.hasPointerCapture(e.pointerId)) return;
-      grip.releasePointerCapture(e.pointerId);
-      document.body.classList.remove('sidebar-sizing');
-      Store.set('quran-sidebar-w', parseInt(getComputedStyle(root).getPropertyValue('--sidebar-w')));
-    };
-    grip.addEventListener('pointerup', done);
-    grip.addEventListener('pointercancel', done);
-  })();
   $('#btn-mode-corner').on('click', function () { $('#btn-mode').trigger('click'); });
   $('#btn-bar-meaning').on('click', function () { if (window.Recite && Recite.meaning) Recite.meaning(); });
   $('#btn-video-corner, #btn-bar-video').on('click', function () { makeFromPage('/video/'); });
@@ -1391,99 +756,17 @@ $(function () {
   /* The other edition is other data and other fonts: the page is read again in it, where the reader was */
   $('#btn-tajweed').on('click', function () { setTajweed(VERSION !== 'tj'); });
 
-  $('#btn-weight').on('click', function () {
-    applyWeight(WEIGHTS[(WEIGHTS.indexOf(weight) + 1) % WEIGHTS.length]);
-  });
-  $('#brightness').on('input', function () { applyBrightness($(this).val()); });
-
-  $('#btn-clear-data').on('click', function () {
-    var msg = T('سيُحذف كل ما هو محفوظ: الصفحات المحفوظة، آخر موضع قراءة، والإعدادات. متابعة؟',
-      'This clears everything stored: saved pages, last position and settings. Continue?');
-    if (!window.confirm(msg)) return;
-    Store.clear();
-    location.reload();
-  });
-  /* Straight between the two. The tap holds until the tab is closed; the next
-     visit starts from the device again. */
-  $('#btn-theme').on('click', function () {
-    applyTheme(theme === 'dark' ? 'light' : 'dark');
-  });
-
-  /* The device switching mid-visit is followed, unless this visit has already
-     been overridden by hand. */
-  systemDark.addEventListener('change', function () {
-    if (themeChoice === null) applyTheme(null);
-  });
-  $('#btn-font-inc, #size-corner .sz-inc').on('click', function () { applyScale(scale + 0.1); });
-  $('#btn-font-dec, #size-corner .sz-dec').on('click', function () { applyScale(scale - 0.1); });
-
-  /* The languages, a menu of their own, from Settings, the corner or the phone's bar: each by its
-     own name, and under it the name the site's language gives it */
-  function showLangMenu(open) {
-    var $list = $('#lang-list');
-    if (open) {
-      var names = null;
-      try { names = new Intl.DisplayNames([I18n.lang()], { type: 'language' }); } catch (e) { /* the own names alone */ }
-      $list.empty();
-      I18n.LANGS.forEach(function (l) {
-        var said = names ? names.of(l.code) : '';
-        var $b = $('<button type="button" role="option" class="lang-opt"></button>')
-          .attr({ 'data-code': l.code, 'aria-selected': String(l.code === I18n.lang()) });
-        $('<span class="lo-own"></span>').attr({ lang: l.code, dir: l.dir }).text(l.name).appendTo($b);
-        if (said && said.toLowerCase() !== l.name.toLowerCase()) $('<span class="lo-said"></span>').text(said).appendTo($b);
-        $b.appendTo($list);
-      });
-    }
-    $('#lang-menu').prop('hidden', !open);
-    $('#btn-lang, #btn-lang-corner, #btn-bar-lang').attr('aria-expanded', String(open));
-    if (open) {
-      var on = $list[0].querySelector('[aria-selected="true"]');
-      if (on) on.focus({ preventScroll: true });
-    }
-  }
-  $('#btn-lang, #btn-lang-corner, #btn-bar-lang').on('click', function () { showLangMenu($('#lang-menu').prop('hidden')); });
-  $('#btn-close-lang').on('click', function () { showLangMenu(false); });
-  $(document).on('keydown', function (e) { if (e.key === 'Escape' && !$('#lang-menu').prop('hidden')) showLangMenu(false); });
-  // A click anywhere else puts it away, as a menu does; the buttons that open it toggle it themselves
-  document.addEventListener('click', function (e) {
-    if ($('#lang-menu').prop('hidden')) return;
-    if (e.target.closest('#lang-menu, #btn-lang, #btn-lang-corner, #btn-bar-lang')) return;
-    showLangMenu(false);
-  }, true);
-  $(document).on('click', '#lang-list .lang-opt', function () {
-    var code = $(this).attr('data-code');
-    showLangMenu(false);
-    if (code === I18n.lang()) return;
-    I18n.set(code);
-    // The translation follows a language chosen here; kept for the meaning window, which loads when opened
-    if (code !== 'ar') {
-      Store.set('quran-translation-follow', code);
-      Store.set('quran-translation-lang', code);
-      document.dispatchEvent(new CustomEvent('ui:chosen', { detail: code }));
-      document.dispatchEvent(new CustomEvent('meaning:lang', { detail: code }));
-    }
-    applyLang();
-    if (window.Recite) Recite.relabel();
-    if (surah) open(surah, page);
-  });
   /* A language's words arrive after the page is built: what the script wrote is relabelled in place. */
   document.addEventListener('ui:lang', function () {
     applyLang();
     if (window.Recite) Recite.relabel();
-    $('.page-section[data-page]').each(function () {
-      var p = +this.getAttribute('data-page');
-      $(this).find('.ph-juz').text(T('الجزء {n}', 'Juz {n}', { n: num(juzOfPage(p)) }));
-      $(this).find('.ph-page').text(T('الصفحة {n}', 'Page {n}', { n: num(p) }));
-      $(this).find('.page-ribbon').attr('title', T('حفظ الصفحة', 'Bookmark this page'));
-    });
+    Sheet.relabel();
   });
-
 
   $('#overlay').on('click', function () {
-    showPanel(null);
+    Panels.show(null);
     if (sideOpen) setSidebar(false);
   });
-
 
   $(document).on('click', '.surah-item', function (e) {
     var s = surahById(+$(this).data('id'));
@@ -1506,30 +789,6 @@ $(function () {
     var was = e.state || {}, juzPage = juzPageFromPath();
     var s = (was.surah && surahById(was.surah)) || (juzPage ? surahOfJuz(juzPage) : surahFromPath());
     if (s) open(s, was.page || juzPage);
-  });
-
-  $(document).on('click', '.page-ribbon', function () { toggleSaved($(this).data('page')); });
-
-  $(document).on('click', '.bookmark-card', function () {
-    var p = +$(this).data('page');
-    var b = saved.find(function (x) { return x.page === p; });
-    var s = b && surahById(b.surahId);
-    if (!s) return;
-    showPanel(null);
-    visit(s, b.page);
-  });
-
-  $(document).on('click', '.bookmark-delete', function (e) {
-    e.stopPropagation();
-    toggleSaved($(this).data('page'));
-    renderSaved();
-  });
-
-  $('#btn-clear-bookmarks').on('click', function () {
-    saved = [];
-    Store.set('quran-saved', '[]');
-    $('.page-section').removeClass('saved');
-    renderSaved();
   });
 
   $('#btn-page-prev').on('click', function () { turn(-1); });
@@ -1556,79 +815,10 @@ $(function () {
     pages     : PAGES,
     quran     : function () { return quran; },
     ayahs     : function () { return ayahs; },
-    esc       : esc,
-    ar        : ar,
-    surahRow  : surahRow,
+    surahRow  : SurahList.row,
     goToAyah  : goToAyah,
     setSidebar: setSidebar,
   });
-
-  /* The ayah asked for, marked on the page it was found on, briefly, as the app
-     flashes it rather than leaving it marked.
-
-     Drawn as one band a line, behind the words, rather than as a wash on each:
-     the mushaf justifies a line by spacing its words, so the gaps are not text
-     and cannot be painted — per-word washes leave the spaces empty and double
-     in colour wherever two of them meet.
-
-     Waits for a sheet that is ready, not merely built: a page's lines are held
-     invisible until its font has arrived and the fit has run, and a flash spent
-     behind that is one the reader never sees. */
-  function flashAyah(key) {
-    if (!key) return;
-    var until = performance.now() + 15000;
-
-    (function look() {
-      var words = [].slice.call(document.querySelectorAll('.m-word[data-a="' + key + '"]'))
-        .filter(function (w) {
-          var box = w.closest('.mushaf');
-          return box && box.classList.contains('ready');
-        });
-
-      if (!words.length) {
-        if (performance.now() < until) requestAnimationFrame(look);
-        return;
-      }
-
-      /* Brought into view only if it is not already: `nearest` moves the least
-         it can, where `center` hauled a page that was perfectly readable.
-         Never in the phone's pager, whose position is its own. */
-      if (!Pager.paging()) words[0].scrollIntoView({ block: 'nearest' });
-
-      bandAyah(words);
-    }());
-  }
-
-  /** One band a line, spanning the words of the ayah that sit on it. */
-  function bandAyah(words) {
-    var lines = [];
-
-    words.forEach(function (w) {
-      var box = w.closest('.mushaf');
-      var r = w.getBoundingClientRect();
-      /* A line is a row of words sharing a top, within one sheet. */
-      var line = lines.filter(function (l) {
-        return l.box === box && Math.abs(l.top - r.top) < 4;
-      })[0];
-      if (!line) { lines.push({ box: box, top: r.top, bottom: r.bottom, left: r.left, right: r.right }); return; }
-      line.left = Math.min(line.left, r.left);
-      line.right = Math.max(line.right, r.right);
-      line.top = Math.min(line.top, r.top);
-      line.bottom = Math.max(line.bottom, r.bottom);
-    });
-
-    lines.forEach(function (l) {
-      var at = l.box.getBoundingClientRect();
-      var band = document.createElement('div');
-      band.className = 'r-flash-band';
-      band.style.left = (l.left - at.left) + 'px';
-      band.style.top = (l.top - at.top) + 'px';
-      band.style.width = (l.right - l.left) + 'px';
-      band.style.height = (l.bottom - l.top) + 'px';
-      l.box.appendChild(band);
-      setTimeout(function () { band.remove(); }, 3200);
-    });
-  }
 
   $('#search-results').on('click', '.jump-row', function () {
     goToPage(+$(this).data('page'));
@@ -1660,11 +850,11 @@ $(function () {
     }
     // By the key's place, so it works on an Arabic layout too
     else if (e.code === 'KeyF' && !$('body').hasClass('no-fullscreen')) $('#btn-fullscreen').trigger('click');
-    else if (e.key === 'Escape') { showPanel(null); magnify.reset(); }
+    else if (e.key === 'Escape') { Panels.show(null); magnify.reset(); }
     // The text size shows only on one page; in a spread it would change unseen and surprise later
-    else if ((e.key === '+' || e.key === '=') && mode !== 'spread') applyScale(scale + 0.1);
-    else if (e.key === '-' && mode !== 'spread') applyScale(scale - 0.1);
-    else if (e.key === '0') { applyScale(1); magnify.reset(); }   // back to a whole page
+    else if ((e.key === '+' || e.key === '=') && mode !== 'spread') Settings.bigger();
+    else if (e.key === '-' && mode !== 'spread') Settings.smaller();
+    else if (e.key === '0') { Settings.wholePage(); magnify.reset(); }   // back to a whole page
   });
 
   /* Dragging the sheet, magnifying a spread and the zoom rail: zoom.js */
@@ -1704,9 +894,6 @@ $(function () {
 
   Listen.init({
     lang : function () { return lang; },
-    ar   : ar,
-    num  : num,
-    esc  : esc,
     title: title,
     quran: function () { return quran; },
     surah: function () { return surah; },
@@ -1723,11 +910,10 @@ $(function () {
   Offline.init({
     version   : function () { return VERSION; },
     lang      : function () { return lang; },
-    ar        : ar,
     surah     : function () { return surah; },
     pagesOf   : pagesOf,
-    showValues: showValues,
-    syncTips  : syncTips,
+    showValues: Settings.showValues,
+    syncTips  : Settings.say,
   });
 
   Leaves.init({
@@ -1736,12 +922,11 @@ $(function () {
     ayahs   : function () { return ayahs; },
     mode    : function () { return mode; },
     page    : function () { return page; },
-    fitted  : publishSheetWidth,
+    fitted  : Turners.measure,
     settled : settled,
     setPage : setPage,
   });
 
-  watchSheetWidth();
   Pager.start();
   init();
 });

@@ -408,12 +408,8 @@
      the first rather than fighting it. */
   var motion = null;
 
-  function ar(n) {
-    return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
-  }
-
   function lang() { return document.body.getAttribute('data-lang') || 'ar'; }
-  function num(n) { return lang() === 'ar' ? ar(n) : String(n); }
+  var num = Fmt.num, esc = Fmt.esc;
 
 
   /* The ring's circumference, which is the length of dash a full surah draws.
@@ -427,11 +423,7 @@
   }
 
   /** Put the menu somewhere it fits, and never off the edge of the screen. */
-  function place(left, top) {
-    var pad = 8, m = menu.getBoundingClientRect();
-    menu.style.left = Math.max(pad, Math.min(window.innerWidth - m.width - pad, left)) + 'px';
-    menu.style.top = Math.max(pad, Math.min(window.innerHeight - m.height - pad, top)) + 'px';
-  }
+  function place(left, top) { Floating.place(menu, left, top); }
 
   /**
    * Let the menu be dragged by its title bar. It opens over the page it is
@@ -439,27 +431,11 @@
    * guess at a position that is never in the way, let it be moved out of it.
    */
   function draggable(bar) {
-    var from = null, was = null;
-    bar.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('button')) return;     // the close button is not a handle
-      if (minimized) return;                      // parked: the corner is its place
-      var r = menu.getBoundingClientRect();
-      from = { x: e.clientX, y: e.clientY };
-      was = { x: r.left, y: r.top };
-      /* Keeps the drag alive if the pointer runs off the bar. Throws when the
-         pointer is already gone, which is harmless. */
-      try { bar.setPointerCapture(e.pointerId); } catch (err) { /* gone */ }
-      menu.classList.add('r-moving');
-      e.preventDefault();                          // no text selection while dragging
+    Floating.carry(bar, menu, {
+      moving: 'r-moving',
+      fixed: function () { return minimized; },    // parked: the corner is its place
+      to: function (left, top) { moved = true; place(left, top); },
     });
-    bar.addEventListener('pointermove', function (e) {
-      if (!from) return;
-      moved = true;
-      place(was.x + e.clientX - from.x, was.y + e.clientY - from.y);
-    });
-    var end = function () { from = null; menu.classList.remove('r-moving'); };
-    bar.addEventListener('pointerup', end);
-    bar.addEventListener('pointercancel', end);
   }
 
   function build() {
@@ -535,15 +511,6 @@
     if (r.top < 8 || r.bottom > window.innerHeight - 8 || r.left < 8 || r.right > window.innerWidth - 8) {
       place(r.left, r.top);
     }
-  }
-
-  /* Escaped, because a name comes out of a data file and goes into markup.
-     Nothing in the file is hostile today; that is not a reason to build the
-     one place where it would matter if it ever were. */
-  function esc(s) {
-    return String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
   }
 
   /* The recitations on offer, as chips: each says the reciter and, under it,
@@ -731,7 +698,7 @@
       b.classList.toggle('on', meaningUp);
       b.setAttribute('aria-pressed', meaningUp ? 'true' : 'false');
     });
-    var paced = lang() === 'ar' ? ar(String(speed)).replace('.', '٫') + '×' : speed + '×';
+    var paced = lang() === 'ar' ? Fmt.ar(speed).replace('.', '٫') + '×' : speed + '×';
     menu.querySelectorAll('[data-act="speed"]').forEach(function (b) {
       b.classList.toggle('on', speed !== 1);
     });

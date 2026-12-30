@@ -463,7 +463,7 @@ function main() {
   const changed = minify.build();
   console.log(changed === null
     ? 'js, css       esbuild not installed: the committed .min files kept'
-    : `js, css       ${minify.SOURCES.length} minified, ${changed} changed`);
+    : `js, css       ${minify.SOURCES.length + minify.READER.length} minified, ${changed} changed`);
 
   const indexPath = path.join(PUBLIC, 'index.html');
   let index = fs.readFileSync(indexPath, 'utf8');

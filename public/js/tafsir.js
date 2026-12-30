@@ -98,7 +98,6 @@
   var moved = false;
 
   function lang() { return document.body.getAttribute('data-lang') || 'ar'; }
-  function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
   function phone() { return window.matchMedia('(max-width: 480px)').matches; }
 
   /* Whichever was read last; before that, the one in the reader's language. */
@@ -301,24 +300,11 @@
 
   /** Carried by its bar on a wide screen; on a phone it has one place. */
   function draggable(bar) {
-    var from = null, was = null;
-    bar.addEventListener('pointerdown', function (e) {
-      if (e.target.closest('button') || phone()) return;
-      var r = box.getBoundingClientRect();
-      from = { x: e.clientX, y: e.clientY };
-      was = { x: r.left, y: r.top };
-      try { bar.setPointerCapture(e.pointerId); } catch (err) { /* gone */ }
-      box.classList.add('mn-moving');
-      e.preventDefault();
+    Floating.carry(bar, box, {
+      moving: 'mn-moving',
+      fixed: phone,
+      to: function (left, top) { moved = true; place(left, top); },
     });
-    bar.addEventListener('pointermove', function (e) {
-      if (!from) return;
-      moved = true;
-      place(was.x + e.clientX - from.x, was.y + e.clientY - from.y);
-    });
-    var end = function () { from = null; box.classList.remove('mn-moving'); };
-    bar.addEventListener('pointerup', end);
-    bar.addEventListener('pointercancel', end);
   }
 
   /* The span the window may use: the screen, less the index where it is open, which stands above it. */
@@ -334,11 +320,7 @@
     return { from: from, to: to };
   }
 
-  function place(left, top) {
-    var pad = 8, r = box.getBoundingClientRect(), span = room();
-    box.style.left = Math.max(span.from + pad, Math.min(span.to - r.width - pad, left)) + 'px';
-    box.style.top = Math.max(pad, Math.min(window.innerHeight - r.height - pad, top)) + 'px';
-  }
+  function place(left, top) { Floating.place(box, left, top, room()); }
 
   /* Where it stands. On a phone, just above the player if the player is up;
      elsewhere, where the reader left it, or, the first time, beside the
@@ -562,7 +544,7 @@
       var mine = nameIn(g.t.language, l), own = g.t.language.native;
       head.appendChild(part('mn-lang', mine));
       if (own && fold(own) !== fold(mine)) head.appendChild(part('mn-native', own));
-      head.appendChild(part('mn-num', l === 'ar' ? ar(g.list.length) : String(g.list.length)));
+      head.appendChild(part('mn-num', Fmt.num(g.list.length)));
       el.list.appendChild(head);
       g.list.forEach(function (t) {
         var li = document.createElement('li');
@@ -583,7 +565,7 @@
 
     var langs = groups.length;
     el.count.textContent = !shown ? T('لا نتائج', 'No match')
-      : l === 'ar' ? ar(shown) + ' ترجمة في ' + ar(langs) + ' لغة'
+      : l === 'ar' ? Fmt.ar(shown) + ' ترجمة في ' + Fmt.ar(langs) + ' لغة'
       : T('', '{a} translations in {b} languages', { a: shown, b: langs });
   }
 
@@ -658,7 +640,7 @@
     if (offered.length) tellWordsLang();
 
     el.title.textContent = l === 'ar'
-      ? 'الآية ' + ar(ayah) + ' · ' + (surah.full || surah.name || '')
+      ? 'الآية ' + Fmt.ar(ayah) + ' · ' + (surah.full || surah.name || '')
       : surah.en + ' · ' + surah.id + ':' + ayah;
     box.setAttribute('dir', I18n.rtl() ? 'rtl' : 'ltr');
     el.prev.setAttribute('aria-label', T('الآية السابقة', 'Previous ayah'));

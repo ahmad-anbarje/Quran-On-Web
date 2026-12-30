@@ -10,7 +10,7 @@
 
   var app = null;
 
-  /** lang(), ar(), surah(), pagesOf(), showValues(), syncTips() */
+  /** lang(), surah(), pagesOf(), showValues(), syncTips() */
   function init(host) { app = host; }
 
   // Off by default: 47 MB is not something to start writing to someone's disk
@@ -57,11 +57,11 @@
       if (!offline) return;
       if (m.type === 'progress') {
         var pct = Math.round(m.done / m.total * 100);
-        $('#v-offline').text(app.lang() === 'ar' ? app.ar(pct) + '٪' : pct + '%');
+        $('#v-offline').text(app.lang() === 'ar' ? Fmt.ar(pct) + '٪' : pct + '%');
       } else if (m.type === 'done') {
         // Say so rather than claim the mushaf is complete
         if (m.failed) {
-          $('#v-offline').text(T('ناقص {n}', '{n} missing', { n: app.lang() === 'ar' ? app.ar(m.failed) : m.failed }));
+          $('#v-offline').text(T('ناقص {n}', '{n} missing', { n: Fmt.num(m.failed) }));
         } else {
           complete = true;
           app.showValues();

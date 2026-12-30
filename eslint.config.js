@@ -14,6 +14,7 @@ const SITE = {
   Store: 'readonly', I18n: 'readonly', Mushaf: 'readonly', Recite: 'readonly', Meaning: 'readonly',
   Ayahs: 'readonly', Listen: 'readonly', Pager: 'readonly', Offline: 'readonly',
   Leaves: 'readonly', Zoom: 'readonly', Report: 'readonly', Search: 'readonly', Reads: 'readonly', WordTip: 'readonly', PlayerMarkup: 'readonly', Timing: 'readonly', umami: 'readonly',
+  Fmt: 'readonly', Floating: 'readonly', Flash: 'readonly', Turners: 'readonly', Settings: 'readonly', LangMenu: 'readonly', Sheet: 'readonly', Saved: 'readonly', SurahList: 'readonly', Panels: 'readonly',
   QuranShell: 'readonly',   // the Android app's bridge, where the site runs inside it
 };
 

@@ -7,9 +7,10 @@
  * for the .min files (build-pages.js points them there); the sources stay the
  * ones to edit.
  *
- * Each file on its own, not bundled: they are the same scripts in the same
- * order, sharing the same globals, only smaller. A stylesheet stays in its own
- * folder, so its url(../fonts/...) still finds the fonts.
+ * The reader's scripts go out as one, js/reader.min.js: the same scripts in
+ * the same order, sharing the same globals, since thirty requests open the
+ * first page later than one. The few asked for on their own, and the
+ * stylesheets, whose url(../fonts/...) counts on their folder, stay apart.
  *
  * esbuild is a dev dependency. Where it is not installed (the Docker image
  * builds the pages without installing anything) the committed .min files are
@@ -26,8 +27,17 @@ const PUBLIC = path.join(__dirname, '..', 'public');
 /* Browsers as old as the reader is meant to open in */
 const TARGET = ['es2017', 'chrome61', 'safari11', 'firefox60'];
 
+/* In the order they run: what a script needs as it starts comes before it */
+const READER = [
+  'dom', 'store', 'i18n', 'fmt', 'floating', 'mushaf', 'timing', 'wordtip', 'player-markup',
+  'recite', 'ayahs', 'listen', 'pager', 'offline', 'leaves', 'zoom', 'report',
+  'search', 'reads', 'flash', 'turners', 'settings', 'langmenu', 'sheet', 'saved',
+  'surahlist', 'panels', 'app', 'appcard',
+].map((name) => `js/${name}.js`);
+
+/* theme before the first paint, timing for the video maker, tafsir when the meaning window first opens */
 const SOURCES = [
-  ...fs.readdirSync(path.join(PUBLIC, 'js')).filter((f) => f.endsWith('.js') && !f.endsWith('.min.js')).map((f) => `js/${f}`),
+  'js/theme.js', 'js/timing.js', 'js/tafsir.js',
   'css/style.css', 'css/recite.css', 'css/fonts.css',
 ];
 
@@ -48,21 +58,23 @@ function versionUrls(css, file) {
 function build() {
   let esbuild;
   try { esbuild = require('esbuild'); } catch (e) { return null; }
+  const minified = (file) => esbuild.transformSync(fs.readFileSync(path.join(PUBLIC, file), 'utf8'), {
+    loader: file.endsWith('.css') ? 'css' : 'js',
+    minify: true,
+    target: TARGET,
+    legalComments: 'none',
+  }).code;
+
+  const outputs = SOURCES.map((file) => [minName(file), file.endsWith('.css') ? versionUrls(minified(file), file) : minified(file)]);
+  outputs.push(['js/reader.min.js', READER.map(minified).join('')]);
+
   let changed = 0;
-  for (const file of SOURCES) {
-    const src = fs.readFileSync(path.join(PUBLIC, file), 'utf8');
-    const code = esbuild.transformSync(src, {
-      loader: file.endsWith('.css') ? 'css' : 'js',
-      minify: true,
-      target: TARGET,
-      legalComments: 'none',
-    }).code;
-    const out = file.endsWith('.css') ? versionUrls(code, file) : code;
-    const dest = path.join(PUBLIC, minName(file));
+  for (const [name, out] of outputs) {
+    const dest = path.join(PUBLIC, name);
     const was = fs.existsSync(dest) ? fs.readFileSync(dest, 'utf8') : null;
     if (was !== out) { fs.writeFileSync(dest, out); changed++; }
   }
   return changed;
 }
 
-module.exports = { build, minName, SOURCES };
+module.exports = { build, minName, READER, SOURCES };

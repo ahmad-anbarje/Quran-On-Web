@@ -80,6 +80,12 @@ docker run -p 8080:80 ahmadanbarje/quran
 | Path | What it holds |
 |---|---|
 | `public/` | The site as served: `index.html` is the one page template, plus `css/`, `js/` and `fonts/` |
+| `public/js/app.js` | The reader: opens surahs, turns pages, keeps the address, and hands each file below what it needs |
+| `public/js/mushaf.js`, `leaves.js`, `sheet.js`, `pager.js`, `turners.js`, `zoom.js` | The page: its glyphs and fonts, which pages stay built, the page around the lines, the phone's swipe, the turn buttons, the magnifier |
+| `public/js/surahlist.js`, `search.js`, `ayahs.js`, `flash.js` | The index, search over it and over the ayahs, and the mark on the ayah found |
+| `public/js/recite.js`, `player-markup.js`, `timing.js`, `listen.js`, `wordtip.js`, `tafsir.js` | The player, its timings, downloads, the word's reading, and the translation and tafsir window |
+| `public/js/settings.js`, `langmenu.js`, `offline.js`, `saved.js`, `reads.js`, `panels.js`, `report.js`, `appcard.js` | The drawer and its panels: settings, languages, offline reading, saved pages, history, feedback, the app's card |
+| `public/js/dom.js`, `store.js`, `i18n.js`, `fmt.js`, `floating.js`, `theme.js` | Shared by the rest: elements, what the browser keeps, words, numbers, a window carried by its bar, the theme before the first paint |
 | `public/surah/`, `public/juz/` | Generated pages, one per surah and juz, each with the surah's text, for search engines and screen readers |
 | `public/en/`, `public/tr/` and so on | The same pages at each of the 13 other languages' own addresses, with its translation; written by `scripts/language-pages.js` from the words in `scripts/page-languages.json` |
 | `public/data/` | The reader's data (below) |
@@ -157,7 +163,7 @@ link back.
 
 | Command | What it does |
 |---|---|
-| `npm run build:pages` | Regenerates the surah and juz pages, the sitemap and `robots.txt` from `public/index.html`; minifies the scripts and stylesheets beside their sources (`app.js` → `app.min.js`), which are the ones to edit |
+| `npm run build:pages` | Regenerates the surah and juz pages, the sitemap and `robots.txt` from `public/index.html`; minifies the scripts and stylesheets beside their sources (`style.css` → `style.min.css`; the reader's scripts together, `js/reader.min.js`), which are the ones to edit |
 | `python scripts/i18n-table.py` | Writes `public/i18n/<lang>.json`, the site's own words in the twelve languages beyond Arabic and English |
 | `python scripts/i18n-keys.py` | Lists every English phrase the site shows, and how many each language still lacks |
 | `python ../Quran_Data/tools/sync.py web` | Copies the shared data (surah list, Quran text, translations, tafsir, word meanings and readings, recitations) in from [Quran_Data](https://github.com/ahmad-anbarje/Quran_Data), where it is fetched and built, cloned beside this folder; edit it there, never in `public/data` |

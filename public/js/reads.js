@@ -70,7 +70,7 @@
         n.textContent = name;
         var c = document.createElement('span');
         c.className = 'hist-count';
-        c.textContent = T('{n} صفحة', '{n} pages', { n: app.num(Object.keys(seen).length) });
+        c.textContent = T('{n} صفحة', '{n} pages', { n: Fmt.num(Object.keys(seen).length) });
         head.appendChild(n);
         head.appendChild(c);
         list.appendChild(head);
@@ -83,7 +83,7 @@
           row.dataset.p = e.p[0];
           var t = document.createElement('span');
           t.className = 'hist-name';
-          var pages = e.p.map(app.num).join(app.lang() === 'ar' ? '، ' : ', ');
+          var pages = e.p.map(Fmt.num).join(app.lang() === 'ar' ? '، ' : ', ');
           t.textContent = (e.p.length > 1 ? T('صفحة {n}', 'Pages {n}', { n: pages }) : T('صفحة {n}', 'Page {n}', { n: pages }))
             + ' · ' + (app.lang() === 'ar' ? s.full : s.en);
           var at = document.createElement('span');

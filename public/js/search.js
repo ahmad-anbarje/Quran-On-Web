@@ -86,15 +86,15 @@
           var a = h.ayah;
           var span = spanIn(a.text, h.at, q.length);
           var body = span ? around(a.text, span[0], span[1] - span[0])
-                          : app.esc(a.text.slice(0, 90));
+                          : Fmt.esc(a.text.slice(0, 90));
           var name = app.quran()[a.s - 1];
           return '<button class="surah-item ayah-hit" data-a="' + a.s + ':' + a.v + '">' +
             '<span class="surah-names">' +
               '<span class="ayah-text">' + body + '</span>' +
               '<span class="ayah-ref">' +
-                '<span class="lang-ar">\u0633\u0648\u0631\u0629 ' + app.esc(name ? name.name : '') +
-                  ' \u00b7 \u0622\u064a\u0629 ' + app.ar(a.v) + '</span>' +
-                '<span class="lang-en">' + app.esc(name ? name.en : '') + ' \u00b7 ayah ' + a.v + '</span>' +
+                '<span class="lang-ar">\u0633\u0648\u0631\u0629 ' + Fmt.esc(name ? name.name : '') +
+                  ' \u00b7 \u0622\u064a\u0629 ' + Fmt.ar(a.v) + '</span>' +
+                '<span class="lang-en">' + Fmt.esc(name ? name.en : '') + ' \u00b7 ayah ' + a.v + '</span>' +
               '</span>' +
             '</span></button>';
         }).join('');
@@ -108,7 +108,7 @@
         '<button class="surah-item jump-row" data-page="' + n + '">' +
           '<span class="surah-num">' + n + '</span>' +
           '<span class="surah-names"><span class="juz-title">' +
-            '<span class="lang-ar">صفحة ' + app.ar(n) + '</span>' +
+            '<span class="lang-ar">صفحة ' + Fmt.ar(n) + '</span>' +
             '<span class="lang-en">Page ' + n + '</span></span></span></button>';
     }
 

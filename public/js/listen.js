@@ -10,7 +10,7 @@
 
   var app = null;
 
-  /** lang(), ar(), num(), esc(), title(), quran(), surah(), open() */
+  /** lang(), title(), quran(), surah(), visit() */
   function init(host) { app = host; }
 
   /** Is the listen-and-download tab the one on show? */
@@ -67,12 +67,12 @@
          Marked from state rather than remembered, so it cannot go stale. */
       return '<label class="dl-row' + (app.surah() && app.surah().id === s.id ? ' open' : '') + '">'
         + '<input type="checkbox" class="dl-pick" data-i="' + i + '" />'
-        + '<span class="dl-num">' + (app.lang() === 'ar' ? app.ar(s.id) : s.id) + '</span>'
+        + '<span class="dl-num">' + Fmt.num(s.id) + '</span>'
         /* The same ornamental face the running head wears when this surah is
            being read, so the list names them the way the mushaf does. Glyphs
            from a private-use area read as nothing, hence the spoken label. */
         + (app.lang() === 'ar'
-            ? '<span class="dl-name ph-surah" role="img" aria-label="' + app.esc(s.full) + '">'
+            ? '<span class="dl-name ph-surah" role="img" aria-label="' + Fmt.esc(s.full) + '">'
               + Mushaf.surahTitle(s.id) + '</span>'
             : '<span class="dl-name">' + s.en + '</span>')
         + '<span class="dl-acts">'
@@ -96,7 +96,7 @@
     var n = $('.dl-pick:checked').length;
     var all = $('.dl-pick').length;
     $('#dl-all').prop('checked', n > 0 && n === all);
-    $('#v-dl-count').text(n ? (app.lang() === 'ar' ? app.ar(n) : n) : '');
+    $('#v-dl-count').text(n ? Fmt.num(n) : '');
     $('#btn-dl-selected').prop('disabled', !n);
   }
 
@@ -131,8 +131,8 @@
       if (i >= picked.length) { $b.prop('disabled', false); dlCount(); return; }
       grab(links[picked[i]]);
       i++;
-      $b.find('.dl-progress').text(' ' + (app.lang() === 'ar' ? app.ar(i) : i)
-        + '/' + (app.lang() === 'ar' ? app.ar(picked.length) : picked.length));
+      $b.find('.dl-progress').text(' ' + Fmt.num(i)
+        + '/' + Fmt.num(picked.length));
       setTimeout(next, 700);
     }());
   }
